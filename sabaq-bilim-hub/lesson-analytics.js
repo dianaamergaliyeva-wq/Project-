@@ -38,7 +38,7 @@ const demoLessonEvents=[
   {time:"5:00",type:0},{time:"16:00",type:1},{time:"20:00",type:5},{time:"40:00",type:2},{time:"44:00",type:7}
 ];
 const at=()=>analyticsCopy[state.lang];
-const rubricLabels=()=>[...ot().criteria,...at().criteria];
+const rubricLabels=()=>[...ot().criteria,...at().criteria,...gt().extra];
 
 function eventSeconds(value){
   const match=/^(\d{1,3}):([0-5]\d)$/.exec(String(value).trim());
@@ -69,11 +69,11 @@ function criterionNextStep(data){
   const index=data?.criteria.slice(ot().criteria.length).indexOf(1) ?? -1;
   return index<0?[]:[[at().criteria[index],at().nextByCriterion[index]]];
 }
-function analyticsReport(topic, report, rows=[]){
+function analyticsReport(topic, report, rows=[], editable=false){
   const t=at();
   return '<article class="lesson-analytics-report"><h2>'+esc(t.title)+'</h2><h3>'+esc(t.passport)+'</h3><p><strong>'+esc(topic)+'</strong></p>'+
     (report?.subject||report?.grade?'<dl class="analytics-passport">'+["subject","grade"].map(key=>'<div><dt>'+esc(t[key])+'</dt><dd>'+esc(report[key]||t.unset)+'</dd></div>').join("")+'</dl>':"")+
-    (report?obsReport(report):'<p class="notice">'+esc(t.noData)+'</p>')+
+    (report?growthMap(report,editable)+obsReport(report,false):'<p class="notice">'+esc(t.noData)+'</p>')+
     (rows.length?'<h3>'+esc(t.recommendations)+'</h3><div class="results">'+rows.map(([label,value])=>'<section class="rec"><h4>'+esc(label)+'</h4><p>'+esc(value)+'</p></section>').join("")+'</div>':"")+'</article>';
 }
 function openAnalyticsReport(trigger){
@@ -95,5 +95,6 @@ function openAnalyticsReport(trigger){
   dialog.classList.add("sample-report-dialog");
   dialog.innerHTML='<div class="hub-dialog-wrap"><div class="hub-dialog-head"><h2 id="hub-tools-title">'+esc(t.export)+'</h2>'+button(t.choose,"hubClose","plain")+'</div>'+
     analyticsReport(topic,snapshot,rows)+'<div class="actions">'+button(t.export,"hubPrint")+'</div></div>';
+  dialog.querySelectorAll(".growth-point").forEach(point=>{point.open=true;});
   dialog.showModal();
 }
