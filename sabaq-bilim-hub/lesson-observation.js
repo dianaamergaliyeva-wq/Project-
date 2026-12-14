@@ -47,7 +47,7 @@ const numbered=value=>String(value??"").trim();
 const asMinutes=value=>{const s=numbered(value).replace(",",".");return s===""?0:/^\d+(?:\.\d{1,2})?$/.test(s)?Number(s):NaN;};
 const asCounter=value=>{const s=numbered(value);return s===""?null:/^\d+$/.test(s)?Number(s):NaN;};
 const decimal=value=>new Intl.NumberFormat(state.lang==="kk"?"kk-KZ":"ru-RU",{maximumFractionDigits:2}).format(value);
-const emptyObservation=()=>({stages:[0,1,2,3].map(kind=>({kind,label:"",values:["","","",""]})),counts:["","","",""],criteria:[0,0,0,0],note:"",adjustment:"",sample:false});
+const emptyObservation=()=>({stages:[0,1,2,3].map(kind=>({kind,label:"",values:["","","",""]})),counts:["","","",""],criteria:[0,0,0,0,0,0,0,0],events:[],subject:"",grade:"",note:"",adjustment:"",sample:false});
 function observationDraft(){
   if(!observationDrafts.has(state.lessonNo))observationDrafts.set(state.lessonNo,{
     data:structuredClone(currentFolder()?.observation??emptyObservation()),dirty:false
@@ -66,7 +66,7 @@ function observationStats(data){
     before+=duration;
     return [{kind:stage.kind,label:stage.label,values,duration,start,end:before}];
   });
-  return {total:before,values:offsets,stages,counts:data.counts.map(asCounter),criteria:data.criteria,sample:data.sample};
+  return {total:before,values:offsets,stages,counts:data.counts.map(asCounter),criteria:data.criteria,subject:data.subject??"",grade:data.grade??"",events:(data.events??[]).map(x=>({seconds:eventSeconds(x.time),type:x.type})).filter(x=>x.seconds!==null&&Number.isInteger(x.type)&&x.type>=0&&x.type<8).sort((a,b)=>a.seconds-b.seconds),sample:data.sample};
 }
 function obsPercent(n,total){return total?Math.round(n/total*100):null;}
 function obsPhaseName(stage){
@@ -89,15 +89,15 @@ function obsReport(report){
   if(!report)return "";
   const t=ot();
   const nums=observationFields.flatMap((key,i)=>Number.isFinite(report.counts[i])?['<li><span>'+esc(t[key])+'</span><b>'+report.counts[i]+'</b></li>']:[]);
-  const checked=report.criteria.flatMap((level,i)=>level?['<li><span>'+esc(t.criteria[i])+'</span><b>'+esc(t.levels[level])+'</b></li>']:[]);
+  const checked=report.criteria.flatMap((level,i)=>level?['<li><span>'+esc(rubricLabels()[i])+'</span><b>'+esc(t.levels[level])+'</b></li>']:[]);
   return '<section class="obs-report"><h3>'+esc(t.report)+'</h3><p class="small">'+esc(t.source)+' · '+esc(report.sample?t.sample:t.manual)+'</p>'+
     (report.total?obsBars(report,true):"")+(nums.length?'<ul class="obs-stats">'+nums.join("")+'</ul>':"")+
-    (checked.length?'<ul class="obs-stats">'+checked.join("")+'</ul>':"")+'</section>';
+    (checked.length?'<h3>'+esc(t.method)+'</h3><ul class="obs-stats">'+checked.join("")+'</ul>':"")+analyticsEventRows(report.events)+'</section>';
 }
 function obsSnapshot(data){
   if(!data)return null;
   const s=observationStats(data);
-  if(!s.total&&!s.counts.some(Number.isFinite)&&!s.criteria.some(Boolean))return null;
+  if(!s.total&&!s.counts.some(Number.isFinite)&&!s.criteria.some(Boolean)&&!s.events.length&&!s.subject&&!s.grade)return null;
   return {...s,stages:s.stages.map(({label,...stage})=>stage)};
 }
 function obsTable(data){
@@ -112,7 +112,7 @@ function obsTable(data){
 function obsView(){
   const t=ot(), d=observationDraft();
   return section(t.title,currentFolder()?folderName(state.lessonNo,currentFolder().topic):t.lead)+
-    '<p class="notice neutral">'+esc(t.noAuto)+'</p><div class="actions">'+button(t.demo,"obsSample","secondary")+button(t.new,"obsNew","plain")+button(t.save,"obsSave")+'</div>'+
+    '<p class="notice neutral">'+esc(t.noAuto)+'</p><div class="actions">'+button(t.demo,"obsSample","secondary")+button(t.new,"obsNew","plain")+button(t.save,"obsSave")+button(at().open,"toAnalysis","plain")+'</div>'+
     '<p class="obs-state small" id="obs-state">'+esc((d.data.sample?t.sample:t.manual)+(d.dirty?" · "+t.change:""))+'</p>'+
     '<div class="grid space-top"><section class="card"><h2>'+esc(t.time)+'</h2>'+obsTable(d.data)+
     '<div class="actions">'+button(t.add,"obsAdd","secondary",d.data.stages.length>=16?"disabled":"")+'</div>'+
@@ -120,10 +120,10 @@ function obsView(){
     '<div class="stack"><section class="card"><h2>'+esc(t.dialog)+'</h2><p class="sub">'+esc(t.optional)+'</p><div class="obs-field-grid">'+
     observationFields.map((key,i)=>'<div class="field"><label for="obs-count-'+i+'">'+esc(t[key])+'</label><input id="obs-count-'+i+'" type="text" inputmode="numeric" maxlength="5" data-obs="count" data-row="'+i+'" value="'+esc(d.data.counts[i])+'"></div>').join("")+
     '</div></section><section class="card"><h2>'+esc(t.method)+'</h2>'+
-    t.criteria.map((label,i)=>'<div class="field"><label for="obs-criterion-'+i+'">'+esc(label)+'</label><span class="select"><select id="obs-criterion-'+i+'" data-obs="criterion" data-row="'+i+'">'+
-    t.levels.map((l,j)=>'<option value="'+j+'" '+(d.data.criteria[i]===j?"selected":"")+'>'+esc(l)+'</option>').join("")+'</select></span></div>').join("")+
+    rubricLabels().map((label,i)=>'<div class="field"><label for="obs-criterion-'+i+'">'+esc(label)+'</label><span class="select"><select id="obs-criterion-'+i+'" data-obs="criterion" data-row="'+i+'">'+
+    t.levels.map((l,j)=>'<option value="'+j+'" '+((d.data.criteria[i]??0)===j?"selected":"")+'>'+esc(l)+'</option>').join("")+'</select></span></div>').join("")+
     '<div class="field"><label for="obs-adjustment">'+esc(t.adjustment)+'</label><textarea id="obs-adjustment" data-obs="adjustment" maxlength="1200">'+esc(d.data.adjustment??"")+'</textarea></div>'+
-    '<div class="field"><label for="obs-note">'+esc(t.note)+'</label><textarea id="obs-note" data-obs="note" maxlength="1200" placeholder="'+esc(t.noteHint)+'">'+esc(d.data.note)+'</textarea></div></section></div></div>'+
+    '<div class="field"><label for="obs-note">'+esc(t.note)+'</label><textarea id="obs-note" data-obs="note" maxlength="1200" placeholder="'+esc(t.noteHint)+'">'+esc(d.data.note)+'</textarea></div></section>'+analyticsDraftFields(d.data)+'</div></div>'+
     '<p class="foot">'+esc(t.links)+': <a href="https://teachfx.com/" target="_blank" rel="noopener">TeachFX</a> · <a href="https://www.beyim.edu.kz/sabaq-track" target="_blank" rel="noopener">Sabaq Track AI</a></p>';
 }
 function observeInput(element){
@@ -135,7 +135,9 @@ function observeInput(element){
   if(id==="label")draft.data.stages[i].label=element.value;
   if(id==="count")draft.data.counts[i]=element.value;
   if(id==="criterion")draft.data.criteria[i]=Number(element.value);
-  if(id==="note"||id==="adjustment")draft.data[id]=element.value;
+  if(["note","adjustment","subject","grade"].includes(id))draft.data[id]=element.value;
+  if(id==="eventTime")draft.data.events[i].time=element.value;
+  if(id==="eventType")draft.data.events[i].type=Number(element.value);
   draft.dirty=true;
   $("#obs-state").textContent=(draft.data.sample?ot().sample:ot().manual)+" · "+ot().change;
   if(id==="time"||id==="label")$("#obs-chart").innerHTML=obsBars(observationStats(draft.data));
@@ -148,8 +150,11 @@ async function storeObservation(){
       (x.kind<0&&!x.label.trim()&&x.values.some(v=>asMinutes(v)>0)))||
     data.counts.some(x=>Number.isNaN(asCounter(x)));
   if(bad){toast(t.timeError);return;}
+  if(data.events?.some(item=>eventSeconds(item.time)===null)){toast(at().eventError);return;}
+  data.subject=(data.subject??"").trim();
+  data.grade=(data.grade??"").trim();
   const stats=observationStats(data);
-  if(!stats.total&&!stats.counts.some(Number.isFinite)&&!stats.criteria.some(Boolean)&&!data.note.trim()&&!data.adjustment.trim()){toast(t.emptyError);return;}
+  if(!stats.total&&!stats.counts.some(Number.isFinite)&&!stats.criteria.some(Boolean)&&!stats.events.length&&!stats.subject&&!stats.grade&&!data.note.trim()&&!data.adjustment.trim()){toast(t.emptyError);return;}
   const id=state.lessonNo, topic=currentFolder()?.topic??(state.point?tx().sampleTitle:dl().untitled);
   try{
     await saveFolder(id,{topic,observation:data});
@@ -159,7 +164,7 @@ async function storeObservation(){
 }
 function observationAction(action,b){
   if(action==="openObservation"){go("observation");return true;}
-  if(!["obsSample","obsNew","obsAdd","obsRemove","obsSave"].includes(action))return false;
+  if(!["obsSample","obsNew","obsAdd","obsRemove","obsEventAdd","obsEventRemove","obsSave"].includes(action))return false;
   if(state.view!=="observation")return true;
   if(action==="obsSave"){storeObservation();return true;}
   const id=state.lessonNo, draft=observationDraft();
@@ -167,7 +172,10 @@ function observationAction(action,b){
     const s=observationDemo[state.point??"A"];
     const d=emptyObservation();
     d.sample=true;d.stages.forEach((row,i)=>{row.values=s.duration[i].map(String);});
-    d.counts=s.counts.map(String);d.criteria=[...s.criteria];
+    d.counts=s.counts.map(String);d.criteria=[...s.criteria,1,0,2,0];
+    d.subject=tx().math;
+    d.grade="7";
+    d.events=structuredClone(demoLessonEvents);
     observationDrafts.set(id,{data:d,dirty:true});
     render();toast(ot().sampleSaved);
   }else if(action==="obsNew"){
@@ -175,6 +183,8 @@ function observationAction(action,b){
   }else{
     if(action==="obsAdd"&&draft.data.stages.length<16)draft.data.stages.push({kind:-1,label:"",values:["","","",""]});
     if(action==="obsRemove"&&draft.data.stages.length>1)draft.data.stages.splice(Number(b.dataset.row),1);
+    if(action==="obsEventAdd")(draft.data.events??=[]).push({time:"",type:0});
+    if(action==="obsEventRemove")draft.data.events.splice(Number(b.dataset.row),1);
     draft.dirty=true;render();
   }
   return true;

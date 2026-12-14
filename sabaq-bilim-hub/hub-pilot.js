@@ -67,6 +67,7 @@ function reportExample(){
  const d=pc(), h=ht(), values=hubMinutes[1];
  return '<article class="hub-sample-report"><span class="tag">'+esc(h.demoLabel)+'</span><h3>'+esc(d.reportPassport)+'</h3><p><b>'+esc(d.reportTopic)+'</b></p><p>'+esc(d.reportGoal)+'</p>'+
  '<h3>'+esc(d.reportMap)+'</h3><div class="hub-track" aria-hidden="true">'+values.map((v,i)=>'<i class="hub-tone-'+i+'" style="width:'+v/45*100+'%"></i>').join("")+'</div><p>'+h.parts.map((x,i)=>esc(x)+' '+values[i]+' '+esc(h.unit)).join(' · ')+'</p>'+
+ analyticsEventRows(demoLessonEvents.map(({time,type})=>({seconds:eventSeconds(time),type})))+
  '<h3>'+esc(d.reportCompare)+'</h3><div class="tablewrap"><table class="hub-report-table"><thead><tr>'+h.phase.map(x=>'<th scope="col">'+esc(x)+'</th>').join("")+'</tr></thead><tbody><tr>'+hubMinutes.map(m=>'<td>'+m[1]+' / 45 '+esc(h.unit)+' ('+Math.round(m[1]/45*100)+'%)</td>').join("")+'</tr></tbody></table></div>'+
  '<h3>'+esc(d.reportMethod)+'</h3><p>'+esc(d.reportNote)+'</p><h3>'+esc(d.reportNext)+'</h3><p>'+esc(d.reportAction)+'</p><footer>Sabaq Bilim Hub · '+esc(d.reportOnly)+'</footer></article>';
 }

@@ -49,9 +49,9 @@ function reportCards(records, collapse) {
   if(!records.length)return '<section class="card"><p class="sub">'+esc(reportFilter!=="all"&&!collapse?rt().empty:t.reportsEmpty)+'</p></section>';
   const markup=records.map(({id,topic,report})=>{
     const title=folderName(id,topic);
-    const body='<p class="sub">'+esc(t.reportDate)+' · '+esc(reportDate(report.date))+'</p><div class="results">'+
-      report.rows.map(([label,text])=>'<article class="rec"><h3>'+esc(label)+'</h3><p>'+esc(text)+'</p></article>').join("")+
-      '</div>'+obsReport(report.observation);
+    const body='<p class="sub">'+esc(t.reportDate)+' · '+esc(reportDate(report.date))+'</p>'+
+      analyticsReport(title,report.observation,report.rows)+'<div class="actions">'+
+      button(at().export,"analyticsPrintShared","secondary",'data-lesson="'+id+'"')+'</div>';
     return collapse?'<details class="card report-detail"><summary>'+esc(title)+'</summary>'+body+'</details>':
       '<section class="card"><h3>'+esc(title)+'</h3>'+body+'</section>';
   }).join("");
