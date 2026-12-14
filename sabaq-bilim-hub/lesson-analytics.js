@@ -66,7 +66,9 @@ function analyticsEventRows(events){
     events.map(({seconds,type})=>'<li><time>'+eventTime(seconds)+'</time><span>'+esc(t.eventTypes[type])+'</span></li>').join("")+'</ol>';
 }
 function criterionNextStep(data){
-  const index=data?.criteria.slice(ot().criteria.length).indexOf(1) ?? -1;
+  const marks=data?.criteria.slice(ot().criteria.length,ot().criteria.length+at().criteria.length)??[];
+  const urgent=marks.indexOf(3);
+  const index=urgent>=0?urgent:marks.indexOf(1);
   return index<0?[]:[[at().criteria[index],at().nextByCriterion[index]]];
 }
 function analyticsReport(topic, report, rows=[], editable=false){

@@ -3,9 +3,10 @@
 const growthCopy = {
   ru: {
     title:"Карта роста урока", groups:["Практика педагога","Обучение учащихся"],
-    status:["Недостаточно данных","Точка роста","Сильная сторона"],
+    status:["Недостаточно данных","Точка роста","Сильная сторона","Требует внимания"],
+    legend:"Цвет показывает, что отметил учитель. Приоритетные затруднения открыты в начале каждого раздела.",
     headings:["Основание","Что попробовать","Как проверить"],
-    evidence:["По этому признаку отметки пока нет.","В наблюдении отмечено частичное проявление.","Признак зафиксирован в наблюдении."],
+    evidence:["По этому признаку отметки пока нет.","В наблюдении отмечено частичное проявление.","Признак зафиксирован в наблюдении.","В наблюдении зафиксировано существенное затруднение."],
     extra:["Достижение цели урока","Самооценка и рефлексия","Безопасность учебного диалога","Сотрудничество учащихся"],
     plan:"В план следующего урока", added:"Шаг добавлен в план. Проверьте формулировки и сохраните его.",
     outcome:"Результат проверочного задания", checked:"Сколько работ проверено", met:"Сколько работ соответствуют критерию",
@@ -28,9 +29,10 @@ const growthCopy = {
   },
   kk: {
     title:"Сабақтағы даму картасы", groups:["Педагогтің тәжірибесі","Оқушылардың оқу нәтижесі"],
-    status:["Дерек жеткіліксіз","Дамыту бағыты","Күшті тұсы"],
+    status:["Дерек жеткіліксіз","Дамыту бағыты","Күшті тұсы","Назар аудару қажет"],
+    legend:"Түс мұғалімнің бақылау белгісін көрсетеді. Әр бөлімнің басында маңызды қиындықтар ашық тұрады.",
     headings:["Дерек негізі","Не істеп көруге болады","Қалай тексеруге болады"],
-    evidence:["Бұл белгі бойынша әзірге бақылау тіркелмеген.","Бақылауда ішінара байқалғаны белгіленген.","Бұл белгі бақылауда тіркелген."],
+    evidence:["Бұл белгі бойынша әзірге бақылау тіркелмеген.","Бақылауда ішінара байқалғаны белгіленген.","Бұл белгі бақылауда тіркелген.","Бақылауда елеулі қиындық тіркелген."],
     extra:["Сабақ мақсатына жету","Өзін-өзі бағалау және рефлексия","Қауіпсіз оқу диалогі","Оқушылардың ынтымақтастығы"],
     plan:"Келесі сабақ жоспарына қосу", added:"Қадам жоспарға қосылды. Тұжырымдарын тексеріп, жоспарды сақтаңыз.",
     outcome:"Тексеру тапсырмасының нәтижесі", checked:"Тексерілген жұмыс саны", met:"Критерийге сай жұмыс саны",
@@ -55,7 +57,8 @@ const growthCopy = {
 
 const gt=()=>growthCopy[state.lang];
 const growthGroups=[[0,1,2,3,4,5,7,10],[6,8,9,11]];
-const demoGrowthCriteria=[2,2,1,1,1,2,2,1,1,0,2,2];
+const demoGrowthCriteria=[2,2,1,1,3,2,2,1,3,0,2,2];
+const growthPriority=[3,1,2,0];
 const demoGrowthOutcome={checked:24,met:17};
 
 function readGrowthOutcome(data){
@@ -79,17 +82,19 @@ function growthMap(report, editable=false){
   const sections=growthGroups.map((indices,group)=>{
     const entries=indices.map(index=>{
       const mark=report?.criteria?.[index];
-      const level=mark===1||mark===2?mark:0;
+      const level=growthPriority.includes(mark)?mark:0;
       return {index,level};
-    }).sort((a,b)=>[2,0,1][a.level]-[2,0,1][b.level]);
-    return '<section class="growth-domain"><h4>'+esc(t.groups[group])+'</h4>'+(group===1?counts:"")+
+    }).sort((a,b)=>growthPriority.indexOf(a.level)-growthPriority.indexOf(b.level));
+    const totals='<ul class="growth-totals">'+growthPriority.map(level=>'<li class="growth-status-'+level+'"><strong>'+
+      entries.filter(entry=>entry.level===level).length+'</strong><span>'+esc(t.status[level])+'</span></li>').join("")+'</ul>';
+    return '<section class="growth-domain"><h4>'+esc(t.groups[group])+'</h4>'+totals+(group===1?counts:"")+
       entries.map(({index,level})=>{
         const [action,measure]=t.actions[index];
         const details=[t.evidence[level],...(level!==2?[action,measure]:[])];
-        return '<details class="growth-point"'+(level===1?' open':'')+'><summary><span>'+esc(labels[index])+'</span><span class="growth-status growth-status-'+level+'">'+esc(t.status[level])+'</span></summary>'+
+        return '<details class="growth-point growth-point-'+level+'"'+(level===1||level===3?' open':'')+'><summary><span>'+esc(labels[index])+'</span><span class="growth-status growth-status-'+level+'">'+esc(t.status[level])+'</span></summary>'+
           '<dl>'+details.map((value,i)=>'<div><dt>'+esc(t.headings[i])+'</dt><dd>'+esc(value)+'</dd></div>').join("")+'</dl>'+
-          (editable&&level===1?button(t.plan,"useGrowthStep","secondary",'data-index="'+index+'"'):"")+'</details>';
+          (editable&&(level===1||level===3)?button(t.plan,"useGrowthStep","secondary",'data-index="'+index+'"'):"")+'</details>';
       }).join("")+'</section>';
   });
-  return '<section class="growth-map"><h3>'+esc(t.title)+'</h3><div class="growth-grid">'+sections.join("")+'</div></section>';
+  return '<section class="growth-map"><h3>'+esc(t.title)+'</h3><p class="growth-legend">'+esc(t.legend)+'</p><div class="growth-grid">'+sections.join("")+'</div></section>';
 }
