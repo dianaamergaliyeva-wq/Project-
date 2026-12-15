@@ -56,10 +56,13 @@ function reportInfographics(report,{learners=[],showIndividual=false}={}){
     [t.success,o.met,reportColors[2],o.met+" / "+o.checked+" ("+Math.round(o.met/o.checked*100)+"%)"],
     [t.pending,o.checked-o.met,reportColors[3],o.checked-o.met]
   ]):'<p class="sub">'+esc(t.missing)+'</p>';
-  const studentRows=learners.map(({code,criterion,status,next})=>'<tr><th scope="row">'+esc(code)+'</th><td>'+esc(criterion||"—")+
-    '</td><td><span class="growth-status growth-status-'+status+'">'+esc(t.results[status])+'</span></td><td>'+esc(next||"—")+'</td></tr>').join("");
+  const headers=[t.learnerCode,t.skill,sr().mark,t.next];
+  const studentRows=learners.map(({code,criterion,status,next})=>{
+    const cells=[esc(code),esc(criterion||"—"),'<span class="growth-status growth-status-'+status+'">'+esc(t.results[status])+'</span>',esc(next||"—")];
+    return '<tr>'+cells.map((value,i)=>'<'+(i===0?'th scope="row"':'td')+' data-cell-label="'+esc(headers[i])+'">'+value+'</'+(i===0?'th':'td')+'>').join("")+'</tr>';
+  }).join("");
   const list=showIndividual?'<p class="small">'+esc(t.privacy)+'</p>'+
-    (studentRows?'<div class="tablewrap"><table class="school-report-table"><thead><tr>'+[t.learnerCode,t.skill,sr().mark,t.next].map(x=>'<th scope="col">'+esc(x)+'</th>').join("")+
+    (studentRows?'<div class="tablewrap learner-results"><table class="school-report-table"><thead><tr>'+headers.map(x=>'<th scope="col">'+esc(x)+'</th>').join("")+
       '</tr></thead><tbody>'+studentRows+'</tbody></table></div>':""):"";
   return '<div class="report-infographics"><section class="report-view" data-report-section="lesson-map"><h3>'+esc(t.cards[0])+'</h3>'+
     (time||'<p class="sub">'+esc(t.missing)+'</p>')+'</section><div class="report-view-grid">'+

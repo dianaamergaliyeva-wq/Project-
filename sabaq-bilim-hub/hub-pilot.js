@@ -81,17 +81,16 @@ function openHubDialog(kind,trigger){
  materialDraft="";
  promptDraft="";
  const report=kind==="report";
- const inputs=d.aiLabels.slice(0,3).map((name,i)=>'<div class="field '+(i===2?'wide':'')+'"><label for="ai-'+i+'">'+esc(name)+'</label><input type="text" id="ai-'+i+'" name="p'+i+'" maxlength="180" required value="'+esc(d.defaultValues[i])+'"></div>').join("");
- const body=report?reportExample()+'<div class="actions">'+button(d.print,"hubPrint","secondary")+'</div>':
-  '<form id="hub-ai-form"><div class="hub-dialog-form">'+inputs+'<div class="field wide"><label for="ai-3">'+esc(d.aiLabels[3])+'</label><textarea id="ai-3" name="p3" maxlength="650" required>'+esc(d.defaultValues[3])+'</textarea></div>'+
-  '<div class="field"><label for="ai-language">'+esc(d.aiLabels[4])+'</label><span class="select"><select id="ai-language" name="lang"><option value="ru" '+(state.lang==="ru"?"selected":"")+'>Русский</option><option value="kk" '+(state.lang==="kk"?"selected":"")+'>Қазақша</option></select></span></div>'+
-  '<div class="field"><label for="ai-kind">'+esc(d.aiLabels[5])+'</label><span class="select"><select id="ai-kind" name="kind">'+d.aiKinds.map((x,i)=>'<option value="'+i+'">'+esc(x)+'</option>').join("")+'</select></span></div></div>'+
-  '<div class="actions"><button class="primary" type="submit">'+esc(d.generate)+'</button></div></form>'+
-  '<section id="hub-ai-result" hidden><div class="output" aria-live="polite"><h3>'+esc(d.output)+'</h3><pre id="ai-draft"></pre></div><div class="actions">'+button(d.copy,"copyMaterial","plain")+button(d.copyPrompt,"copyAIPrompt","secondary")+
-  '<a class="hub-quiet" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">'+esc(d.openChat)+'</a>'+
-  (loggedIn==="teacher"?button(d.paste,"appendMaterial","primary"):"")+'</div></section>';
  dialog.classList.toggle("sample-report-dialog",report);
- dialog.innerHTML='<div class="hub-dialog-wrap"><div class="hub-dialog-head"><div><h2 id="hub-tools-title">'+esc(report?d.reportTitle:d.aiTitle)+'</h2><p>'+esc(report?d.reportOnly:d.aiLocal)+'</p></div>'+ '<div class="report-dialog-actions">'+(report?reportDownloadButton("dialog"):"")+button(d.close,"hubClose","plain")+'</div></div>'+body+'</div>';
+ dialog.classList.toggle("hub-chat-dialog",!report);
+ if(report){
+   dialog.innerHTML='<div class="hub-dialog-wrap"><div class="hub-dialog-head"><div><h2 id="hub-tools-title">'+esc(d.reportTitle)+'</h2><p>'+esc(d.reportOnly)+'</p></div>'+
+     '<div class="report-dialog-actions">'+reportDownloadButton("dialog")+button(d.close,"hubClose","plain")+'</div></div>'+
+     reportExample()+'<div class="actions">'+button(d.print,"hubPrint","secondary")+'</div></div>';
+ }else{
+   resetAssistantChat();
+   dialog.innerHTML=assistantChat();
+ }
  dialog.showModal();
  if(report&&reportAnchors.includes(trigger.dataset.section)){
    const section=dialog.querySelector('[data-report-section="'+trigger.dataset.section+'"]');
@@ -124,21 +123,92 @@ function materialContent(lang,kind,subject,level,topic,goal){
  else body=[activities[0],activities[2],'',kaz?'Дескрипторлар':'Дескрипторы',...criteria.map(x=>'• '+x)];
  return [headings[kind],...core,'',...body,'',kaz?'Қолдау: сөйлемнің басын немесе үлгі беріңіз. Қосымша: жауапты жаңа жағдайға қолданыңыз.':'Поддержка: дайте начало фразы или пример. Усложнение: предложите применить ответ в новой ситуации.'].join('\n');
 }
-document.addEventListener("submit",event=>{
- if(event.target.id!=="hub-ai-form")return;
- event.preventDefault();
- const form=new FormData(event.target);
- const fields=[0,1,2,3].map(i=>String(form.get("p"+i)??"").trim());
- if(fields.some(x=>!x))return;
- const [subject,level,topic,goal]=fields,lang=form.get("lang")==="kk"?"kk":"ru";
- const kind=Number(form.get("kind"));
+const assistantCopy={
+ ru:{
+   open:"Какой материал вы хотите создать?", send:"Отправить", input:"Введите сообщение",
+   questions:["Какой предмет?","Для какого класса?","Какая тема урока?","Укажите цель обучения.","На каком языке подготовить материал? Напишите «русский» или «казахский»."],
+   format:"Уточните формат: КСП, рабочий лист или формативное оценивание.",
+   language:"Напишите «русский» или «казахский».", restart:"Новый материал"
+ },
+ kk:{
+   open:"Қандай материал дайындағыңыз келеді?", send:"Жіберу", input:"Хабарлама жазыңыз",
+   questions:["Қай пән бойынша?","Қай сыныпқа?","Сабақтың тақырыбы қандай?","Оқу мақсатын жазыңыз.","Материалды қай тілде дайындайын? «Қазақша» немесе «орысша» деп жазыңыз."],
+   format:"Материал түрін нақтылаңыз: ҚМЖ, жұмыс парағы немесе қалыптастырушы бағалау.",
+   language:"«Қазақша» немесе «орысша» деп жазыңыз.", restart:"Жаңа материал"
+ }
+};
+let assistantChatState;
+const act=()=>assistantCopy[state.lang];
+
+function resetAssistantChat(){
+ assistantChatState={kind:null,fields:[]};
+ materialDraft="";
+ promptDraft="";
+}
+function assistantChat(){
+ const t=act();
+ return '<div class="assistant-chat"><h2 id="hub-tools-title" class="visually-hidden">'+esc(pc().aiTitle)+'</h2>'+
+   '<div class="assistant-chat-top">'+button("×","hubClose","plain",'aria-label="'+esc(pc().close)+'"')+'</div>'+
+   '<div id="assistant-messages" class="assistant-messages" role="log" aria-live="polite"><p class="assistant-message">'+esc(t.open)+'</p></div>'+
+   '<form id="hub-ai-form" class="assistant-composer"><input type="text" name="message" maxlength="650" required autofocus autocomplete="off" aria-label="'+esc(t.input)+'">'+
+   '<button class="primary" type="submit">'+esc(t.send)+'</button></form></div>';
+}
+function assistantFormat(message){
+ if(/(?:^|[^\p{L}])(?:ксп|қмж)(?=$|[^\p{L}])|план\s+(?:урока|занятия)|краткосрочн|қысқа\s*мерзімд|сабақ\s+жоспар/iu.test(message))return 0;
+ if(/рабочий\s+лист|рабочего\s+листа|жұмыс\s+пара[ғқ]/iu.test(message))return 1;
+ if(/форматив|қалыптастырушы|(?:^|[^\p{L}])(?:фо|қб)(?=$|[^\p{L}])/iu.test(message))return 2;
+ return null;
+}
+function assistantLanguage(message){
+ if(/русск|орыс|^ru$/iu.test(message))return "ru";
+ if(/казах|қазақ|^kk$/iu.test(message))return "kk";
+ return null;
+}
+function addAssistantMessage(text,fromTeacher=false){
+ const log=$("#assistant-messages"), message=document.createElement("p");
+ message.className=fromTeacher?"assistant-message assistant-message-user":"assistant-message";
+ message.textContent=text;
+ log.append(message);
+ log.scrollTop=log.scrollHeight;
+}
+function showAssistantDraft(lang){
+ const d=pc(), t=act(), {kind,fields}=assistantChatState;
+ const [subject,level,topic,goal]=fields;
  materialDraft=materialContent(lang,kind,subject,level,topic,goal);
  const kindName=pilotCopy[lang].aiKinds[kind];
  promptDraft=lang==="kk"?
   'Қазақстан мектебінің мұғаліміне арналған '+kindName+' құрастыр. Жауап қазақ тілінде болсын. Пән: '+subject+'. Сынып: '+level+'. Тақырып: '+topic+'. Оқу мақсаты: '+goal+'. Тапсырмалар оқу мақсатына сай болсын. Нақты нұсқау, саралау және нәтижені тексеру тәсілін көрсет. Бағдарлама кодын ойдан шығарма.':
   'Подготовь «'+kindName+'» для учителя школы Казахстана на русском языке. Предмет: '+subject+'. Класс: '+level+'. Тема: '+topic+'. Цель обучения: '+goal+'. Согласуй содержание с целью. Добавь понятные инструкции, дифференциацию и проверку результата. Не выдумывай коды учебной программы.';
- $("#ai-draft").textContent=materialDraft;
- $("#hub-ai-result").hidden=false;
+ const log=$("#assistant-messages");
+ log.insertAdjacentHTML("beforeend",'<section class="assistant-message assistant-result"><h3>'+esc(d.output)+'</h3><p>'+esc(d.aiLocal)+'</p><pre>'+esc(materialDraft)+'</pre>'+
+   '<div class="actions">'+button(d.copy,"copyMaterial","plain")+button(d.copyPrompt,"copyAIPrompt","secondary")+
+   '<a class="hub-quiet" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">'+esc(d.openChat)+'</a>'+
+   (loggedIn==="teacher"?button(d.paste,"appendMaterial","primary"):"")+button(t.restart,"assistantRestart","plain")+'</div></section>');
+ $("#hub-ai-form").hidden=true;
+ const result=log.lastElementChild;
+ result.setAttribute("tabindex","-1");
+ result.focus({preventScroll:true});
+ result.scrollIntoView({block:"nearest"});
+}
+document.addEventListener("submit",event=>{
+ if(event.target.id!=="hub-ai-form")return;
+ event.preventDefault();
+ const input=event.target.elements.message, answer=input.value.trim(), chat=assistantChatState, t=act();
+ if(!answer)return;
+ addAssistantMessage(answer,true);
+ input.value="";
+ if(chat.kind===null){
+   chat.kind=assistantFormat(answer);
+   addAssistantMessage(chat.kind===null?t.format:t.questions[0]);
+ }else if(chat.fields.length<4){
+   chat.fields.push(answer);
+   addAssistantMessage(t.questions[chat.fields.length]);
+ }else{
+   const lang=assistantLanguage(answer);
+   if(lang){showAssistantDraft(lang);return;}
+   addAssistantMessage(t.language);
+ }
+ input.focus();
 });
 async function copyHubText(text){
  if(!text)return;
@@ -160,6 +230,12 @@ function pilotAction(a,b){
    return true;
  }
  if(a==="hubReport"||a==="hubAssistant"){openHubDialog(a==="hubReport"?"report":"assistant",b);return true;}
+ if(a==="assistantRestart"){
+   resetAssistantChat();
+   $("#hub-tools").innerHTML=assistantChat();
+   $("#hub-ai-form input").focus();
+   return true;
+ }
  if(a==="hubClose"){ $("#hub-tools")?.close();return true;}
  if(a==="hubDownloadReport"){downloadReportPdf(b);return true;}
  if(a==="hubPrint"){

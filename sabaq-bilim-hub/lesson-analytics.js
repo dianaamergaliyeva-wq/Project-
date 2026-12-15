@@ -97,6 +97,7 @@ function openAnalyticsReport(trigger){
   }else{return;}
   const dialog=$("#hub-tools"), t=at();
   toolReturn=trigger;
+  dialog.classList.remove("hub-chat-dialog");
   dialog.classList.add("sample-report-dialog");
   dialog.innerHTML='<div class="hub-dialog-wrap"><div class="hub-dialog-head"><h2 id="hub-tools-title">'+esc(t.export)+'</h2>'+button(t.choose,"hubClose","plain")+'</div>'+
     analyticsReport(topic,snapshot,rows,{learners})+'<div class="actions">'+button(t.export,"hubPrint")+'</div></div>';

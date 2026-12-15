@@ -134,3 +134,29 @@ body.hub-mode{--hub-ink:#211636;--hub-muted:#514567;--hub-paper:#f7f5fc;--hub-ac
 @media(max-width:680px){.report-view-grid{grid-template-columns:1fr}}
 @media(max-width:420px){.hub-report-cards{grid-template-columns:1fr}}
 @media print{.report-segments span{print-color-adjust:exact}.report-view,.report-figure{break-inside:avoid}}
+
+.hub-chat-dialog{width:min(660px,calc(100% - 24px))}
+.assistant-chat{height:min(610px,calc(100dvh - 32px));display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.assistant-chat-top{display:flex;justify-content:end;padding:8px 12px 0}
+.assistant-chat-top .plain{padding:3px 11px;min-height:34px;font-size:21px}
+.assistant-messages{display:flex;flex-direction:column;align-items:start;gap:12px;overflow:auto;padding:10px clamp(12px,4vw,25px);min-width:0}
+.assistant-message{max-width:90%;padding:11px 15px;border-radius:15px 15px 15px 3px;margin:0;background:#f3ebfe;color:#382254;overflow-wrap:anywhere}
+.hub-dialog .assistant-message-user{align-self:end;border-radius:15px 15px 3px 15px;background:#614092;color:#fff}
+.assistant-result{max-width:100%;min-width:0}.assistant-result pre{white-space:pre-wrap;font:inherit;margin:12px 0 0;overflow-wrap:anywhere}
+.assistant-result h3,.assistant-result p{margin:0 0 8px}
+.assistant-composer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:12px clamp(12px,4vw,25px);border-top:1px solid #eadff6}
+.assistant-composer[hidden]{display:none}
+.hub-dialog-head .plain{white-space:nowrap}
+
+.learner-results{container-type:inline-size}
+.learner-results .school-report-table{table-layout:fixed;min-width:0}
+.learner-results .school-report-table :is(th,td){white-space:normal;overflow-wrap:break-word;vertical-align:top}
+.learner-results th:first-child{width:16%}.learner-results th:nth-child(2){width:31%}.learner-results th:nth-child(3){width:22%}
+@container (max-width: 490px){
+ .learner-results .school-report-table,.learner-results tbody{display:block}
+ .learner-results thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .learner-results tbody tr{display:block;margin:0 0 8px;padding:6px;background:#fff;border:1px solid #e8def4;border-radius:9px}
+ .learner-results .school-report-table tbody :is(th,td){display:grid;grid-template-columns:minmax(85px,.75fr) minmax(0,1fr);gap:6px;width:auto;border:0;background:none}
+ .learner-results tbody :is(th,td)::before{content:attr(data-cell-label);font-weight:700;color:#59427d}
+ .learner-results .growth-status{justify-self:start}
+}
