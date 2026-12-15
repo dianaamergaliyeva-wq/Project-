@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="НПА Казахстана, пакет документов и порядок доступа к данным школьного пилота Sabaq Bilim Hub.">
+<title>НПА и документы к пилоту · Sabaq Bilim Hub</title>
+<script>
+  if (new URLSearchParams(location.search).get("lang") === "kk") {
+    document.documentElement.lang = "kk";
+    document.title = "Пилотқа арналған НҚА мен құжаттар · Sabaq Bilim Hub";
+  }
+</script>
+<link rel="stylesheet" href="hub-home.css">
+<style>
+  :root { --ink:#271c3d; --muted:#524762; --line:#e4dbec; --paper:#f8f6fb; --accent:#57358a; --hub-ink:var(--ink); }
+  * { box-sizing:border-box; }
+  html { scroll-padding-top:80px; }
+  body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.55 system-ui,sans-serif; }
+  html[lang=ru] .locale[lang=kk], html[lang=kk] .locale[lang=ru] { display:none; }
+  a { color:#543482; text-underline-offset:3px; }
+  :focus-visible { outline:3px solid #7047a5; outline-offset:3px; }
+  p, h1, h2, h3, dl, dd { margin:0; }
+  h1, h2, h3 { line-height:1.14; }
+  h1 { font-size:clamp(36px,6vw,72px); letter-spacing:-.048em; margin:12px 0 16px; max-width:17ch; }
+  h2 { font-size:clamp(26px,3.3vw,38px); letter-spacing:-.032em; margin-bottom:14px; }
+  h3 { font-size:18px; letter-spacing:-.01em; }
+  .wrap { width:min(1130px, calc(100% - 2 * clamp(16px,4vw,48px))); margin-inline:auto; }
+  .top { position:sticky; top:0; z-index:2; background:#fdfbff; border-bottom:1px solid var(--line); }
+  .top-inner,.top-links,.footer { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .top-inner { min-height:67px; padding-block:8px; }
+  .top-links { gap:8px; }
+  .top a { text-decoration:none; }
+  .top-links a { padding:5px 8px; border-radius:8px; font-size:14px; font-weight:700; }
+  .top-links a:hover,.top-links [aria-current=page] { background:#eee3f8; }
+  .hub-brand { color:var(--ink); }
+  .hub-symbol { background:#402566; color:#e6cfff; }
+  .hub-kicker { color:var(--accent); }
+  .hub-kicker:before { background:#8b59bd; }
+  .intro { background:radial-gradient(ellipse at 92% 25%,#e5d4f3,transparent 61%),#f3edf8; border-bottom:1px solid var(--line); padding-block:clamp(32px,6vw,76px); }
+  .lead, .scope, .note, .route p { max-width:78ch; color:var(--muted); }
+  .lead { font-size:clamp(17px,2vw,21px); }
+  .facts, .roles { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+  .facts { margin-top:25px; }
+  .facts div,.card { border:1px solid var(--line); background:#fff; border-radius:15px; padding:16px 18px; }
+  dt { font-weight:800; color:var(--accent); }
+  dd,.card p { margin-top:5px; color:var(--muted); }
+  .jump { display:flex; flex-wrap:wrap; gap:8px; margin:22px 0 34px; }
+  .jump .hub-quiet { border-color:#ded1e9; font-family:inherit; cursor:pointer; }
+  [hidden] { display:none !important; }
+  main section + section { margin-top:36px; }
+  .table-scroll { border:1px solid var(--line); background:white; border-radius:15px; overflow:auto; margin-top:15px; }
+  table { width:100%; border-collapse:collapse; text-align:left; min-width:620px; }
+  th,td { padding:13px 15px; vertical-align:top; border-bottom:1px solid var(--line); }
+  thead { background:#efe6f7; }
+  tbody th { width:23%; }
+  tbody td:last-child { width:21%; }
+  tr:last-child > * { border-bottom:0; }
+  thead tr:last-child > * { border-bottom:1px solid var(--line); }
+  .acts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:11px; }
+  .card a { display:inline-block; margin-top:8px; font-weight:700; }
+  .roles { margin:15px 0; }
+  .route { background:#eee4f6; padding:19px 20px; border-radius:15px; }
+  .footer { padding-block:28px; color:var(--muted); font-size:14px; }
+  .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+  @media(max-width:720px) {
+    .facts,.roles,.acts { grid-template-columns:1fr; gap:8px; }
+    .top-links .home { display:none; }
+  }
+  @media(max-width:400px) {
+    .hub-brand { font-size:17px; gap:6px; }
+    .top-links { gap:2px; }
+  }
+  @media print {
+    .top,.jump,.footer a { display:none; }
+    .wrap { width:100%; }
+    .intro { padding:14px 0; background:white; }
+    h1 { font-size:28pt; }
+    h2 { font-size:18pt; break-after:avoid; }
+    body { background:white; color:black; font-size:10pt; }
+    .table-scroll { overflow:visible; }
+    table { min-width:0; }
+    tr,.card,.route { break-inside:avoid; }
+    .acts,.roles { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  }
+</style>
+</head>
+<body>
+<div class="locale" lang="ru">
+<header class="top"><div class="wrap top-inner">
+  <a class="hub-brand" href="./"><span class="hub-symbol" aria-hidden="true"><span><i></i><i></i><i></i></span></span>Sabaq Bilim Hub</a>
+  <nav class="top-links" aria-label="Язык страницы">
+    <a class="home" href="./">На главную</a>
+    <a href="npa.html" lang="ru" aria-current="page">РУС</a>
+    <a href="npa.html?lang=kk" lang="kk">ҚАЗ</a>
+  </nav>
+</div></header>
+<main>
+  <section class="intro">
+    <div class="wrap">
+      <p class="hub-kicker">Подготовка школьного пилота</p>
+      <h1>НПА и документы к пилоту</h1>
+      <p class="lead">Рабочий комплект для директора школы и координатора Sabaq Bilim Hub. Пилот проверяет, как наблюдение урока, методический анализ и обратная связь помогают педагогу планировать следующее занятие.</p>
+      <dl class="facts"><div><dt>До 18 декабря</dt><dd>Паспорт пилота, правовые основания и выбор участников</dd></div>
+      <div><dt>8 учебных недель</dt><dd>Контрольные уроки 1, 5 и 10</dd></div>
+      <div><dt>2–3 предмета и педагога</dt><dd>Стартовый состав для согласования со школой</dd></div></dl>
+    </div>
+  </section>
+  <div class="wrap">
+    <nav class="jump" aria-label="Разделы страницы">
+      <a class="hub-quiet" href="#ru-documents">Пакет документов</a>
+      <a class="hub-quiet" href="#ru-sources">Правовые основания</a>
+      <a class="hub-quiet" href="#ru-audio">Аудио и доступ</a>
+      <button class="hub-quiet print" type="button" hidden>Печать / PDF</button>
+    </nav>
+    <section id="ru-documents">
+      <h2>Пакет документов</h2>
+      <p class="scope">В паспорте описать пилот как проверку методического инструмента для педагогов. Если школа планирует апробацию образовательной программы в режиме эксперимента, применяются статья 25 Закона «Об образовании» и процедура приказа № 139.</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Пакет документов">
+        <table>
+          <thead><tr><th scope="col">Документ</th><th scope="col">Что включить</th><th scope="col">Ответственный</th></tr></thead>
+          <tbody><tr><th scope="row">Паспорт пилота</th><td>Школа, 2–3 предмета и педагога, даты старта и окончания, 8 учебных недель, контрольные уроки 1, 5 и 10. Критерии: завершённость контрольных точек, применимость рекомендаций, изменения в практике учителя.</td><td>Команда проекта и координатор</td></tr>
+          <tr><th scope="row">Проект приказа директора</th><td>Правовое основание, период, участники, назначение заместителя директора координатором, порядок доступа и отчётности. Проверить по уставу школы, требуется ли решение коллегиального органа или согласование с органом управления образованием.</td><td>Директор и юрист школы</td></tr>
+          <tr><th scope="row">План работы и инструктаж</th><td>Форма наблюдения, анализ контрольных уроков и выбор одного изменения для следующего занятия. Отдельно проверить транскрибацию на русском и казахском на учебных примерах.</td><td>Координатор и педагоги</td></tr>
+          <tr><th scope="row">Регламент данных и матрица доступа</th><td>Цели и состав данных, источники, роли, место хранения, сроки удаления, получатели и подрядчики, порядок отзыва согласия и действия при инциденте.</td><td>Школа и команда проекта</td></tr>
+          <tr><th scope="row">Уведомления и формы согласия</th><td>Для сценария с записью подготовить уведомления участников и форму подтверждаемого согласия, если это выбранное правовое основание. Для несовершеннолетних предусмотреть обращение к законным представителям. Отдельно описать транскрибацию и условия передачи данных.</td><td>Школа и юрист</td></tr>
+          <tr><th scope="row">Итоговая справка</th><td>Обобщить результаты по контрольным точкам, обратную связь педагогов, ограничения и решение о продолжении. Использовать сводные показатели, исключающие раскрытие сведений об учениках.</td><td>Координатор и директор</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+    <section id="ru-sources">
+      <h2>Правовые основания</h2>
+      <div class="acts"><article class="card"><h3>Закон «Об образовании», статьи 44 и 25</h3><p>Статья 44 определяет основы управления школой и полномочия её руководителя. Статья 25 относится к экспериментальным образовательным программам.</p><a href="https://adilet.zan.kz/rus/docs/Z070000319_">Әділет<span class="sr-only"> · Закон «Об образовании», статьи 44 и 25</span></a></article>
+      <article class="card"><h3>Приказ № 385 от 31.08.2022</h3><p>Типовые правила деятельности организаций образования. Вместе с уставом школы использовать для проверки порядка принятия локального решения о запуске.</p><a href="https://adilet.zan.kz/rus/docs/V2200029329">Әділет<span class="sr-only"> · Приказ № 385 от 31.08.2022</span></a></article>
+      <article class="card"><h3>Закон «О статусе педагога», статья 7</h3><p>Выбор педагогом способов и форм работы при соблюдении требований ГОСО и право на профессиональное развитие.</p><a href="https://adilet.zan.kz/rus/docs/Z1900000293">Әділет<span class="sr-only"> · Закон «О статусе педагога», статья 7</span></a></article>
+      <article class="card"><h3>Приказ № 283-НҚ от 28.09.2026</h3><p>Стандарт применения ИИ в среднем образовании. Учитывать при подготовке материалов, оценивании и организации проверки результатов работы ИИ педагогом.</p><a href="https://adilet.zan.kz/rus/docs/G26HP000283">Әділет<span class="sr-only"> · Приказ № 283-НҚ от 28.09.2026</span></a></article>
+      <article class="card"><h3>Закон «Об искусственном интеллекте» № 230-VIII</h3><p>Общие требования к применению систем ИИ. Указать, где используется ИИ, кто проверяет результаты и кто отвечает за итоговые решения.</p><a href="https://adilet.zan.kz/rus/docs/Z2500000230">Әділет<span class="sr-only"> · Закон «Об искусственном интеллекте» № 230-VIII</span></a></article>
+      <article class="card"><h3>Закон «О персональных данных и их защите» № 94-V</h3><p>Статьи 7–9 регулируют основания сбора и обработки, статьи 11–12 — конфиденциальность и хранение, статья 16 — трансграничную передачу.</p><a href="https://adilet.zan.kz/rus/docs/Z1300000094">Әділет<span class="sr-only"> · Закон «О персональных данных и их защите» № 94-V</span></a></article>
+      <article class="card"><h3>Приказ № 395/НҚ от 21.10.2020</h3><p>Правила сбора и обработки персональных данных. Сверить порядок получения и подтверждения согласия и обработки данных в школе и у подрядчика.</p><a href="https://adilet.zan.kz/rus/docs/V2000021498">Әділет<span class="sr-only"> · Приказ № 395/НҚ от 21.10.2020</span></a></article>
+      <article class="card"><h3>Приказ № 130 от 06.04.2020</h3><p>Перечень обязательных педагогических документов и их формы. Для примера КСП использовать действующую форму из приказа.</p><a href="https://adilet.zan.kz/rus/docs/V2000020317">Әділет<span class="sr-only"> · Приказ № 130 от 06.04.2020</span></a></article>
+      <article class="card"><h3>Приказ № 139 от 27.03.2015</h3><p>Применяется при апробации образовательной программы в режиме эксперимента. Если школа выберет этот формат, подготовить программу эксперимента и пройти процедуру по Правилам.</p><a href="https://adilet.zan.kz/rus/docs/V1500010916">Әділет<span class="sr-only"> · Приказ № 139 от 27.03.2015</span></a></article>
+      <article class="card"><h3>Постановление Правительства № 733 от 18.08.2026</h3><p>Комплексный план внедрения ИИ в среднее образование на 2026–2029 годы во исполнение Указа Президента № 1274. Использовать в пояснительной записке как контекст государственной политики.</p><a href="https://adilet.zan.kz/rus/docs/P2600000733">Әділет<span class="sr-only"> · Постановление Правительства № 733 от 18.08.2026</span></a></article></div>
+    </section>
+    <section id="ru-audio">
+      <h2>Аудио и доступ</h2>
+      <p class="scope">До записи реального урока определить правовое основание для аудио и расшифровки. Если основание — согласие, заранее получить подтверждаемое согласие участников либо их законных представителей. Зафиксировать цель, состав данных, срок хранения, порядок удаления, получателей и возможную трансграничную передачу. Если по записи или расшифровке можно определить человека, применяются требования к персональным данным. Код ученика также может позволять идентификацию в сочетании с другими сведениями.</p>
+      <div class="roles"><article class="card"><h3>Учитель</h3><p>Работает со своими материалами, аудио и черновой расшифровкой в разрешённом режиме. Проверяет итоговый анализ и решает, когда его передать.</p></article>
+      <article class="card"><h3>Координатор</h3><p>Проверяет прохождение контрольных точек и открывает переданный готовый анализ.</p></article>
+      <article class="card"><h3>Директор</h3><p>Видит сводку пилота и переданный готовый анализ.</p></article></div>
+      <p class="note">Директор и координатор получают только переданный анализ и показатели пилота. Исходные материалы, аудиозаписи и черновые расшифровки остаются в кабинете учителя. До оформления условий записи использовать вымышленные примеры или ручные обезличенные наблюдения. Реальные данные не размещать в публичном демо.</p>
+    </section>
+    <section class="route">
+      <h2>До подписания приказа</h2>
+      <p>Согласовать школу и состав участников → проверить устав и порядок утверждения → определить режим обработки данных → утвердить паспорт, приказ и план. При сценарии с записью сначала подтвердить настройки доступа и оформить правовое основание.</p>
+    </section>
+  </div>
+</main>
+<footer class="wrap footer"><time datetime="2026-12-15">15 декабря 2026 года</time><a href="./">На главную</a></footer>
+</div>
+<div class="locale" lang="kk">
+<header class="top"><div class="wrap top-inner">
+  <a class="hub-brand" href="./"><span class="hub-symbol" aria-hidden="true"><span><i></i><i></i><i></i></span></span>Sabaq Bilim Hub</a>
+  <nav class="top-links" aria-label="Бет тілі">
+    <a class="home" href="./">Басты бетке</a>
+    <a href="npa.html" lang="ru">РУС</a>
+    <a href="npa.html?lang=kk" lang="kk" aria-current="page">ҚАЗ</a>
+  </nav>
+</div></header>
+<main>
+  <section class="intro">
+    <div class="wrap">
+      <p class="hub-kicker">Мектеп пилотына дайындық</p>
+      <h1>Пилотқа арналған НҚА мен құжаттар</h1>
+      <p class="lead">Sabaq Bilim Hub жобасының мектеп директоры мен үйлестірушісіне арналған құжаттар жиынтығы. Пилот сабақтағы бақылау, әдістемелік талдау және кері байланыс педагогтің келесі сабақты жоспарлауына қалай көмектесетінін тексереді.</p>
+      <dl class="facts"><div><dt>18 желтоқсанға дейін</dt><dd>Пилот паспорты, құқықтық негіздер және қатысушыларды таңдау</dd></div>
+      <div><dt>8 оқу аптасы</dt><dd>1, 5 және 10-бақылау сабақтары</dd></div>
+      <div><dt>2–3 пән және педагог</dt><dd>Мектеппен келісілетін бастапқы құрам</dd></div></dl>
+    </div>
+  </section>
+  <div class="wrap">
+    <nav class="jump" aria-label="Бет бөлімдері">
+      <a class="hub-quiet" href="#kk-documents">Құжаттар топтамасы</a>
+      <a class="hub-quiet" href="#kk-sources">Құқықтық негіздер</a>
+      <a class="hub-quiet" href="#kk-audio">Аудио және қолжетімділік</a>
+      <button class="hub-quiet print" type="button" hidden>Басып шығару / PDF</button>
+    </nav>
+    <section id="kk-documents">
+      <h2>Құжаттар топтамасы</h2>
+      <p class="scope">Паспортта пилотты педагогтерге арналған әдістемелік құралды сынау ретінде сипаттау. Мектеп білім беру бағдарламасын эксперимент режимінде сынауды жоспарласа, «Білім туралы» Заңның 25-бабы және № 139 бұйрықтағы рәсім қолданылады.</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Құжаттар топтамасы">
+        <table>
+          <thead><tr><th scope="col">Құжат</th><th scope="col">Мазмұны</th><th scope="col">Жауапты</th></tr></thead>
+          <tbody><tr><th scope="row">Пилот паспорты</th><td>Мектеп, 2–3 пән мен педагог, басталу және аяқталу күні, 8 оқу аптасы, 1, 5 және 10-бақылау сабақтары. Өлшемдер ретінде бақылау кезеңдерінің аяқталуын, ұсынымдардың қолданылуын және педагог тәжірибесіндегі өзгерістерді белгілеу.</td><td>Жоба тобы мен үйлестіруші</td></tr>
+          <tr><th scope="row">Директор бұйрығының жобасы</th><td>Құқықтық негіз, мерзім, қатысушылар, директор орынбасарын үйлестіруші етіп тағайындау, қолжетімділік пен есептілік тәртібі. Алқалы органның шешімі немесе білім беруді басқару органының келісімі қажет пе, мектеп жарғысынан тексеру.</td><td>Директор мен мектеп заңгері</td></tr>
+          <tr><th scope="row">Жұмыс жоспары және нұсқама</th><td>Бақылау нысаны, бақылау сабақтарын талдау және келесі сабаққа бір өзгеріс таңдау. Қазақша және орысша аудионы мәтінге айналдыруды оқу мысалдарымен тексеру.</td><td>Үйлестіруші мен педагогтер</td></tr>
+          <tr><th scope="row">Деректер регламенті және қолжетімділік матрицасы</th><td>Өңдеу мақсаты, деректер құрамы мен көздері, рөлдер, сақтау орны, жою мерзімі, алушылар мен мердігерлер, келісімді қайтарып алу және оқыс жағдайдағы іс-қимыл тәртібі.</td><td>Мектеп пен жоба тобы</td></tr>
+          <tr><th scope="row">Хабарламалар және келісім нысандары</th><td>Аудиожазба қолданылса, қатысушыларға хабарлама әзірлеу. Құқықтық негіз ретінде келісім таңдалса, оны растайтын нысанды дайындау. Кәмелетке толмағандардың заңды өкілдеріне жүгіну тәртібін, аудионы мәтінге айналдыру және дерек беру шарттарын көрсету.</td><td>Мектеп пен заңгер</td></tr>
+          <tr><th scope="row">Қорытынды анықтама</th><td>Бақылау кезеңдерінің нәтижелерін, педагогтердің кері байланысын, шектеулерді және жалғастыру туралы шешімді қамту. Оқушылардың деректерін ашпайтын жиынтық көрсеткіштерді қолдану.</td><td>Үйлестіруші мен директор</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+    <section id="kk-sources">
+      <h2>Құқықтық негіздер</h2>
+      <div class="acts"><article class="card"><h3>«Білім туралы» Заң, 44 және 25-баптар</h3><p>44-бап мектепті басқарудың негіздері мен басшының өкілеттігін айқындайды. 25-бап эксперименттік білім беру бағдарламаларына қатысты.</p><a href="https://adilet.zan.kz/kaz/docs/Z070000319_">Әділет<span class="sr-only"> · «Білім туралы» Заң, 44 және 25-баптар</span></a></article>
+      <article class="card"><h3>31.08.2022 жылғы № 385 бұйрық</h3><p>Білім беру ұйымдары қызметінің үлгілік қағидалары. Пилотты іске қосу туралы жергілікті шешім қабылдау тәртібін мектеп жарғысымен бірге тексеру.</p><a href="https://adilet.zan.kz/kaz/docs/V2200029329">Әділет<span class="sr-only"> · 31.08.2022 жылғы № 385 бұйрық</span></a></article>
+      <article class="card"><h3>«Педагог мәртебесі туралы» Заң, 7-бап</h3><p>МЖМБС талаптарын сақтай отырып, педагогтің жұмыс тәсілдері мен нысандарын таңдау және кәсіби даму құқығы.</p><a href="https://adilet.zan.kz/kaz/docs/Z1900000293">Әділет<span class="sr-only"> · «Педагог мәртебесі туралы» Заң, 7-бап</span></a></article>
+      <article class="card"><h3>28.09.2026 жылғы № 283-НҚ бұйрық</h3><p>Орта білім беру жүйесінде ЖИ қолдану стандарты. Материал әзірлегенде, бағалағанда және ЖИ нәтижелерін педагог тексергенде басшылыққа алынады.</p><a href="https://adilet.zan.kz/kaz/docs/G26HP000283">Әділет<span class="sr-only"> · 28.09.2026 жылғы № 283-НҚ бұйрық</span></a></article>
+      <article class="card"><h3>«Жасанды интеллект туралы» № 230-VIII Заң</h3><p>ЖИ жүйелерін қолдануға қойылатын жалпы талаптар. ЖИ қай жерде қолданылатынын, нәтижені кім тексеретінін және шешімге кім жауап беретінін белгілеу.</p><a href="https://adilet.zan.kz/kaz/docs/Z2500000230">Әділет<span class="sr-only"> · «Жасанды интеллект туралы» № 230-VIII Заң</span></a></article>
+      <article class="card"><h3>«Дербес деректер және оларды қорғау туралы» № 94-V Заң</h3><p>7–9-баптар деректерді жинау мен өңдеу негіздерін, 11–12-баптар құпиялылық пен сақтауды, 16-бап трансшекаралық беруді реттейді.</p><a href="https://adilet.zan.kz/kaz/docs/Z1300000094">Әділет<span class="sr-only"> · «Дербес деректер және оларды қорғау туралы» № 94-V Заң</span></a></article>
+      <article class="card"><h3>21.10.2020 жылғы № 395/НҚ бұйрық</h3><p>Дербес деректерді жинау және өңдеу қағидалары. Мектеп пен мердігердің келісім алу, оны растау және деректерді өңдеу тәртібін тексеру.</p><a href="https://adilet.zan.kz/kaz/docs/V2000021498">Әділет<span class="sr-only"> · 21.10.2020 жылғы № 395/НҚ бұйрық</span></a></article>
+      <article class="card"><h3>06.04.2020 жылғы № 130 бұйрық</h3><p>Педагогтер жүргізуге міндетті құжаттардың тізбесі мен нысандары. ҚМЖ үлгісі үшін бұйрықтағы қолданыстағы нысанды пайдалану.</p><a href="https://adilet.zan.kz/kaz/docs/V2000020317">Әділет<span class="sr-only"> · 06.04.2020 жылғы № 130 бұйрық</span></a></article>
+      <article class="card"><h3>27.03.2015 жылғы № 139 бұйрық</h3><p>Эксперимент режимінде білім беру бағдарламасын сынақтан өткізуге қолданылады. Мектеп осы нысанды таңдаса, эксперимент бағдарламасын әзірлеп, Қағидалардағы рәсімнен өту қажет.</p><a href="https://adilet.zan.kz/kaz/docs/V1500010916">Әділет<span class="sr-only"> · 27.03.2015 жылғы № 139 бұйрық</span></a></article>
+      <article class="card"><h3>Үкіметтің 18.08.2026 жылғы № 733 қаулысы</h3><p>Президенттің № 1274 Жарлығын іске асыру аясындағы орта білімге ЖИ енгізудің 2026–2029 жылдарға арналған кешенді жоспары. Түсіндірме жазбада мемлекеттік саясаттың мәнмәтіні ретінде көрсету.</p><a href="https://adilet.zan.kz/kaz/docs/P2600000733">Әділет<span class="sr-only"> · Үкіметтің 18.08.2026 жылғы № 733 қаулысы</span></a></article></div>
+    </section>
+    <section id="kk-audio">
+      <h2>Аудио және қолжетімділік</h2>
+      <p class="scope">Нақты сабақты жазбас бұрын аудио мен оның мәтінін өңдеудің құқықтық негізін белгілеу. Егер негіз келісім болса, қатысушының немесе оның заңды өкілінің расталатын келісімін алдын ала алу. Мақсатты, деректер құрамын, сақтау мерзімін, жою тәртібін, алушыларды және ықтимал трансшекаралық беруді көрсету. Аудио не мәтін арқылы адамды анықтауға болса, дербес деректерге қойылатын талаптар қолданылады. Оқушының коды басқа мәліметтермен бірге тұлғаны анықтауға мүмкіндік беруі мүмкін.</p>
+      <div class="roles"><article class="card"><h3>Педагог</h3><p>Рұқсат етілген режимде өз материалдарымен, аудиомен және аудиомәтіннің бастапқы нұсқасымен жұмыс істейді. Дайын талдауды тексеріп, оны қашан жіберетінін өзі шешеді.</p></article>
+      <article class="card"><h3>Үйлестіруші</h3><p>Бақылау кезеңдерінің орындалуын тексеріп, жіберілген дайын талдауды ашады.</p></article>
+      <article class="card"><h3>Директор</h3><p>Пилоттың жиынтық көрсеткіштері мен жіберілген дайын талдауды көреді.</p></article></div>
+      <p class="note">Директор мен үйлестіруші жіберілген талдау мен пилот көрсеткіштерін ғана алады. Бастапқы материалдар, аудио және аудиомәтіннің бастапқы нұсқасы педагогтің кабинетінде қалады. Жазба шарттары рәсімделгенге дейін ойдан құрастырылған мысалдарды немесе тұлғасыздандырылған қолмен жүргізілген бақылауды қолдану. Нақты деректерді ашық демода жарияламау.</p>
+    </section>
+    <section class="route">
+      <h2>Бұйрыққа қол қойғанға дейін</h2>
+      <p>Мектеп пен қатысушылар құрамын келісу → мектеп жарғысы мен бекіту тәртібін тексеру → деректерді өңдеу режимін анықтау → паспортты, бұйрықты және жоспарды бекіту. Аудиожазба қолданылса, алдымен қолжетімділік баптауларын тексеріп, құқықтық негізді рәсімдеу.</p>
+    </section>
+  </div>
+</main>
+<footer class="wrap footer"><time datetime="2026-12-15">2026 жылғы 15 желтоқсан</time><a href="./">Басты бетке</a></footer>
+</div>
+<script>
+  document.querySelectorAll(".print").forEach((button) => {
+    button.hidden = false;
+    button.addEventListener("click", () => window.print());
+  });
+</script>
+</body>
+</html>

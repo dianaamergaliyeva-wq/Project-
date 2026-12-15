@@ -6,7 +6,7 @@ let hubCheckpoint=0;
 const hubData={
   ru:{
     home:"Главная Sabaq Bilim Hub",demo:"Демо для школы",in:"Войти в демо",workspace:"Открыть кабинет",sample:"Посмотреть пример",
-    nav:["Наблюдение","Отчёт","Роли"],
+    nav:["Наблюдение","Отчёт","Роли"],legal:"НПА и документы",
     hero:["Анализ урока.","План развития."],
     intro:"Sabaq Bilim Hub помогает учителю увидеть, как прошёл урок, выбрать изменение для следующего занятия и проверить его результат.",
     preview:"Урок математики",topic:"7 класс · Сложение дробей",demoLabel:"Учебный пример",phase:["1-й урок","5-й урок","10-й урок"],
@@ -30,7 +30,7 @@ const hubData={
   },
   kk:{
     home:"Sabaq Bilim Hub басты беті",demo:"Мектепке арналған демо",in:"Демоға кіру",workspace:"Кабинетті ашу",sample:"Мысалды көру",
-    nav:["Бақылау","Есеп","Рөлдер"],
+    nav:["Бақылау","Есеп","Рөлдер"],legal:"НҚА және құжаттар",
     hero:["Сабақты талдау.","Даму жоспары."],
     intro:"Sabaq Bilim Hub мұғалімге сабақтың қалай өткенін көруге, келесі сабаққа өзгеріс таңдауға және оның нәтижесін тексеруге көмектеседі.",
     preview:"Математика сабағы",topic:"7-сынып · Бөлшектерді қосу",demoLabel:"Оқу мысалы",phase:["1-сабақ","5-сабақ","10-сабақ"],
@@ -75,9 +75,10 @@ function hubPreview(){
 }
 function renderHub(){
   const d=ht(),t=tx();
+  const legalLink='<a href="npa.html'+(state.lang==="kk"?"?lang=kk":"")+'">'+esc(d.legal)+'</a>';
   document.documentElement.lang=state.lang;
   $("#sidebar").replaceChildren();
-  $("#controls").innerHTML='<nav class="hub-header-nav" aria-label="'+esc(t.workspace)+'">'+d.nav.map((label,i)=>'<a href="#'+["hub-observe","hub-report","hub-roles"][i]+'">'+esc(label)+'</a>').join("")+'</nav>'+
+  $("#controls").innerHTML='<nav class="hub-header-nav" aria-label="'+esc(t.workspace)+'">'+d.nav.map((label,i)=>'<a href="#'+["hub-observe","hub-report","hub-roles"][i]+'">'+esc(label)+'</a>').join("")+legalLink+'</nav>'+
     '<div class="language" role="group" aria-label="'+esc(t.lang)+'"><button data-action="language" data-lang="ru" aria-pressed="'+(state.lang==="ru")+'">РУС</button><button data-action="language" data-lang="kk" aria-pressed="'+(state.lang==="kk")+'">ҚАЗ</button></div>'+
     hubButton(loggedIn?d.workspace:d.in);
   $("#content").innerHTML='<section class="hub-hero-space"><div class="hub-shell hub-hero"><div><p class="hub-kicker">'+esc(d.demo)+'</p><h1>'+esc(d.hero[0])+'<br><em>'+esc(d.hero[1])+'</em></h1><p class="hub-hero-copy">'+esc(d.intro)+'</p>'+
@@ -86,7 +87,7 @@ function renderHub(){
     '<div class="hub-outcome"><section class="hub-shell hub-section hub-outcome-layout" id="hub-report"><div><h2>'+esc(d.resultTitle)+'</h2><p>'+esc(d.resultLead)+'</p><div class="hub-report-cta">'+button(pc().reportOpen,"hubReport","hub-action")+reportDownloadButton("example","hub-action hub-download")+'</div></div>'+reportCardsHome()+'</section></div>'+assistantSection()+
     '<section class="hub-shell hub-section hub-roles" id="hub-roles"><h2>'+esc(d.rolesTitle)+'</h2><div class="hub-use">'+d.roleCards.map(([r,b])=>'<article><h3>'+esc(r)+'</h3><p>'+esc(b)+'</p></article>').join("")+'</div></section>'+
     '<section class="hub-end"><div class="hub-shell"><div><h2>'+esc(d.ending)+'</h2><p>'+esc(d.endingText)+'</p></div>'+hubButton(loggedIn?d.workspace:d.in)+'</div></section>'+
-    '<footer class="hub-footer"><div class="hub-shell">'+esc(d.footer)+'</div></footer>';
+    '<footer class="hub-footer"><div class="hub-shell">'+esc(d.footer)+' · '+legalLink+'</div></footer>';
 }
 function hubAction(action,target){
   if(action==="hubHome"){
