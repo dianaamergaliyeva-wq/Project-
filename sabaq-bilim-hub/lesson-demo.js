@@ -209,10 +209,11 @@ function persistRecord(value=record()){
 }
 async function shareAnalysis(){
   const d=record();
-  if(!d.confirmed||!d.result)return;
+  const observation=obsSnapshot(currentFolder()?.observation);
+  if(!observation&&(!d.confirmed||!d.result))return;
   const id=state.lessonNo, topic=readTopic()||(state.point?tx().sampleTitle:dl().untitled);
   const lang=state.lang;
-  const ready={rows:d.result.rows.map(row=>[...row]),date:new Date().toISOString(),observation:obsSnapshot(currentFolder()?.observation)};
+  const ready={rows:d.confirmed&&d.result?d.result.rows.map(row=>[...row]):[],date:new Date().toISOString(),observation};
   const folder=currentFolder();
   try {
     await saveFolder(id,{topic,["report_"+lang]:ready,...(!folder?{["record_"+lang]:structuredClone(d)}:{})});

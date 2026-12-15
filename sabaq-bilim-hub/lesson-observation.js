@@ -85,20 +85,22 @@ function obsBars(stat,redact=false){
   }).join("")+'</ul>';
   return '<h3>'+esc(t.balance)+'</h3>'+metrics+legend+'<h3>'+esc(t.time)+'</h3>'+stages+'<p class="small">'+esc(t.total)+' · '+decimal(stat.total)+' '+esc(t.minutes)+'</p>';
 }
-function obsReport(report,showCriteria=true){
+function obsReport(report,showCriteria=true,showEvents=true){
   if(!report)return "";
   const t=ot();
   const nums=observationFields.flatMap((key,i)=>Number.isFinite(report.counts[i])?['<li><span>'+esc(t[key])+'</span><b>'+report.counts[i]+'</b></li>']:[]);
   const checked=report.criteria.flatMap((level,i)=>level?['<li><span>'+esc(rubricLabels()[i])+'</span><b>'+esc(t.levels[level])+'</b></li>']:[]);
   return '<section class="obs-report"><h3>'+esc(t.report)+'</h3><p class="small">'+esc(t.source)+' · '+esc(report.sample?t.sample:t.manual)+'</p>'+
     (report.total?obsBars(report,true):"")+(nums.length?'<ul class="obs-stats">'+nums.join("")+'</ul>':"")+
-    (showCriteria&&checked.length?'<h3>'+esc(t.method)+'</h3><ul class="obs-stats">'+checked.join("")+'</ul>':"")+analyticsEventRows(report.events)+'</section>';
+    (showCriteria&&checked.length?'<h3>'+esc(t.method)+'</h3><ul class="obs-stats">'+checked.join("")+'</ul>':"")+(showEvents?analyticsEventRows(report.events):"")+'</section>';
 }
 function obsSnapshot(data){
   if(!data)return null;
   const s=observationStats(data);
-  if(!s.total&&!s.counts.some(Number.isFinite)&&!s.criteria.some(Boolean)&&!s.events.length&&!s.outcome&&!s.subject&&!s.grade)return null;
-  return {...s,stages:s.stages.map(({label,...stage})=>stage)};
+  const school=schoolSnapshot(data);
+  if(!s.total&&!s.counts.some(Number.isFinite)&&!s.criteria.some(Boolean)&&!s.events.length&&!s.outcome&&!s.subject&&!s.grade&&
+    !Object.keys(school.indicators).length&&!Object.keys(school.passport).length)return null;
+  return {...s,school,stages:s.stages.map(({label,...stage})=>stage)};
 }
 function obsTable(data){
   const t=ot();
@@ -123,7 +125,7 @@ function obsView(){
     rubricLabels().map((label,i)=>'<div class="field"><label for="obs-criterion-'+i+'">'+esc(label)+'</label><span class="select"><select id="obs-criterion-'+i+'" data-obs="criterion" data-row="'+i+'">'+
     t.levels.map((l,j)=>'<option value="'+j+'" '+((d.data.criteria[i]??0)===j?"selected":"")+'>'+esc(l)+'</option>').join("")+'</select></span></div>').join("")+
     '<div class="field"><label for="obs-adjustment">'+esc(t.adjustment)+'</label><textarea id="obs-adjustment" data-obs="adjustment" maxlength="1200">'+esc(d.data.adjustment??"")+'</textarea></div>'+
-    '<div class="field"><label for="obs-note">'+esc(t.note)+'</label><textarea id="obs-note" data-obs="note" maxlength="1200" placeholder="'+esc(t.noteHint)+'">'+esc(d.data.note)+'</textarea></div></section>'+analyticsDraftFields(d.data)+growthInputs(d.data)+'</div></div>'+
+    '<div class="field"><label for="obs-note">'+esc(t.note)+'</label><textarea id="obs-note" data-obs="note" maxlength="1200" placeholder="'+esc(t.noteHint)+'">'+esc(d.data.note)+'</textarea></div></section>'+analyticsDraftFields(d.data)+growthInputs(d.data)+schoolPassportEditor(d.data)+'</div></div>'+schoolRubricEditor(d.data)+
     '<p class="foot">'+esc(t.links)+': <a href="https://teachfx.com/" target="_blank" rel="noopener">TeachFX</a> · <a href="https://www.beyim.edu.kz/sabaq-track" target="_blank" rel="noopener">Sabaq Track AI</a></p>';
 }
 function observeInput(element){
@@ -138,6 +140,7 @@ function observeInput(element){
   if(["note","adjustment","subject","grade","checked","met"].includes(id))draft.data[id]=element.value;
   if(id==="eventTime")draft.data.events[i].time=element.value;
   if(id==="eventType")draft.data.events[i].type=Number(element.value);
+  schoolApplyInput(draft,element);
   draft.dirty=true;
   $("#obs-state").textContent=(draft.data.sample?ot().sample:ot().manual)+" · "+ot().change;
   if(id==="time"||id==="label")$("#obs-chart").innerHTML=obsBars(observationStats(draft.data));
@@ -154,8 +157,8 @@ async function storeObservation(){
   data.subject=(data.subject??"").trim();
   data.grade=(data.grade??"").trim();
   if(readGrowthOutcome(data)===false){toast(gt().invalid);return;}
-  const stats=observationStats(data);
-  if(!stats.total&&!stats.counts.some(Number.isFinite)&&!stats.criteria.some(Boolean)&&!stats.events.length&&!stats.outcome&&!stats.subject&&!stats.grade&&!data.note.trim()&&!data.adjustment.trim()){toast(t.emptyError);return;}
+  if(!schoolPassportValid(data)){toast(sr().classError);return;}
+  if(!obsSnapshot(data)&&!data.note.trim()&&!data.adjustment.trim()&&!Object.values(data.schoolRatings??{}).some(item=>item.note?.trim())){toast(t.emptyError);return;}
   const id=state.lessonNo, topic=currentFolder()?.topic??(state.point?tx().sampleTitle:dl().untitled);
   try{
     await saveFolder(id,{topic,observation:data});
@@ -182,6 +185,7 @@ function observationAction(action,b){
     d.subject=tx().math;
     d.grade="7";
     d.events=structuredClone(demoLessonEvents);
+    Object.assign(d,schoolDemoObservation());
     observationDrafts.set(id,{data:d,dirty:true});
     render();toast(ot().sampleSaved);
   }else if(action==="obsNew"){

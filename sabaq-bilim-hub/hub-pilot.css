@@ -91,3 +91,28 @@ body.hub-mode{--hub-ink:#211636;--hub-muted:#514567;--hub-paper:#f7f5fc;--hub-ac
 .growth-status-0{background:#eff0f4;color:#49465b}.growth-status-1{background:#fff0cf;color:#754600}.growth-status-2{background:#dff5e9;color:#13593b}.growth-status-3{background:#ffe3e8;color:#8e223a}
 .growth-point{border-inline-start:4px solid #8d879a}.growth-point-1{border-inline-start-color:#ca8400}.growth-point-2{border-inline-start-color:#31875d}.growth-point-3{border-inline-start-color:#c43256;background:#fff7f8}
 @media print{.growth-totals li,.growth-status,.growth-point{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+
+.school-report{margin:22px 0}
+.school-totals{display:flex;flex-wrap:wrap;gap:7px;list-style:none;margin:8px 0 12px;padding:0}
+.school-totals li{padding:5px 8px;border-radius:7px;font-size:.78rem}
+.growth-status-4{background:#e6eef7;color:#354a63}
+.school-section{margin:8px 0;border:1px solid #e2d7ef;border-radius:10px;background:#fbf8ff;color:#2d1c46}
+.school-section>summary{cursor:pointer;padding:11px 13px;font-weight:750}
+.school-section[open]>summary{border-bottom:1px solid #e2d7ef}
+.school-section-body,.school-edit-rows{padding:8px 12px 12px}
+.school-edit-rows fieldset{margin:9px 0 13px;border:1px solid #e6def3;border-radius:8px;background:#fff}
+.school-edit-rows legend{font-weight:650;padding-inline:5px}
+.school-edit-fields,.school-takeaways,.school-horizons{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.school-edit-fields .field:last-child{grid-column:1/-1}
+.school-edit-fields select{width:100%;padding:8px;border-radius:7px;border:1px solid var(--line);color:var(--ink);background:#fff}
+.school-section h5{margin:0 0 5px}
+.school-takeaways section,.school-action,.school-horizons section,.school-private{background:#fff;border:1px solid #e9e0f3;border-radius:8px;padding:9px}
+.school-takeaways ul{padding-inline-start:17px;margin:6px 0}
+.school-action{margin:9px 0;border-inline-start:4px solid #935cae}
+.school-action p,.school-horizons p{margin:4px 0 8px}
+.school-report-table{margin-top:7px;width:100%}
+.school-report-table th,.school-report-table td{padding:5px 6px;text-align:start;font-size:.82rem;white-space:normal}
+.school-report-table tbody th{font-weight:550}
+.school-conclusion{margin:18px 0}.school-horizons{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:620px){.school-edit-fields,.school-takeaways,.school-horizons{grid-template-columns:1fr}.school-report-table{min-width:350px}}
+@media print{.school-report-table{min-width:0}.school-report-table tr,.school-takeaways section,.school-action{break-inside:avoid}.school-totals li,.growth-status-4{print-color-adjust:exact}.school-section>summary{break-after:avoid}}

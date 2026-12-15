@@ -71,11 +71,13 @@ function criterionNextStep(data){
   const index=urgent>=0?urgent:marks.indexOf(1);
   return index<0?[]:[[at().criteria[index],at().nextByCriterion[index]]];
 }
-function analyticsReport(topic, report, rows=[], editable=false){
+function analyticsReport(topic, report, rows=[], {editable=false,notes={}}={}){
   const t=at();
   return '<article class="lesson-analytics-report"><h2>'+esc(t.title)+'</h2><h3>'+esc(t.passport)+'</h3><p><strong>'+esc(topic)+'</strong></p>'+
     (report?.subject||report?.grade?'<dl class="analytics-passport">'+["subject","grade"].map(key=>'<div><dt>'+esc(t[key])+'</dt><dd>'+esc(report[key]||t.unset)+'</dd></div>').join("")+'</dl>':"")+
-    (report?growthMap(report,editable)+obsReport(report,false):'<p class="notice">'+esc(t.noData)+'</p>')+
+    schoolReportPassport(report?.school?.passport)+
+    (report?growthMap(report,editable)+obsReport(report,false,false):'<p class="notice">'+esc(t.noData)+'</p>')+
+    schoolDetails(report?.school,{editable,notes})+schoolAppendices(report,editable)+
     (rows.length?'<h3>'+esc(t.recommendations)+'</h3><div class="results">'+rows.map(([label,value])=>'<section class="rec"><h4>'+esc(label)+'</h4><p>'+esc(value)+'</p></section>').join("")+'</div>':"")+'</article>';
 }
 function openAnalyticsReport(trigger){
