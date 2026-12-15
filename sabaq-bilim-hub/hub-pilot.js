@@ -14,8 +14,8 @@ const pilotCopy={
    ["Корректировки хода урока","Какое изменение учитель внёс между уроками и что наблюдал после этого.","Учитель добавил обсуждение в парах и проверил, изменилось ли время ответов."],
    ["Материалы наблюдения","КСП, ZIP с заданиями, аудиозапись и личные заметки в папке урока.","Координатор и директор получают готовый анализ, который передал учитель."]
   ],
-  reportTitle:"Пример аналитического отчёта",reportOpen:"Открыть пример отчёта",reportOnly:"Разбор учебного примера для профессионального развития.",reportPassport:"Паспорт урока",reportTopic:"Математика · 7 класс · Сложение дробей с разными знаменателями",reportGoal:"Цель — объяснить выбор общего знаменателя и сложить две дроби.",
-  reportMap:"Карта урока",reportCompare:"Динамика ответов учащихся",reportMethod:"Методический вывод",reportNext:"Следующий шаг",
+  reportTitle:"Пример аналитического отчёта",reportOpen:"Открыть пример отчёта",reportOnly:"Разбор учебного примера для профессионального развития.",reportTopic:"Математика · 7 класс · Сложение дробей с разными знаменателями",reportGoal:"Цель — объяснить выбор общего знаменателя и сложить две дроби.",
+  reportCompare:"Динамика ответов учащихся",reportMethod:"Методический вывод",reportNext:"Следующий шаг",
   reportNote:"На 5-м уроке учащиеся объясняли выбор знаменателя в парах. В примере время ответов выросло с 10 до 13 минут относительно 1-го урока. Это показатель участия в разговоре.",
   reportAction:"Дать парам две дроби и попросить по очереди объяснить общий знаменатель. В конце собрать самостоятельный ответ, чтобы отдельно проверить понимание.",
   print:"Распечатать / сохранить PDF",close:"Закрыть",
@@ -35,8 +35,8 @@ const pilotCopy={
    ["Сабақ барысындағы өзгерістер","Мұғалім сабақтар арасында нені өзгертті және кейін нені байқады.","Мұғалім жұптық талқылау қосып, жауап беру уақытының өзгерісін тексерді."],
    ["Бақылау материалдары","ҚМЖ, тапсырмалардың ZIP архиві, аудио мен жеке жазбалар сабақ қалтасында сақталады.","Үйлестіруші мен директор мұғалім жіберген дайын талдауды алады."]
   ],
-  reportTitle:"Талдау есебінің үлгісі",reportOpen:"Есеп үлгісін ашу",reportOnly:"Кәсіби дамуға арналған оқу мысалының талдауы.",reportPassport:"Сабақ паспорты",reportTopic:"Математика · 7-сынып · Бөлімдері әртүрлі бөлшектерді қосу",reportGoal:"Мақсат — ортақ бөлімнің таңдалуын түсіндіріп, екі бөлшекті қосу.",
-  reportMap:"Сабақ картасы",reportCompare:"Оқушылар жауаптарының өзгерісі",reportMethod:"Әдістемелік қорытынды",reportNext:"Келесі қадам",
+  reportTitle:"Талдау есебінің үлгісі",reportOpen:"Есеп үлгісін ашу",reportOnly:"Кәсіби дамуға арналған оқу мысалының талдауы.",reportTopic:"Математика · 7-сынып · Бөлімдері әртүрлі бөлшектерді қосу",reportGoal:"Мақсат — ортақ бөлімнің таңдалуын түсіндіріп, екі бөлшекті қосу.",
+  reportCompare:"Оқушылар жауаптарының өзгерісі",reportMethod:"Әдістемелік қорытынды",reportNext:"Келесі қадам",
   reportNote:"5-сабақта оқушылар бөлімнің таңдалуын жұпта түсіндірді. Мысалда жауап беру уақыты 1-сабақтағы 10 минуттан 13 минутқа өсті. Бұл талқылауға қатысу көрсеткіші.",
   reportAction:"Жұптарға екі бөлшек беріп, ортақ бөлімді кезекпен түсіндіруді сұраңыз. Түсінуді бөлек тексеру үшін сабақ соңында өздік жауап алыңыз.",
   print:"Басып шығару / PDF сақтау",close:"Жабу",
@@ -64,15 +64,18 @@ function assistantSection(){
  return '<section class="hub-ai" id="hub-assistant"><div class="hub-shell"><div class="ustaz-intro"><div><h2>'+esc(d.aiTitle)+'</h2><p>'+esc(ut().subject)+' · '+esc(ut().source)+'</p></div><div class="hub-ai-cta">'+button(d.aiOpen,"hubAssistant","hub-action")+'</div></div>'+ustazCards()+'</div></section>';
 }
 function reportExample(){
- const d=pc(), h=ht(), values=hubMinutes[1];
- const demo=schoolSnapshot(schoolDemoObservation());
- const events=demoLessonEvents.map(({time,type})=>({seconds:eventSeconds(time),type}));
- return '<article class="hub-sample-report"><span class="tag">'+esc(h.demoLabel)+'</span><h3>'+esc(d.reportPassport)+'</h3><p><b>'+esc(d.reportTopic)+'</b></p><p>'+esc(d.reportGoal)+'</p>'+schoolReportPassport(demo.passport)+
- reportInfographics({total:45,values,outcome:demoGrowthOutcome,school:demo},{learners:exampleReportLearners(),showIndividual:true})+
- growthMap({criteria:demoGrowthCriteria,outcome:demoGrowthOutcome})+'<h3>'+esc(d.reportMap)+'</h3><div class="hub-track" aria-hidden="true">'+values.map((v,i)=>'<i class="hub-tone-'+i+'" style="width:'+v/45*100+'%"></i>').join("")+'</div><p>'+h.parts.map((x,i)=>esc(x)+' '+values[i]+' '+esc(h.unit)).join(' · ')+'</p>'+
- schoolDetails(demo)+schoolAppendices({events})+
- '<h3>'+esc(d.reportCompare)+'</h3><div class="tablewrap"><table class="hub-report-table"><thead><tr>'+h.phase.map(x=>'<th scope="col">'+esc(x)+'</th>').join("")+'</tr></thead><tbody><tr>'+hubMinutes.map(m=>'<td>'+m[1]+' / 45 '+esc(h.unit)+' ('+Math.round(m[1]/45*100)+'%)</td>').join("")+'</tr></tbody></table></div>'+
- '<h3>'+esc(d.reportMethod)+'</h3><p>'+esc(d.reportNote)+'</p><h3>'+esc(d.reportNext)+'</h3><p>'+esc(d.reportAction)+'</p><footer>Sabaq Bilim Hub · '+esc(d.reportOnly)+'</footer></article>';
+ const d=pc(), h=ht(), demo=observationDemo.B;
+ const comparison='<h4>'+esc(d.reportCompare)+'</h4><div class="tablewrap"><table class="hub-report-table"><thead><tr>'+
+   h.phase.map(x=>'<th scope="col">'+esc(x)+'</th>').join("")+'</tr></thead><tbody><tr>'+
+   hubMinutes.map(m=>'<td>'+m[1]+' / 45 '+esc(h.unit)+' ('+Math.round(m[1]/45*100)+'%)</td>').join("")+'</tr></tbody></table></div>';
+ const observation={
+   ...emptyObservation(),...schoolDemoObservation(),sample:true,
+   stages:demo.duration.map((values,kind)=>({kind,label:"",values})),
+   counts:demo.counts,criteria:demoGrowthCriteria,checked:demoGrowthOutcome.checked,met:demoGrowthOutcome.met,
+   events:demoLessonEvents
+ };
+ return analyticsReport(d.reportTopic,obsSnapshot(observation),[[d.reportMethod,d.reportNote],[d.reportNext,d.reportAction]],
+   {example:true,goal:d.reportGoal,comparison,learners:exampleReportLearners()});
 }
 function openHubDialog(kind,trigger){
  const d=pc(),dialog=$("#hub-tools");

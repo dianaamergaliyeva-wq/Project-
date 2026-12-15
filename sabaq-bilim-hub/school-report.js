@@ -128,7 +128,7 @@ function schoolList(rows){
   return rows.length?'<ul>'+rows.map(row=>'<li>'+esc(row.label)+'</li>').join("")+'</ul>':'<p class="small">'+esc(sr().empty)+'</p>';
 }
 
-function schoolDetails(snapshot={}, {notes={},editable=false}={}){
+function schoolDetails(snapshot={}, {notes={},editable=false,recommendations=[]}={}){
   const t=sr(), indicators=snapshot?.indicators??{};
   const sections=schoolRubric.map((section,s)=>({section,rows:schoolRows(section,s,indicators),s}));
   const all=sections.flatMap(x=>x.rows);
@@ -143,8 +143,8 @@ function schoolDetails(snapshot={}, {notes={},editable=false}={}){
       const detail=rows.map(row=>'<tr><th scope="row">'+esc(row.label)+'</th><td><span class="growth-status growth-status-'+row.status+'">'+
         esc(t.statuses[row.status])+'</span></td><td>'+esc(t.sources[row.source])+
         (notes[row.key]?.note?'<br>'+esc(notes[row.key].note):"")+'</td></tr>').join("");
-      return '<details class="school-section report-disclosure"><summary>'+(s+1)+'. '+esc(school(section.title))+'</summary>'+
-        '<div class="school-section-body">'+schoolCountMarkup(rows)+'<div class="school-takeaways">'+
+      return '<details class="school-section report-disclosure" data-report-section="rubric-'+s+'"><summary>'+(s+1)+'. '+esc(school(section.title))+'</summary>'+
+        '<div class="school-section-body">'+reportStatusChart({school:snapshot},[s])+'<div class="school-takeaways">'+
         '<section><h5>'+esc(t.strengths)+'</h5>'+schoolList(rows.filter(row=>row.status===2))+'</section>'+
         '<section><h5>'+esc(t.priorities)+'</h5>'+schoolList(growth)+'</section></div>'+
         (growth.length?'<div class="school-action"><h5>'+esc(t.takeaway)+'</h5><b>'+esc(t.next)+'</b><p>'+esc(step)+
@@ -156,12 +156,14 @@ function schoolDetails(snapshot={}, {notes={},editable=false}={}){
     '<section class="school-conclusion" data-report-section="development-plan"><h3>'+esc(t.conclusion)+'</h3><h4>'+esc(t.priorities)+'</h4>'+
     schoolList(priority.slice(0,3))+(priority.length?'<div class="school-horizons">'+[school(schoolRubric[priority[0].s].steps).join(" "),t.medium,t.long]
       .map((text,i)=>'<section><h4>'+esc(t.horizons[i])+'</h4><p>'+esc(text)+'</p></section>').join("")+'</div>':'<p class="sub">'+esc(t.pending)+'</p>')+
+    (recommendations.length?'<h4>'+esc(at().recommendations)+'</h4><div class="results">'+recommendations.map(([label,value])=>
+      '<section class="rec"><h5>'+esc(label)+'</h5><p>'+esc(value)+'</p></section>').join("")+'</div>':"")+
     '</section></section>';
 }
 
 function schoolAppendices(report, teacher=false){
   const t=sr();
-  return '<details class="school-section report-disclosure"><summary>'+esc(t.appendix)+'</summary><div class="school-section-body">'+
+  return '<details class="school-section report-disclosure" data-report-section="appendix"><summary>'+esc(t.appendix)+'</summary><div class="school-section-body">'+
     (analyticsEventRows(report?.events)||'<p class="sub">'+esc(t.noEvents)+'</p>')+'</div></details>'+
     (teacher?'<div class="school-private"><h4>'+esc(t.material)+'</h4>'+button(t.materialOpen,"start","secondary")+'</div>':"");
 }

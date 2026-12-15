@@ -7,7 +7,7 @@ const reportViewsCopy={
     download:"Скачать отчёт (PDF)", preparing:"Подготавливаю PDF…", failed:"PDF не удалось подготовить. Попробуйте ещё раз или воспользуйтесь печатью.",
     teacher:"Данные для учителя", learners:"Данные об учениках", skill:"Проверяемый критерий", privacy:"Индивидуальные записи доступны в кабинете учителя. В передаваемом отчёте выводятся сводные данные класса.",
     learnerCode:"Код ученика", codeHint:"Используйте коды без имён, например У-01.", next:"Следующий шаг ученика", add:"Добавить ученика", remove:"Удалить запись",
-    results:["Нет данных","Частично","Достиг критерия","Нужна поддержка"], stage:"Время по видам деятельности",
+    results:["Нет данных","Частично","Достиг критерия","Нужна поддержка"],
     classChart:"Проверенные работы класса", success:"Соответствуют критерию", pending:"Пока не соответствуют",
     summary:"Статусы в разделе", missing:"По этому показателю пока нет данных.",
     invalid:"Для каждой записи нужен уникальный код ученика без пробелов.",
@@ -19,7 +19,7 @@ const reportViewsCopy={
     download:"Есепті жүктеп алу (PDF)", preparing:"PDF дайындалып жатыр…", failed:"PDF дайындалмады. Қайталап көріңіз немесе басып шығару пәрменін қолданыңыз.",
     teacher:"Мұғалімге арналған деректер", learners:"Оқушылар туралы деректер", skill:"Тексерілетін критерий", privacy:"Жеке жазбалар мұғалім кабинетінде қолжетімді. Жіберілген есепте сыныптың жиынтық деректері беріледі.",
     learnerCode:"Оқушы коды", codeHint:"Аты-жөнсіз код қолданыңыз, мысалы О-01.", next:"Оқушының келесі қадамы", add:"Оқушы қосу", remove:"Жазбаны алып тастау",
-    results:["Дерек жоқ","Ішінара жетті","Критерийге жетті","Қолдау қажет"], stage:"Әрекет түрлеріне бөлінген уақыт",
+    results:["Дерек жоқ","Ішінара жетті","Критерийге жетті","Қолдау қажет"],
     classChart:"Сыныптың тексерілген жұмыстары", success:"Критерийге сай", pending:"Әзірге критерийге сай емес",
     summary:"Бөлімдегі мәртебелер", missing:"Бұл көрсеткіш бойынша әзірге дерек жоқ.",
     invalid:"Әр жазбаға бос орынсыз, бірегей оқушы кодын енгізіңіз.",
@@ -50,8 +50,6 @@ function reportStatusChart(report,indices){
 }
 function reportInfographics(report,{learners=[],showIndividual=false}={}){
   const t=rvt(), o=report?.outcome;
-  const time=report?.total?reportBar(t.stage,ot().groups.map((label,i)=>
-    [label,report.values[i],["#6742b2","#087f79","#ba691c","#7a7186"][i],decimal(report.values[i])+" "+ot().minutes])):"";
   const outcomes=o?reportBar(t.classChart,[
     [t.success,o.met,reportColors[2],o.met+" / "+o.checked+" ("+Math.round(o.met/o.checked*100)+"%)"],
     [t.pending,o.checked-o.met,reportColors[3],o.checked-o.met]
@@ -64,8 +62,7 @@ function reportInfographics(report,{learners=[],showIndividual=false}={}){
   const list=showIndividual?'<p class="small">'+esc(t.privacy)+'</p>'+
     (studentRows?'<div class="tablewrap learner-results"><table class="school-report-table"><thead><tr>'+headers.map(x=>'<th scope="col">'+esc(x)+'</th>').join("")+
       '</tr></thead><tbody>'+studentRows+'</tbody></table></div>':""):"";
-  return '<div class="report-infographics"><section class="report-view" data-report-section="lesson-map"><h3>'+esc(t.cards[0])+'</h3>'+
-    (time||'<p class="sub">'+esc(t.missing)+'</p>')+'</section><div class="report-view-grid">'+
+  return '<div class="report-infographics"><div class="report-view-grid">'+
     '<section class="report-view" data-report-section="teacher-data"><h3>'+esc(t.teacher)+'</h3>'+reportStatusChart(report,[0,1,2,3,6,7])+'</section>'+
     '<section class="report-view" data-report-section="learner-data"><h3>'+esc(t.learners)+'</h3>'+outcomes+reportStatusChart(report,[4,5])+list+'</section></div></div>';
 }
