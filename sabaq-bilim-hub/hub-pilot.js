@@ -68,6 +68,7 @@ function reportExample(){
  const demo=schoolSnapshot(schoolDemoObservation());
  const events=demoLessonEvents.map(({time,type})=>({seconds:eventSeconds(time),type}));
  return '<article class="hub-sample-report"><span class="tag">'+esc(h.demoLabel)+'</span><h3>'+esc(d.reportPassport)+'</h3><p><b>'+esc(d.reportTopic)+'</b></p><p>'+esc(d.reportGoal)+'</p>'+schoolReportPassport(demo.passport)+
+ reportInfographics({total:45,values,outcome:demoGrowthOutcome,school:demo},{learners:exampleReportLearners(),showIndividual:true})+
  growthMap({criteria:demoGrowthCriteria,outcome:demoGrowthOutcome})+'<h3>'+esc(d.reportMap)+'</h3><div class="hub-track" aria-hidden="true">'+values.map((v,i)=>'<i class="hub-tone-'+i+'" style="width:'+v/45*100+'%"></i>').join("")+'</div><p>'+h.parts.map((x,i)=>esc(x)+' '+values[i]+' '+esc(h.unit)).join(' · ')+'</p>'+
  schoolDetails(demo)+schoolAppendices({events})+
  '<h3>'+esc(d.reportCompare)+'</h3><div class="tablewrap"><table class="hub-report-table"><thead><tr>'+h.phase.map(x=>'<th scope="col">'+esc(x)+'</th>').join("")+'</tr></thead><tbody><tr>'+hubMinutes.map(m=>'<td>'+m[1]+' / 45 '+esc(h.unit)+' ('+Math.round(m[1]/45*100)+'%)</td>').join("")+'</tr></tbody></table></div>'+
@@ -81,7 +82,7 @@ function openHubDialog(kind,trigger){
  promptDraft="";
  const report=kind==="report";
  const inputs=d.aiLabels.slice(0,3).map((name,i)=>'<div class="field '+(i===2?'wide':'')+'"><label for="ai-'+i+'">'+esc(name)+'</label><input type="text" id="ai-'+i+'" name="p'+i+'" maxlength="180" required value="'+esc(d.defaultValues[i])+'"></div>').join("");
- const body=report?reportExample()+'<div class="actions">'+button(d.print,"hubPrint")+'</div>':
+ const body=report?reportExample()+'<div class="actions">'+button(d.print,"hubPrint","secondary")+'</div>':
   '<form id="hub-ai-form"><div class="hub-dialog-form">'+inputs+'<div class="field wide"><label for="ai-3">'+esc(d.aiLabels[3])+'</label><textarea id="ai-3" name="p3" maxlength="650" required>'+esc(d.defaultValues[3])+'</textarea></div>'+
   '<div class="field"><label for="ai-language">'+esc(d.aiLabels[4])+'</label><span class="select"><select id="ai-language" name="lang"><option value="ru" '+(state.lang==="ru"?"selected":"")+'>Русский</option><option value="kk" '+(state.lang==="kk"?"selected":"")+'>Қазақша</option></select></span></div>'+
   '<div class="field"><label for="ai-kind">'+esc(d.aiLabels[5])+'</label><span class="select"><select id="ai-kind" name="kind">'+d.aiKinds.map((x,i)=>'<option value="'+i+'">'+esc(x)+'</option>').join("")+'</select></span></div></div>'+
@@ -90,8 +91,14 @@ function openHubDialog(kind,trigger){
   '<a class="hub-quiet" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">'+esc(d.openChat)+'</a>'+
   (loggedIn==="teacher"?button(d.paste,"appendMaterial","primary"):"")+'</div></section>';
  dialog.classList.toggle("sample-report-dialog",report);
- dialog.innerHTML='<div class="hub-dialog-wrap"><div class="hub-dialog-head"><div><h2 id="hub-tools-title">'+esc(report?d.reportTitle:d.aiTitle)+'</h2><p>'+esc(report?d.reportOnly:d.aiLocal)+'</p></div>'+button(d.close,"hubClose","plain")+'</div>'+body+'</div>';
+ dialog.innerHTML='<div class="hub-dialog-wrap"><div class="hub-dialog-head"><div><h2 id="hub-tools-title">'+esc(report?d.reportTitle:d.aiTitle)+'</h2><p>'+esc(report?d.reportOnly:d.aiLocal)+'</p></div>'+ '<div class="report-dialog-actions">'+(report?reportDownloadButton("dialog"):"")+button(d.close,"hubClose","plain")+'</div></div>'+body+'</div>';
  dialog.showModal();
+ if(report&&reportAnchors.includes(trigger.dataset.section)){
+   const section=dialog.querySelector('[data-report-section="'+trigger.dataset.section+'"]');
+   section?.setAttribute("tabindex","-1");
+   section?.focus({preventScroll:true});
+   section?.scrollIntoView({block:"start"});
+ }
 }
 function materialContent(lang,kind,subject,level,topic,goal){
  const kaz=lang==="kk", headings=pilotCopy[lang].aiKinds;
@@ -154,6 +161,7 @@ function pilotAction(a,b){
  }
  if(a==="hubReport"||a==="hubAssistant"){openHubDialog(a==="hubReport"?"report":"assistant",b);return true;}
  if(a==="hubClose"){ $("#hub-tools")?.close();return true;}
+ if(a==="hubDownloadReport"){downloadReportPdf(b);return true;}
  if(a==="hubPrint"){
    const closed=[...$("#hub-tools").querySelectorAll(".growth-point:not([open]), .report-disclosure:not([open])")];
    closed.forEach(point=>{point.open=true;});

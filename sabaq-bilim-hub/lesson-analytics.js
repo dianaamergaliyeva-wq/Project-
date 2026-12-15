@@ -71,22 +71,23 @@ function criterionNextStep(data){
   const index=urgent>=0?urgent:marks.indexOf(1);
   return index<0?[]:[[at().criteria[index],at().nextByCriterion[index]]];
 }
-function analyticsReport(topic, report, rows=[], {editable=false,notes={}}={}){
+function analyticsReport(topic, report, rows=[], {editable=false,notes={},learners=[]}={}){
   const t=at();
   return '<article class="lesson-analytics-report"><h2>'+esc(t.title)+'</h2><h3>'+esc(t.passport)+'</h3><p><strong>'+esc(topic)+'</strong></p>'+
     (report?.subject||report?.grade?'<dl class="analytics-passport">'+["subject","grade"].map(key=>'<div><dt>'+esc(t[key])+'</dt><dd>'+esc(report[key]||t.unset)+'</dd></div>').join("")+'</dl>':"")+
-    schoolReportPassport(report?.school?.passport)+
+    schoolReportPassport(report?.school?.passport)+reportInfographics(report,{learners,showIndividual:editable||learners.length>0})+
     (report?growthMap(report,editable)+obsReport(report,false,false):'<p class="notice">'+esc(t.noData)+'</p>')+
     schoolDetails(report?.school,{editable,notes})+schoolAppendices(report,editable)+
     (rows.length?'<h3>'+esc(t.recommendations)+'</h3><div class="results">'+rows.map(([label,value])=>'<section class="rec"><h4>'+esc(label)+'</h4><p>'+esc(value)+'</p></section>').join("")+'</div>':"")+'</article>';
 }
 function openAnalyticsReport(trigger){
   const action=trigger.dataset.action;
-  let snapshot, topic, rows;
+  let snapshot, topic, rows, learners=[];
   if(action==="analyticsPrintDraft"&&loggedIn==="teacher"){
     topic=folderName(state.lessonNo,currentFolder()?.topic||(state.point?tx().sampleTitle:dl().untitled));
     snapshot=obsSnapshot(currentFolder()?.observation);
     rows=record().result?.rows;
+    learners=currentFolder()?.observation?.learners??[];
   }else if(action==="analyticsPrintShared"&&["coordinator","director"].includes(loggedIn)){
     const entry=publishedReports().find(row=>row.id===Number(trigger.dataset.lesson));
     if(!entry)return;
@@ -98,7 +99,7 @@ function openAnalyticsReport(trigger){
   toolReturn=trigger;
   dialog.classList.add("sample-report-dialog");
   dialog.innerHTML='<div class="hub-dialog-wrap"><div class="hub-dialog-head"><h2 id="hub-tools-title">'+esc(t.export)+'</h2>'+button(t.choose,"hubClose","plain")+'</div>'+
-    analyticsReport(topic,snapshot,rows)+'<div class="actions">'+button(t.export,"hubPrint")+'</div></div>';
+    analyticsReport(topic,snapshot,rows,{learners})+'<div class="actions">'+button(t.export,"hubPrint")+'</div></div>';
   dialog.querySelectorAll(".growth-point").forEach(point=>{point.open=true;});
   dialog.showModal();
 }

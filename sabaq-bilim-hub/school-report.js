@@ -153,7 +153,7 @@ function schoolDetails(snapshot={}, {notes={},editable=false}={}){
         '<div class="tablewrap"><table class="school-report-table"><thead><tr><th scope="col">'+esc(t.indicator)+'</th><th scope="col">'+esc(t.mark)+
         '</th><th scope="col">'+esc(t.evidence)+'</th></tr></thead><tbody>'+detail+'</tbody></table></div></div></details>';
     }).join("")+
-    '<section class="school-conclusion"><h3>'+esc(t.conclusion)+'</h3><h4>'+esc(t.priorities)+'</h4>'+
+    '<section class="school-conclusion" data-report-section="development-plan"><h3>'+esc(t.conclusion)+'</h3><h4>'+esc(t.priorities)+'</h4>'+
     schoolList(priority.slice(0,3))+(priority.length?'<div class="school-horizons">'+[school(schoolRubric[priority[0].s].steps).join(" "),t.medium,t.long]
       .map((text,i)=>'<section><h4>'+esc(t.horizons[i])+'</h4><p>'+esc(text)+'</p></section>').join("")+'</div>':'<p class="sub">'+esc(t.pending)+'</p>')+
     '</section></section>';

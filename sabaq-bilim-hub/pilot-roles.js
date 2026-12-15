@@ -51,7 +51,7 @@ function reportCards(records, collapse) {
     const title=folderName(id,topic);
     const body='<p class="sub">'+esc(t.reportDate)+' · '+esc(reportDate(report.date))+'</p>'+
       analyticsReport(title,report.observation,report.rows)+'<div class="actions">'+
-      button(at().export,"analyticsPrintShared","secondary",'data-lesson="'+id+'"')+'</div>';
+      reportDownloadButton("shared")+button(at().export,"analyticsPrintShared","plain",'data-lesson="'+id+'"')+'</div>';
     return collapse?'<details class="card report-detail"><summary>'+esc(title)+'</summary>'+body+'</details>':
       '<section class="card"><h3>'+esc(title)+'</h3>'+body+'</section>';
   }).join("");

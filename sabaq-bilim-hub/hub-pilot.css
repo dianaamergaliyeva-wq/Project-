@@ -116,3 +116,21 @@ body.hub-mode{--hub-ink:#211636;--hub-muted:#514567;--hub-paper:#f7f5fc;--hub-ac
 .school-conclusion{margin:18px 0}.school-horizons{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:620px){.school-edit-fields,.school-takeaways,.school-horizons{grid-template-columns:1fr}.school-report-table{min-width:350px}}
 @media print{.school-report-table{min-width:0}.school-report-table tr,.school-takeaways section,.school-action{break-inside:avoid}.school-totals li,.growth-status-4{print-color-adjust:exact}.school-section>summary{break-after:avoid}}
+
+.hub-report-cta,.report-dialog-actions{display:flex;gap:8px;flex-wrap:wrap}
+.hub-report-cta .hub-download{background:#fff;color:#593690;border:1px solid #633c9b}
+.hub-report-cards,.report-view-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.hub-report-cards .hub-report-card{display:grid;justify-items:start;align-content:start;gap:7px;position:relative;padding:14px 17px 16px;background:#fdfaff;border:1px solid #ded1ef;border-radius:14px;text-align:start;color:#312147}
+.hub-report-cards .hub-report-card:hover{background:#f4eaff;border-color:#8257b0;transform:translateY(-2px)}
+.hub-report-card strong{font-size:1.08rem;padding-inline-end:12px}.hub-report-card span:not(.hub-report-icon,.hub-report-arrow){font-size:.83rem;line-height:1.35;font-weight:500}
+.hub-report-icon{display:grid;place-items:center;border-radius:9px;width:29px;height:29px;background:#e8daf8;color:#603b90}
+.hub-report-arrow{position:absolute;inset-inline-end:13px;top:16px;color:#674599}
+.report-view{min-width:0;padding:12px;border:1px solid #e0d4f0;border-radius:12px;background:#fbf7ff;margin:9px 0;scroll-margin-top:10px}.report-view h3{margin:0 0 8px}
+.report-figure{margin:8px 0 0}.report-figure figcaption{font-weight:720;color:#463272;margin-bottom:6px}
+.report-segments{display:flex;height:15px;border-radius:20px;overflow:hidden;gap:2px}.report-segments span{flex:0 1 var(--segment);background:var(--tone)}
+.report-figure ul{padding:0;list-style:none;margin:7px 0 0;font-size:.82rem}
+.report-figure li{display:flex;gap:8px;justify-content:space-between;padding:3px 0;color:#514366}.report-figure b{white-space:nowrap;color:#2b1b43}
+.report-learner-field{border:1px solid #e6daf3;border-radius:10px;margin:8px 0;padding:10px}
+@media(max-width:680px){.report-view-grid{grid-template-columns:1fr}}
+@media(max-width:420px){.hub-report-cards{grid-template-columns:1fr}}
+@media print{.report-segments span{print-color-adjust:exact}.report-view,.report-figure{break-inside:avoid}}

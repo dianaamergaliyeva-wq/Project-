@@ -125,7 +125,7 @@ function obsView(){
     rubricLabels().map((label,i)=>'<div class="field"><label for="obs-criterion-'+i+'">'+esc(label)+'</label><span class="select"><select id="obs-criterion-'+i+'" data-obs="criterion" data-row="'+i+'">'+
     t.levels.map((l,j)=>'<option value="'+j+'" '+((d.data.criteria[i]??0)===j?"selected":"")+'>'+esc(l)+'</option>').join("")+'</select></span></div>').join("")+
     '<div class="field"><label for="obs-adjustment">'+esc(t.adjustment)+'</label><textarea id="obs-adjustment" data-obs="adjustment" maxlength="1200">'+esc(d.data.adjustment??"")+'</textarea></div>'+
-    '<div class="field"><label for="obs-note">'+esc(t.note)+'</label><textarea id="obs-note" data-obs="note" maxlength="1200" placeholder="'+esc(t.noteHint)+'">'+esc(d.data.note)+'</textarea></div></section>'+analyticsDraftFields(d.data)+growthInputs(d.data)+schoolPassportEditor(d.data)+'</div></div>'+schoolRubricEditor(d.data)+
+    '<div class="field"><label for="obs-note">'+esc(t.note)+'</label><textarea id="obs-note" data-obs="note" maxlength="1200" placeholder="'+esc(t.noteHint)+'">'+esc(d.data.note)+'</textarea></div></section>'+analyticsDraftFields(d.data)+growthInputs(d.data)+schoolPassportEditor(d.data)+'</div></div>'+schoolRubricEditor(d.data)+reportLearnerEditor(d.data)+
     '<p class="foot">'+esc(t.links)+': <a href="https://teachfx.com/" target="_blank" rel="noopener">TeachFX</a> · <a href="https://www.beyim.edu.kz/sabaq-track" target="_blank" rel="noopener">Sabaq Track AI</a></p>';
 }
 function observeInput(element){
@@ -141,6 +141,10 @@ function observeInput(element){
   if(id==="eventTime")draft.data.events[i].time=element.value;
   if(id==="eventType")draft.data.events[i].type=Number(element.value);
   schoolApplyInput(draft,element);
+  if(id==="learner"){
+    const key=element.dataset.prop;
+    draft.data.learners[i][key]=key==="status"?Number(element.value):element.value;
+  }
   draft.dirty=true;
   $("#obs-state").textContent=(draft.data.sample?ot().sample:ot().manual)+" · "+ot().change;
   if(id==="time"||id==="label")$("#obs-chart").innerHTML=obsBars(observationStats(draft.data));
@@ -157,8 +161,9 @@ async function storeObservation(){
   data.subject=(data.subject??"").trim();
   data.grade=(data.grade??"").trim();
   if(readGrowthOutcome(data)===false){toast(gt().invalid);return;}
+  if(!validateReportLearners(data.learners??[])){toast(rvt().invalid);return;}
   if(!schoolPassportValid(data)){toast(sr().classError);return;}
-  if(!obsSnapshot(data)&&!data.note.trim()&&!data.adjustment.trim()&&!Object.values(data.schoolRatings??{}).some(item=>item.note?.trim())){toast(t.emptyError);return;}
+  if(!obsSnapshot(data)&&!data.learners?.length&&!data.note.trim()&&!data.adjustment.trim()&&!Object.values(data.schoolRatings??{}).some(item=>item.note?.trim())){toast(t.emptyError);return;}
   const id=state.lessonNo, topic=currentFolder()?.topic??(state.point?tx().sampleTitle:dl().untitled);
   try{
     await saveFolder(id,{topic,observation:data});
@@ -168,7 +173,7 @@ async function storeObservation(){
 }
 function observationAction(action,b){
   if(action==="openObservation"){go("observation");return true;}
-  if(!["obsSample","obsNew","obsAdd","obsRemove","obsEventAdd","obsEventRemove","obsSave"].includes(action))return false;
+  if(!["obsSample","obsNew","obsAdd","obsRemove","obsEventAdd","obsEventRemove","obsLearnerAdd","obsLearnerRemove","obsSave"].includes(action))return false;
   if(state.view!=="observation")return true;
   if(action==="obsSave"){storeObservation();return true;}
   const id=state.lessonNo, draft=observationDraft();
@@ -185,7 +190,7 @@ function observationAction(action,b){
     d.subject=tx().math;
     d.grade="7";
     d.events=structuredClone(demoLessonEvents);
-    Object.assign(d,schoolDemoObservation());
+    Object.assign(d,schoolDemoObservation(),{learners:exampleReportLearners()});
     observationDrafts.set(id,{data:d,dirty:true});
     render();toast(ot().sampleSaved);
   }else if(action==="obsNew"){
@@ -195,6 +200,8 @@ function observationAction(action,b){
     if(action==="obsRemove"&&draft.data.stages.length>1)draft.data.stages.splice(Number(b.dataset.row),1);
     if(action==="obsEventAdd")(draft.data.events??=[]).push({time:"",type:0});
     if(action==="obsEventRemove")draft.data.events.splice(Number(b.dataset.row),1);
+    if(action==="obsLearnerAdd"&&(draft.data.learners?.length??0)<40)(draft.data.learners??=[]).push({code:"",criterion:"",status:0,next:""});
+    if(action==="obsLearnerRemove")draft.data.learners.splice(Number(b.dataset.row),1);
     draft.dirty=true;render();
   }
   return true;
