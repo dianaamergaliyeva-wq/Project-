@@ -5,7 +5,7 @@
 <title>Sabaq Bilim Hub · Демо для школы</title>
 <meta name="description" content="Sabaq Bilim Hub — наблюдение урока, методический анализ и план следующего занятия. Двуязычное демо для школы.">
 <link rel="stylesheet" href="hub-home.css?v=20261216-lesson-donut">
-<link rel="stylesheet" href="hub-pilot.css?v=20261216-capture-groups">
+<link rel="stylesheet" href="hub-pilot.css?v=20261216-teacher-report">
 <style>
 :root{--navy:#132d39;--navy2:#1f4350;--ink:#162f3a;--muted:#516675;--line:#dce5e9;--paper:#f3f7f8;--white:#fff;--teal:#006857;--mint:#ddf3eb;--coral:#ffc495;--r:20px;--shadow:0 16px 36px #1536430c}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.52 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer}button:disabled{cursor:default;opacity:.56}button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #087867;outline-offset:3px}button{border:0}h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.16;letter-spacing:-.035em}button,a{-webkit-tap-highlight-color:transparent}header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}.head{max-width:1510px;margin:auto;min-height:78px;padding:12px clamp(16px,4vw,56px);display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{display:flex;align-items:center;gap:12px;font-size:21px;font-weight:820;letter-spacing:-.045em;white-space:nowrap}.mark{display:grid;place-items:center;width:40px;height:40px;background:#103b3d;color:#b8eee0;border-radius:12px;font:bold 23px/1 Georgia,serif}.top-right{display:flex;gap:12px;align-items:center}.language{display:flex;border:1px solid var(--line);background:#f4f7f8;border-radius:10px;padding:3px;gap:3px}.language button{padding:6px 10px;background:transparent;border-radius:7px;color:#3b505e;font-size:14px;font-weight:700}.language button[aria-pressed=true]{background:white;box-shadow:0 1px 4px #15364322;color:#004f42}.select{position:relative;display:inline-flex;align-items:center}.select:after{content:"";width:7px;height:7px;border-right:2px solid #43606b;border-bottom:2px solid #43606b;transform:rotate(45deg);position:absolute;right:13px;top:43%;pointer-events:none}select{appearance:none;background:#fff;border:1px solid #cddbe0;border-radius:10px;padding:9px 32px 9px 12px;color:var(--ink);font-size:14px;font-weight:680;min-height:42px}.app{max-width:1510px;margin:auto;display:grid;grid-template-columns:245px minmax(0,1fr);gap:34px;padding:30px clamp(16px,4vw,56px) 55px}.sidebar{align-self:start;position:sticky;top:102px}.nav-title{padding:6px 12px 13px;font-size:14px;color:var(--muted);font-weight:730}.nav{display:grid;gap:5px}.nav button{display:flex;align-items:center;text-align:left;gap:11px;background:transparent;border-radius:11px;padding:11px 12px;font-weight:650;color:#36515e;width:100%;min-height:45px}.nav button:hover{background:#e8eff1}.nav button[aria-current=page]{background:#dcefeb;color:#04584b;box-shadow:inset 3px 0 #158571}.nav-icon{width:23px;font-size:17px;flex:none;text-align:center;color:#236b65}.sidebox{margin-top:32px;background:#e7eff1;border:1px solid #d8e4e7;border-radius:16px;padding:15px}.sidebox strong{display:block;font-size:15px}.sidebox p{font-size:14px;color:#435d66;margin-top:5px}.reset{background:none;text-align:left;margin-top:16px;padding:5px 0;color:#1b635b;text-decoration:underline;text-underline-offset:3px;font-size:14px;font-weight:680}
@@ -41,19 +41,20 @@ input[type=password]{display:block;width:100%;border:1px solid #cddae0;border-ra
 <body><header><div class="head"><button type="button" class="hub-brand" data-action="hubHome"><span class="hub-symbol" aria-hidden="true"><span><i></i><i></i><i></i></span></span>Sabaq Bilim Hub</button><div class="top-right" id="controls"></div></div></header>
 <div class="app"><aside class="sidebar" id="sidebar"></aside><main id="content"></main></div><div id="notification" aria-live="polite"></div>
 <script src="lesson-storage.js"></script>
-<script src="lesson-demo.js?v=20261215-ustaz-examples"></script>
-<script src="lesson-observation.js?v=20261215-ustaz-examples"></script>
-<script src="lesson-analytics.js?v=20261215-ustaz-examples"></script>
+<script src="lesson-demo.js?v=20261216-teacher-report"></script>
+<script src="lesson-observation.js?v=20261216-teacher-report"></script>
+<script src="lesson-analytics.js?v=20261216-teacher-report"></script>
 <script src="lesson-growth.js?v=20261215-ustaz-examples"></script>
 <script src="school-rubric.js?v=20261215-ustaz-examples"></script>
-<script src="school-report.js?v=20261215-ustaz-examples"></script>
+<script src="school-report.js?v=20261216-teacher-report"></script>
 <script src="pilot-roles.js?v=20261215-ustaz-examples"></script>
 <dialog class="hub-dialog" id="hub-tools" aria-labelledby="hub-tools-title"></dialog>
 <script src="hub-home.js?v=20261216-lesson-donut"></script>
 <script src="report-views.js?v=20261216-original-report"></script>
 <script src="report-download.js?v=20261216-original-report"></script>
 <script src="ustaz-examples.js?v=20261215-ustaz-examples"></script>
-<script src="hub-pilot.js?v=20261216-capture-groups"></script>
+<script src="hub-pilot.js?v=20261216-teacher-report"></script>
+<script src="teacher-workspace.js?v=20261216-teacher-report"></script>
 <script>
 "use strict";
 const $=selector=>document.querySelector(selector);
@@ -113,22 +114,21 @@ function flow(){const t=tx(),d=record(),done=[!!d.lesson.trim(),d.confirmed,!!d.
 function controls(){
  const t=tx();document.documentElement.lang=state.lang;
  $("#controls").innerHTML='<div class="language" role="group" aria-label="'+esc(t.lang)+'"><button data-action="language" data-lang="ru" aria-pressed="'+(state.lang==="ru")+'">РУС</button><button data-action="language" data-lang="kk" aria-pressed="'+(state.lang==="kk")+'">ҚАЗ</button></div><span class="role-label">'+esc(t[state.role])+'</span>'+button(dl().signOut,"signOut","plain");
- const menu=state.role==="teacher"?[["home","⌂"],["lesson","▤"],["observation","◷"],["analysis","✧"],["progress","▥"]]:[["summary","▥"]];
- $("#sidebar").innerHTML='<div class="nav-title">'+esc(t.workspace)+'</div><nav class="nav" aria-label="'+esc(t.workspace)+'">'+menu.map(([key,icon])=>'<button data-action="navigate" data-view="'+key+'" '+(state.view===key?'aria-current="page"':'')+'><span class="nav-icon" aria-hidden="true">'+icon+'</span>'+esc(key==='observation'?ot().nav:key==='analysis'?at().title:t[key])+'</button>').join("")+'</nav><div class="sidebox"><strong>'+esc(t.demo)+'</strong><p>'+esc(t.privacy)+'</p><button type="button" class="reset" data-action="reset">'+esc(t.reset)+'</button></div>';
+ const menu=state.role==="teacher"?teacherWorkspaceNav():[["summary","▥",t.summary]];
+ $("#sidebar").innerHTML='<div class="nav-title">'+esc(t.workspace)+'</div><nav class="nav" aria-label="'+esc(t.workspace)+'">'+menu.map(([key,icon,label])=>'<button data-action="navigate" data-view="'+key+'" '+(state.view===key?'aria-current="page"':'')+'><span class="nav-icon" aria-hidden="true">'+icon+'</span>'+esc(label)+'</button>').join("")+'</nav><div class="sidebox"><strong>'+esc(t.demo)+'</strong><p>'+esc(t.privacy)+'</p><button type="button" class="reset" data-action="reset">'+esc(t.reset)+'</button></div>';
 }
-function home(){const t=tx(),s=sample(),h=[19,32,48,30,61,84,55,76,93,76,61,87,69,44,65,44,27,39,20];return '<section class="hero"><div class="hero-text"><div class="eyebrow">'+esc(rt().teacherTitle)+'</div><h1>'+esc(t.hero)+'</h1><p>'+esc(t.intro)+'</p>'+button(t.start,"start")+'</div><div class="wave-art" aria-hidden="true"><div class="waves">'+h.map((n,i)=>'<i style="--h:'+n+'%;--o:'+(i%3===0?.55:.94)+'"></i>').join("")+'</div><p>'+esc(t.wave)+'</p></div></section><div class="grid space-top"><section class="card"><div class="meta"><span class="tag">'+esc(t.sample)+'</span><span class="tag warm">'+esc(t.math)+' · '+esc(t.grade)+'</span></div><h2>'+esc(t.sampleTitle)+'</h2><p class="sub">'+esc(t.sampleDescription)+'</p><div class="context"><div><b>'+esc(t.target)+'</b><span>'+esc(s[0])+'</span></div><div><b>'+esc(t.criterion)+'</b><span>'+esc(s[2])+'</span></div></div><div class="actions">'+button(t.goLesson,"start","secondary")+button(ot().go,"openObservation","plain")+'</div></section><div class="stack"><section class="card"><h3>'+esc(t.checkpoints)+'</h3><p class="sub">'+esc(t.checkHelp)+'</p>'+pointButtons()+'</section>'+flow()+'</div></div>';}
-function lesson(){const t=tx(),d=record();return section(t.lessonTitle,currentFolder()?folderName(state.lessonNo,currentFolder().topic):t.lessonSub)+'<div class="grid"><div class="stack"><section class="card"><h2>'+esc(t.kit)+'</h2><div class="field"><label for="lesson">'+esc(t.kitLabel)+'</label><textarea id="lesson" data-field="lesson" placeholder="'+esc(t.kitPlace)+'">'+esc(d.lesson)+'</textarea></div><div class="actions">'+button(t.restore,"restore","plain")+button(pc().aiOpen,"hubAssistant","secondary")+button(ot().go,"openObservation","plain")+'</div>'+archivePanel()+'</section><section class="card"><h2>'+esc(t.transcript)+'</h2><p class="notice neutral">'+esc(t.localHint)+'</p>'+audioControls()+'<div class="field"><label for="audio">'+esc(t.optionalFile)+'</label><input type="file" id="audio" accept="audio/*"><audio controls preload="metadata" id="player" '+(state.audio?'src="'+esc(state.audio)+'"':'hidden')+'></audio></div><div class="field"><label for="transcript">'+esc(t.transcriptLabel)+'</label><textarea id="transcript" data-field="text" placeholder="'+esc(t.transcriptPlace)+'">'+esc(d.text)+'</textarea></div><div class="actions">'+button(t.demoText,"sample","secondary")+button(t.clear,"clear","plain")+'</div><div class="actions" id="review-actions">'+reviewButtons(d,t)+'</div></section></div><div class="stack"><section class="card"><h2>'+esc(t.checkpoints)+'</h2>'+pointButtons()+'<p class="sub">'+esc(t.translateHint)+'</p></section><div id="dynamic-flow">'+flow()+'</div>'+folderPicker()+'</div></div>';}
+function lesson(){const t=tx(),d=record();return section(sr().material,currentLessonTitle())+'<div class="grid"><div class="stack"><section class="card"><h2>'+esc(t.kit)+'</h2><div class="field"><label for="lesson">'+esc(t.kitLabel)+'</label><textarea id="lesson" data-field="lesson" placeholder="'+esc(t.kitPlace)+'">'+esc(d.lesson)+'</textarea></div><div class="actions">'+button(t.restore,"restore","plain")+button(pc().aiOpen,"hubAssistant","secondary")+button(ot().go,"openObservation","plain")+'</div>'+archivePanel()+'</section><section class="card"><h2>'+esc(t.transcript)+'</h2><p class="notice neutral">'+esc(t.localHint)+'</p>'+audioControls()+'<div class="field"><label for="audio">'+esc(t.optionalFile)+'</label><input type="file" id="audio" accept="audio/*"><audio controls preload="metadata" id="player" '+(state.audio?'src="'+esc(state.audio)+'"':'hidden')+'></audio></div><div class="field"><label for="transcript">'+esc(t.transcriptLabel)+'</label><textarea id="transcript" data-field="text" placeholder="'+esc(t.transcriptPlace)+'">'+esc(d.text)+'</textarea></div><div class="actions">'+button(t.demoText,"sample","secondary")+button(t.clear,"clear","plain")+'</div><div class="actions" id="review-actions">'+reviewButtons(d,t)+'</div></section></div><div class="stack"><section class="card"><h2>'+esc(t.checkpoints)+'</h2>'+pointButtons()+'<p class="sub">'+esc(t.translateHint)+'</p></section><div id="dynamic-flow">'+flow()+'</div>'+folderPicker()+'</div></div>';}
 const reviewButtons=(d,t)=>button(d.confirmed?t.confirmed:t.confirm,"confirm","primary",d.confirmed?"disabled":"")+(d.confirmed?button(t.goAnalysis,"toAnalysis","secondary"):"");
 function analysis(){
  const t=tx(), a=at(), d=record(), folder=currentFolder();
- const topic=folderName(state.lessonNo,folder?.topic||(state.point?t.sampleTitle:dl().untitled));
+ const topic=currentLessonTitle();
  const snapshot=obsSnapshot(folder?.observation);
  const evidence=d.result?'<blockquote class="quote"><b>'+esc(t.evidence)+'</b><br>'+esc(d.result.evidence)+'</blockquote>':"";
  const sharing=snapshot||d.result&&d.confirmed?'<p class="notice">'+esc(dl().publishInfo+' '+ot().attach)+'</p>'+teacherReportStatus()+button(dl().publish,"publishAnalysis","secondary"):"";
- return section(a.title,topic)+'<div class="grid"><section class="card"><p class="sub">'+esc(a.analysisHint)+'</p>'+
+ return section(sr().conclusion,topic)+'<div class="stack"><section class="card"><p class="sub">'+esc(a.analysisHint)+'</p>'+
    analyticsReport(topic,snapshot,d.result?.rows,{editable:true,notes:folder?.observation?.schoolRatings,learners:folder?.observation?.learners})+evidence+'<p class="small">'+esc(d.confirmed?t.genHint:t.locked)+'</p>'+sharing+
    '<div class="actions">'+(d.confirmed?button(t.generate,"generate"):button(t.editFirst,"start","secondary"))+
-   button(ot().go,"openObservation","plain")+(snapshot||d.result||folder?.observation?.learners?.length?reportDownloadButton("teacher")+button(a.export,"analyticsPrintDraft","plain"):"")+'</div></section>'+
+   button(tw().indicators,"navigate","plain",'data-view="indicators"')+(snapshot||d.result||folder?.observation?.learners?.length?reportDownloadButton("teacher")+button(a.export,"analyticsPrintDraft","plain"):"")+'</div></section>'+
    '<div class="stack"><section class="card"><h2>'+esc(t.checkpoints)+'</h2>'+pointButtons()+'</section><section class="card"><h2>'+esc(t.plan)+'</h2>'+
    (d.result||snapshot||d.goal||d.measure?'<div class="field"><label for="goal">'+esc(t.planGoal)+'</label><textarea style="min-height:82px" id="goal" data-field="goal">'+esc(d.goal)+'</textarea></div>'+
    '<div class="field"><label for="measure">'+esc(t.planMeasure)+'</label><textarea style="min-height:82px" id="measure" data-field="measure">'+esc(d.measure)+'</textarea></div>'+
@@ -146,7 +146,8 @@ function render(){
  if(!loggedIn){renderLogin();return;}
  syncAudio();
  controls();
- const view={home,lesson,observation:obsView,analysis,progress,summary:roleReportWorkspace}[state.view];
+ const view=observationViews.includes(state.view)?obsView:
+   {home:teacherHome,lesson,analysis,progress,summary:roleReportWorkspace}[state.view];
  $("#content").innerHTML=view()+commonFooter();
 }
 function releaseAudio(){if(state.audio){URL.revokeObjectURL(state.audio);state.audio=null;}}

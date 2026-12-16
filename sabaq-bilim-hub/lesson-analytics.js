@@ -9,7 +9,7 @@ const analyticsCopy = {
     eventError:"Укажите время каждого события в формате мм:сс (от 0:00 до 599:59).",
     criteria:["Проверка понимания","Уместность учебных ресурсов","Участие учащихся","Поддержка и доступность"],
     analysisHint:"Показатели строятся по сохранённому наблюдению. В сводку входят только зафиксированные минуты, счётчики, отметки и типы событий.",
-    noData:"Пока нет показателей. Сохраните наблюдение или загрузите учебный пример в разделе «Наблюдение».",
+    noData:"Пока нет показателей. Сохраните наблюдение или загрузите учебный пример в разделе «Динамика урока».",
     open:"Открыть аналитику", export:"Печать / PDF", unset:"Не указано",
     nextByCriterion:["Проверьте один ответ на выходе из класса и используйте его для планирования следующего урока.",
       "Предложите учащимся объяснить, как выбранный ресурс помог выполнить задание.",
@@ -25,7 +25,7 @@ const analyticsCopy = {
     eventError:"Әр оқиғаның уақытын мм:сс пішімінде енгізіңіз (0:00–599:59).",
     criteria:["Түсінуді тексеру","Оқу ресурстарының орындылығы","Оқушылардың қатысуы","Қолдау және қолжетімділік"],
     analysisHint:"Көрсеткіштер сақталған бақылауға негізделеді. Жиынтыққа тіркелген уақыт, сандық деректер, белгілер және оқиға түрлері кіреді.",
-    noData:"Әзірге көрсеткіш жоқ. «Бақылау» бөлімінде бақылауды сақтаңыз немесе оқу мысалын қойыңыз.",
+    noData:"Әзірге көрсеткіш жоқ. «Сабақ барысы» бөлімінде бақылауды сақтаңыз немесе оқу мысалын қойыңыз.",
     open:"Аналитиканы ашу", export:"Басып шығару / PDF", unset:"Көрсетілмеген",
     nextByCriterion:["Сабақ соңында бір жауапты тексеріп, нәтижесін келесі сабақты жоспарлауға пайдаланыңыз.",
       "Оқушылардан қолданған ресурс тапсырманы орындауға қалай көмектескенін түсіндіруді сұраңыз.",
@@ -47,11 +47,14 @@ function eventSeconds(value){
 function eventTime(seconds){
   return Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0");
 }
-function analyticsDraftFields(data){
+function analyticsSubjectFields(data){
+  const t=at();
+  return ["subject","grade"].map(key=>'<div class="field"><label for="obs-'+key+'">'+esc(t[key])+'</label><input id="obs-'+key+
+    '" data-obs="'+key+'" maxlength="60" value="'+esc(data[key])+'"></div>').join("");
+}
+function analyticsEventEditor(data){
   const t=at(), events=data.events??[];
-  return '<section class="card"><h2>'+esc(t.passport)+'</h2><div class="obs-field-grid">'+
-    ["subject","grade"].map(key=>'<div class="field"><label for="obs-'+key+'">'+esc(t[key])+'</label><input id="obs-'+key+'" data-obs="'+key+'" maxlength="60" value="'+esc(data[key])+'"></div>').join("")+
-    '</div></section><section class="card"><h2>'+esc(t.eventTitle)+'</h2>'+
+  return '<section class="card"><h2>'+esc(t.eventTitle)+'</h2>'+
     (events.length?'':'<p class="sub">'+esc(t.eventEmpty)+'</p>')+
     events.map((item,i)=>'<div class="analytics-event"><div class="field"><label for="evt-time-'+i+'">'+esc(t.eventTime)+'</label><input id="evt-time-'+i+'" data-obs="eventTime" data-row="'+i+'" inputmode="text" maxlength="6" placeholder="5:30" value="'+esc(item.time)+'"></div>'+
       '<div class="field"><label for="evt-type-'+i+'">'+esc(t.eventType)+'</label><select id="evt-type-'+i+'" data-obs="eventType" data-row="'+i+'">'+

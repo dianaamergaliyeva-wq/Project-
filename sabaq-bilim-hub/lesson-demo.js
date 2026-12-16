@@ -74,11 +74,15 @@ function folderPicker() {
        (row.id===state.lessonNo?'aria-current="true"':'')+'>'+esc(folderName(row.id,row.topic))+'</button></li>').join("")+'</ul>')+
     (storageError?'<p class="notice">'+esc(z.saveFailed)+'</p>':'')+'</section>';
 }
+function lessonTopicField(){
+  const z=dl(), folder=currentFolder();
+  return '<div class="field"><label for="lesson-topic">'+esc(z.topic)+'</label>'+
+    '<input type="text" id="lesson-topic" maxlength="160" value="'+esc(topicDrafts.get(state.lessonNo)??folder?.topic??"")+'"></div>';
+}
 function archivePanel() {
   const z=dl(), f=currentFolder();
   const rows=f?.files??[];
-  return '<div class="field"><label for="lesson-topic">'+esc(z.topic)+'</label>'+
-    '<input type="text" id="lesson-topic" maxlength="160" value="'+esc(topicDrafts.get(state.lessonNo)??f?.topic??"")+'"></div>'+
+  return lessonTopicField()+
     '<div class="actions"><input type="file" id="archive-input" class="visually-hidden" tabindex="-1" accept=".zip,application/zip,application/x-zip-compressed">'+
     button(f?.zip?z.zipReplace:z.zip,"selectZip","primary",libraryReady?"":"disabled")+
     (f?button(z.topicSave,"renameFolder","plain"):"")+

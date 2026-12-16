@@ -111,25 +111,39 @@ function obsTable(data){
     stage.values.map((v,j)=>'<td><input type="text" inputmode="decimal" maxlength="7" data-obs="time" data-row="'+i+'" data-col="'+j+'" aria-label="'+esc(obsPhaseName(stage)+": "+t.groups[j])+'" value="'+esc(v)+'" placeholder="0"></td>').join("")+
     '<td>'+button("×","obsRemove","plain",'data-row="'+i+'" aria-label="'+esc(t.remove+" "+(i+1))+'" '+(data.stages.length===1?"disabled":""))+'</td></tr>').join("")+'</tbody></table></div>';
 }
-function obsView(){
-  const t=ot(), d=observationDraft();
-  return section(t.title,currentFolder()?folderName(state.lessonNo,currentFolder().topic):t.lead)+
-    '<p class="notice neutral">'+esc(t.noAuto)+'</p><div class="actions">'+button(t.demo,"obsSample","secondary")+button(t.new,"obsNew","plain")+button(t.save,"obsSave")+button(at().open,"toAnalysis","plain")+'</div>'+
-    '<p class="obs-state small" id="obs-state">'+esc((d.data.sample?t.sample:t.manual)+(d.dirty?" · "+t.change:""))+'</p>'+
-    '<div class="grid space-top"><section class="card"><h2>'+esc(t.time)+'</h2>'+obsTable(d.data)+
-    '<div class="actions">'+button(t.add,"obsAdd","secondary",d.data.stages.length>=16?"disabled":"")+'</div>'+
-    '<div class="obs-chart" id="obs-chart">'+obsBars(observationStats(d.data))+'</div></section>'+
-    '<div class="stack"><section class="card"><h2>'+esc(t.dialog)+'</h2><p class="sub">'+esc(t.optional)+'</p><div class="obs-field-grid">'+
-    observationFields.map((key,i)=>'<div class="field"><label for="obs-count-'+i+'">'+esc(t[key])+'</label><input id="obs-count-'+i+'" type="text" inputmode="numeric" maxlength="5" data-obs="count" data-row="'+i+'" value="'+esc(d.data.counts[i])+'"></div>').join("")+
-    '</div></section><section class="card"><h2>'+esc(t.method)+'</h2>'+
+function obsDynamics(data){
+  const t=ot();
+  return '<p class="notice neutral">'+esc(t.noAuto)+'</p><div class="grid space-top"><section class="card"><h2>'+esc(t.time)+'</h2>'+obsTable(data)+
+    '<div class="actions">'+button(t.add,"obsAdd","secondary",data.stages.length>=16?"disabled":"")+'</div>'+
+    '<div class="obs-chart" id="obs-chart">'+obsBars(observationStats(data))+'</div></section>'+
+    '<section class="card"><h2>'+esc(t.dialog)+'</h2><p class="sub">'+esc(t.optional)+'</p><div class="obs-field-grid">'+
+    observationFields.map((key,i)=>'<div class="field"><label for="obs-count-'+i+'">'+esc(t[key])+'</label><input id="obs-count-'+i+
+      '" type="text" inputmode="numeric" maxlength="5" data-obs="count" data-row="'+i+'" value="'+esc(data.counts[i])+'"></div>').join("")+
+    '</div></section></div><p class="foot">'+esc(t.links)+' · <a href="https://teachfx.com/" target="_blank" rel="noopener">TeachFX</a> · <a href="https://www.beyim.edu.kz/sabaq-track" target="_blank" rel="noopener">Sabaq Track AI</a></p>';
+}
+
+function obsIndicators(data){
+  const t=ot();
+  return schoolRubricEditor(data)+'<div class="grid space-top"><section class="card"><h2>'+esc(t.method)+'</h2>'+
     rubricLabels().map((label,i)=>'<div class="field"><label for="obs-criterion-'+i+'">'+esc(label)+'</label><span class="select"><select id="obs-criterion-'+i+'" data-obs="criterion" data-row="'+i+'">'+
-    t.levels.map((l,j)=>'<option value="'+j+'" '+((d.data.criteria[i]??0)===j?"selected":"")+'>'+esc(l)+'</option>').join("")+'</select></span></div>').join("")+
-    '<div class="field"><label for="obs-adjustment">'+esc(t.adjustment)+'</label><textarea id="obs-adjustment" data-obs="adjustment" maxlength="1200">'+esc(d.data.adjustment??"")+'</textarea></div>'+
-    '<div class="field"><label for="obs-note">'+esc(t.note)+'</label><textarea id="obs-note" data-obs="note" maxlength="1200" placeholder="'+esc(t.noteHint)+'">'+esc(d.data.note)+'</textarea></div></section>'+analyticsDraftFields(d.data)+growthInputs(d.data)+schoolPassportEditor(d.data)+'</div></div>'+schoolRubricEditor(d.data)+reportLearnerEditor(d.data)+
-    '<p class="foot">'+esc(t.links)+': <a href="https://teachfx.com/" target="_blank" rel="noopener">TeachFX</a> · <a href="https://www.beyim.edu.kz/sabaq-track" target="_blank" rel="noopener">Sabaq Track AI</a></p>';
+      t.levels.map((l,j)=>'<option value="'+j+'" '+((data.criteria[i]??0)===j?"selected":"")+'>'+esc(l)+'</option>').join("")+'</select></span></div>').join("")+
+    '<div class="field"><label for="obs-adjustment">'+esc(t.adjustment)+'</label><textarea id="obs-adjustment" data-obs="adjustment" maxlength="1200">'+esc(data.adjustment??"")+'</textarea></div>'+
+    '<div class="field"><label for="obs-note">'+esc(t.note)+'</label><textarea id="obs-note" data-obs="note" maxlength="1200" placeholder="'+esc(t.noteHint)+'">'+esc(data.note)+'</textarea></div></section>'+
+    '<div class="stack">'+growthInputs(data)+reportLearnerEditor(data)+'</div></div>';
+}
+
+function obsView(){
+  const t=ot(), draft=observationDraft();
+  const cards={passport:schoolPassportEditor, observation:obsDynamics, indicators:obsIndicators, chronology:analyticsEventEditor};
+  return section(observationHeading(),currentLessonTitle())+
+    '<div class="actions">'+button(t.save,"obsSave")+
+    (state.view==="observation"?button(t.demo,"obsSample","secondary")+button(t.new,"obsNew","plain"):"")+
+    button(at().open,"toAnalysis","plain")+'</div>'+
+    '<p class="obs-state small" id="obs-state" role="status">'+esc((draft.data.sample?t.sample:t.manual)+(draft.dirty?" · "+t.change:""))+'</p>'+
+    '<div class="space-top">'+cards[state.view](draft.data)+'</div>';
 }
 function observeInput(element){
-  if(state.view!=="observation"||loggedIn!=="teacher")return;
+  if(!observationViews.includes(state.view)||loggedIn!=="teacher")return;
   const id=element.dataset.obs;
   if(!id)return;
   const draft=observationDraft(), i=Number(element.dataset.row), j=Number(element.dataset.col);
@@ -153,28 +167,32 @@ document.addEventListener("input",event=>observeInput(event.target));
 
 async function storeObservation(){
   const t=ot(), draft=observationDraft(), data=structuredClone(draft.data);
+  const draftAtSave=JSON.stringify(draft.data);
+  const enteredTopic=readTopic();
   const bad=data.stages.some(x=>x.values.some(v=>!Number.isFinite(asMinutes(v))||asMinutes(v)>600)||
       (x.kind<0&&!x.label.trim()&&x.values.some(v=>asMinutes(v)>0)))||
     data.counts.some(x=>Number.isNaN(asCounter(x)));
-  if(bad){toast(t.timeError);return;}
-  if(data.events?.some(item=>eventSeconds(item.time)===null)){toast(at().eventError);return;}
+  if(bad){if(state.view!=="observation")go("observation");toast(t.timeError);return;}
+  if(data.events?.some(item=>eventSeconds(item.time)===null)){if(state.view!=="chronology")go("chronology");toast(at().eventError);return;}
   data.subject=(data.subject??"").trim();
   data.grade=(data.grade??"").trim();
-  if(readGrowthOutcome(data)===false){toast(gt().invalid);return;}
-  if(!validateReportLearners(data.learners??[])){toast(rvt().invalid);return;}
-  if(!schoolPassportValid(data)){toast(sr().classError);return;}
-  if(!obsSnapshot(data)&&!data.learners?.length&&!data.note.trim()&&!data.adjustment.trim()&&!Object.values(data.schoolRatings??{}).some(item=>item.note?.trim())){toast(t.emptyError);return;}
-  const id=state.lessonNo, topic=currentFolder()?.topic??(state.point?tx().sampleTitle:dl().untitled);
+  if(readGrowthOutcome(data)===false){if(state.view!=="indicators")go("indicators");toast(gt().invalid);return;}
+  if(!validateReportLearners(data.learners??[])){if(state.view!=="indicators")go("indicators");toast(rvt().invalid);return;}
+  if(!schoolPassportValid(data)){if(state.view!=="passport")go("passport");toast(sr().classError);return;}
+  const topicChanged=enteredTopic&&enteredTopic!==currentFolder()?.topic;
+  if(!topicChanged&&!obsSnapshot(data)&&!data.learners?.length&&!data.note.trim()&&!data.adjustment.trim()&&!Object.values(data.schoolRatings??{}).some(item=>item.note?.trim())){toast(t.emptyError);return;}
+  const id=state.lessonNo, topic=enteredTopic||(state.point?tx().sampleTitle:dl().untitled);
   try{
     await saveFolder(id,{topic,observation:data});
-    draft.dirty=false;
+    if(JSON.stringify(draft.data)===draftAtSave)draft.dirty=false;
+    if(topicDrafts.get(id)?.trim()===enteredTopic)topicDrafts.delete(id);
     render();toast(ot().saved);
   }catch{toast(dl().saveFailed);}
 }
 function observationAction(action,b){
   if(action==="openObservation"){go("observation");return true;}
   if(!["obsSample","obsNew","obsAdd","obsRemove","obsEventAdd","obsEventRemove","obsLearnerAdd","obsLearnerRemove","obsSave"].includes(action))return false;
-  if(state.view!=="observation")return true;
+  if(!observationViews.includes(state.view))return true;
   if(action==="obsSave"){storeObservation();return true;}
   const id=state.lessonNo, draft=observationDraft();
   if(action==="obsSample"){

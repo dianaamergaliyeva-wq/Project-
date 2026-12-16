@@ -66,7 +66,7 @@ function schoolPassportValid(data){
 }
 
 function schoolPassportEditor(data){
-  return '<section class="card"><h2>'+esc(at().passport)+'</h2><div class="obs-field-grid">'+schoolPassportKeys.map((key,i)=>{
+  return '<section class="card"><h2>'+esc(at().passport)+'</h2>'+lessonTopicField()+'<div class="obs-field-grid">'+analyticsSubjectFields(data)+schoolPassportKeys.map((key,i)=>{
     const type=i===0?'type="date"':i===1||i===2?'type="text" inputmode="numeric" maxlength="4"':'type="text" maxlength="25"';
     return '<div class="field"><label for="school-'+key+'">'+esc(sr().passport[i])+'</label><input id="school-'+key+'" '+type+
       ' data-obs="schoolPassport" data-key="'+key+'" value="'+esc(data.schoolPassport?.[key])+'"></div>';

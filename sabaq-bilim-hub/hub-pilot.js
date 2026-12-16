@@ -72,7 +72,7 @@ function captureCard([title,description,example,details], marker, open){
    '<div><dt>'+esc(label)+'</dt><dd>'+esc(value)+'</dd></div>').join("")+'</dl>':"";
  return '<details class="capture-option"'+(open?' open':'')+'><summary><span class="capture-marker" aria-hidden="true">'+marker+'</span>'+
    '<span>'+esc(title)+'</span><span class="capture-chevron" aria-hidden="true">⌄</span></summary>'+
-   '<div class="capture-copy"><p>'+esc(description)+'</p><p class="capture-example">'+esc(example)+'</p>'+comparison+'</div></details>';
+   '<div class="capture-copy" tabindex="0"><p>'+esc(description)+'</p><p class="capture-example">'+esc(example)+'</p>'+comparison+'</div></details>';
 }
 function captureOptions(){
  const {captureGroups,captures}=pc();
