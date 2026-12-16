@@ -21,8 +21,34 @@ function lessonAudioList(folder){
     if(!audioUrls.has(key))audioUrls.set(key,URL.createObjectURL(file));
     const url=esc(audioUrls.get(key));
     return '<li><strong>'+esc(name)+'</strong><audio controls preload="none" data-lesson-audio src="'+url+'" aria-label="'+esc(name)+'"></audio>'+
-      '<a class="lesson-audio-download" href="'+url+'" download="'+esc(name)+'">'+esc(z.downloadAudio)+'</a></li>';
+      '<div class="lesson-audio-actions"><a class="lesson-audio-download" href="'+url+'" download="'+esc(name)+'">'+esc(z.downloadAudio)+'</a>'+
+      button(z.audioDelete,"deleteAudio","plain lesson-audio-delete",'data-lesson="'+folder.id+'" data-recording="'+esc(id)+'" aria-label="'+esc(z.audioDelete+' '+name)+'"')+
+      '</div></li>';
   }).join("")+'</ul>';
+}
+
+async function deleteLessonAudio(trigger){
+  if(!canUseLessonAudio())return;
+  const folderId=Number(trigger.dataset.lesson), recordingId=trigger.dataset.recording;
+  const recording=lessonAudioEntries(lessonFolders.get(folderId)).find(entry=>entry.id===recordingId);
+  if(!recording||!window.confirm(dl().audioDeleteConfirm.replace("{name}",()=>recording.name)))return;
+  trigger.disabled=true;
+  try {
+    await saveFolder(folderId,previous=>{
+      if(!previous)return {};
+      return {
+        recordings:lessonAudioEntries(previous).filter(entry=>entry.id!==recordingId),
+        audio:null,audioName:null
+      };
+    });
+    const key=folderId+"/"+recordingId;
+    const url=audioUrls.get(key);
+    if(url)URL.revokeObjectURL(url);
+    audioUrls.delete(key);
+    if(loggedIn==="teacher"){render();toast(dl().audioDeleted);}
+  } catch {
+    if(loggedIn==="teacher")toast(dl().saveFailed);
+  } finally { trigger.disabled=false; }
 }
 
 function releaseAudio(){

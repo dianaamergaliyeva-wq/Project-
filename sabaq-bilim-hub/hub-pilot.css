@@ -218,12 +218,15 @@ body.hub-mode{--hub-ink:#211636;--hub-muted:#514567;--hub-paper:#f7f5fc;--hub-ac
 .teacher-folder-body h3{font-size:1.08rem}
 .teacher-folder-analysis{margin-top:14px;background:#fff}
 .lesson-audio-list{padding:0;margin:9px 0 14px;list-style:none;display:grid;gap:8px}
-.lesson-audio-list li{min-width:0;display:grid;grid-template-columns:minmax(0,.9fr) minmax(200px,1.5fr) auto;align-items:center;gap:8px;
+.lesson-audio-list li{min-width:0;display:grid;grid-template-columns:minmax(0,.9fr) minmax(165px,1.5fr) minmax(0,max-content);align-items:center;gap:8px;
   background:#fff;border:1px solid var(--line);border-radius:9px;padding:8px 10px;overflow-wrap:anywhere}
 .lesson-audio-list strong{font-size:.88rem}
 .lesson-audio-list audio{width:100%;height:40px;min-width:0}
+.lesson-audio-actions{display:flex;gap:6px 10px;flex-wrap:wrap;align-items:center}
 .lesson-audio-download{font-size:.86rem;color:#503584}
-@media(max-width:760px){.lesson-audio-list li{grid-template-columns:1fr;gap:5px}}
+.lesson-audio-actions .lesson-audio-delete{font-size:.86rem;min-height:36px;padding:5px 8px;color:#8c2941;background:#fff3f5}
+.lesson-audio-actions .lesson-audio-delete:hover{background:#fce2e8}
+@media(max-width:960px){.lesson-audio-list li{grid-template-columns:minmax(0,1fr);gap:5px}}
 
 .teacher-report-example .section-head{align-items:start;flex-wrap:wrap}
 .teacher-report-example .hub-action{font-size:14px;padding:8px 12px;min-height:38px}
