@@ -21,14 +21,22 @@ body.hub-mode{--hub-ink:#211636;--hub-muted:#514567;--hub-paper:#f7f5fc;--hub-ac
 .hub-end,.hub-footer{background:#2b1b43;color:#fff}.hub-footer{border-color:#563b72}.hub-end p,.hub-footer{color:#e4d8f4}.hub-end .hub-action{background:#dfceff;border-color:#dfceff;color:#291841}.hub-end .hub-action:hover{background:#f0e6ff}
 .hub-capture{padding-block:clamp(47px,6vw,88px);display:block}
 .hub-capture h2{max-width:22ch}
-.capture-options{margin-top:25px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
-.capture-option{display:flex;min-height:115px;align-items:flex-start;flex-direction:column;justify-content:space-between;text-align:left;gap:7px;font:inherit;font-size:15px;font-weight:760;line-height:1.30;color:#402b5f;background:#fff;border:1px solid #ddd1ed;border-radius:13px;padding:13px 12px;overflow-wrap:anywhere}
-.capture-option:hover{background:#f4ecff;border-color:#a986ce}
-.capture-option[aria-pressed=true]{background:#5c35a4;border-color:#5c35a4;color:#fff}
-.capture-marker{display:grid;place-items:center;width:28px;height:28px;color:#68409c;background:#efe5ff;border-radius:8px;font-weight:850;font-size:16px}
-.capture-detail{min-height:128px;margin-top:13px;border:1px solid #e0d5ef;background:#fff;border-radius:16px;padding:18px clamp(15px,3vw,35px);display:grid;grid-template-columns:minmax(149px,.62fr) minmax(0,1.38fr);gap:13px;align-content:center}
-.capture-detail p{font-size:16px}.capture-detail h3{font-size:clamp(21px,2.3vw,30px);line-height:1.17}
-.capture-detail small{display:block;margin-top:7px;font-size:14px;color:#6f538e;line-height:1.37}
+.capture-group{margin-top:24px}
+.capture-group h3{margin:0 0 9px;color:#2e194b;font-size:clamp(19px,2.1vw,27px);line-height:1.2}
+.capture-options{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;align-items:start}
+.capture-option{min-width:0;text-align:left;color:#402b5f;background:#fff;border:1px solid #ddd1ed;border-radius:13px;overflow-wrap:anywhere}
+.capture-option summary{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;min-height:112px;gap:7px;padding:13px 12px;list-style:none;cursor:pointer;font-size:15px;font-weight:760;line-height:1.3;border-radius:12px}
+.capture-option summary::-webkit-details-marker{display:none}
+.capture-option summary:focus-visible{outline:2px solid #5c35a4;outline-offset:2px}
+.capture-option summary:hover{background:#f4ecff}
+.capture-option[open]{border-color:#a986ce;background:#faf6ff}
+.capture-option[open] summary{min-height:0;align-items:center}
+.capture-chevron{font-size:16px;line-height:1}
+.capture-option[open] .capture-chevron{transform:rotate(180deg)}
+.capture-marker{display:grid;grid-column:1/-1;place-items:center;align-self:start;width:28px;height:28px;color:#68409c;background:#efe5ff;border-radius:8px;font-weight:850;font-size:16px}
+.capture-copy{padding:0 12px 13px}
+.capture-copy p{font-size:14px;line-height:1.42;margin:0}
+.capture-copy .capture-example{margin-top:7px;color:#6f538e;font-size:13px}
 .capture-comparison{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:8px;margin:12px 0 0}
 .capture-comparison div{background:#f6f0ff;border:1px solid #e3d6f2;border-radius:9px;padding:8px 11px}
 .capture-comparison dt{font-size:.82rem;font-weight:730;color:#573886}
@@ -64,7 +72,7 @@ body.hub-mode{--hub-ink:#211636;--hub-muted:#514567;--hub-paper:#f7f5fc;--hub-ac
 .hub-report-table{margin-top:8px}
 .hub-report-table th{background:#eee7f7}
 @media(max-width:850px){.capture-options{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:580px){.capture-option{min-height:94px;font-size:14px}.capture-detail{grid-template-columns:1fr}.hub-ai .hub-shell{grid-template-columns:1fr}.hub-dialog-form{grid-template-columns:1fr}.hub-dialog-form .wide{grid-column:auto}}
+@media(max-width:580px){.capture-option summary{min-height:94px;font-size:14px}.capture-option[open] summary{min-height:0}.hub-ai .hub-shell{grid-template-columns:1fr}.hub-dialog-form{grid-template-columns:1fr}.hub-dialog-form .wide{grid-column:auto}}
 @media print{
  body.hub-print header,body.hub-print .app,body.hub-print #notification{display:none!important}
  body.hub-print .hub-dialog{display:block;position:static;width:100%;max-height:none;border:0;box-shadow:none;margin:0}

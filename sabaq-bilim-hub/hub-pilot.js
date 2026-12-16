@@ -1,15 +1,16 @@
 "use strict";
 
-let captureSelection=0;
 let toolReturn=null;
 let materialDraft="";
 let promptDraft="";
 
 const pilotCopy={
  ru:{
+  captureGroups:["Действия учителя","Действия учеников"],
   captures:[
-   ["Действия учителя","Объяснение, вопросы, паузы на обдумывание и обратная связь.","В примере учитель просит обосновать выбор общего знаменателя."],
-   ["Действия учеников","Ученики отвечают, задают вопросы, объясняют решения и обсуждают задания в парах и группах.","На 5-м уроке ученики объясняют выбор общего знаменателя в парах и делятся ответами с классом."],
+   ["Объяснение и обратная связь","Объяснение, вопросы, паузы на обдумывание и обратная связь.","В примере учитель просит обосновать выбор общего знаменателя."],
+   ["Вовлечённость учащихся","Ученики отвечают, задают вопросы, объясняют решения и обсуждают задания в парах и группах.","На 5-м уроке ученики объясняют выбор общего знаменателя в парах и делятся ответами с классом."],
+   ["Время и структура урока","Длительность начала, объяснения, практики и подведения итогов.","Разметку времени учитель может уточнить после урока."],
    ["Корректировки хода урока","Какое изменение учитель внёс между уроками и что наблюдал после этого.","Учитель добавил обсуждение в парах и проверил, изменилось ли время ответов."],
    ["Материалы наблюдения","КСП, ZIP с заданиями, аудиозапись и личные заметки в папке урока.","Координатор и директор получают готовый анализ, который передал учитель."],
    ["Время речи","Сколько времени говорит учитель и сколько времени занимают ответы учащихся.","В учебном примере на 1-м уроке речь учителя заняла 23 минуты, ответы учащихся — 10 минут."],
@@ -35,9 +36,11 @@ const pilotCopy={
   output:"Черновик материала",copied:"Скопировано.",failed:"Выделите текст и скопируйте его вручную.",inserted:"Материал добавлен в выбранный урок."
  },
  kk:{
+  captureGroups:["Мұғалімнің әрекеттері","Оқушылардың әрекеттері"],
   captures:[
-   ["Мұғалім әрекеттері","Түсіндіру, сұрақтар, ойлануға берілген уақыт және кері байланыс.","Мысалда мұғалім ортақ бөлімнің таңдалуын негіздеуді сұрайды."],
-   ["Оқушылардың әрекеттері","Оқушылар жауап береді, сұрақ қояды, шешімдерін түсіндіреді және тапсырмаларды жұпта, топта талқылайды.","5-сабақта оқушылар ортақ бөлімді неге таңдағанын жұпта түсіндіріп, жауаптарын сыныппен бөліседі."],
+   ["Түсіндіру және кері байланыс","Түсіндіру, сұрақтар, ойлануға берілген уақыт және кері байланыс.","Мысалда мұғалім ортақ бөлімнің таңдалуын негіздеуді сұрайды."],
+   ["Оқушылардың қатысуы","Оқушылар жауап береді, сұрақ қояды, шешімдерін түсіндіреді және тапсырмаларды жұпта, топта талқылайды.","5-сабақта оқушылар ортақ бөлімді неге таңдағанын жұпта түсіндіріп, жауаптарын сыныппен бөліседі."],
+   ["Сабақ уақыты мен құрылымы","Бастапқы кезең, түсіндіру, практика және қорытындының ұзақтығы.","Мұғалім сабақтан кейін уақыт белгілеулерін нақтылай алады."],
    ["Сабақ барысындағы өзгерістер","Мұғалім сабақтар арасында нені өзгертті және кейін нені байқады.","Мұғалім жұптық талқылау қосып, жауап беру уақытының өзгерісін тексерді."],
    ["Бақылау материалдары","ҚМЖ, тапсырмалардың ZIP архиві, аудио мен жеке жазбалар сабақ қалтасында сақталады.","Үйлестіруші мен директор мұғалім жіберген дайын талдауды алады."],
    ["Сөйлеу уақыты","Мұғалімнің сөзі мен оқушылардың жауаптарына қанша уақыт бөлінгенін белгілейміз.","Оқу мысалындағы 1-сабақта мұғалім 23 минут сөйледі, оқушылардың жауаптары 10 минутқа созылды."],
@@ -64,16 +67,19 @@ const pilotCopy={
  }
 };
 const pc=()=>pilotCopy[state.lang];
-function captureBody(){
- const [title,description,example,details]=pc().captures[captureSelection];
+function captureCard([title,description,example,details], marker, open){
  const comparison=details?'<dl class="capture-comparison">'+details.map(([label,value])=>
    '<div><dt>'+esc(label)+'</dt><dd>'+esc(value)+'</dd></div>').join("")+'</dl>':"";
- return '<h3>'+esc(title)+'</h3><div><p>'+esc(description)+'</p><small>'+esc(example)+'</small>'+comparison+'</div>';
+ return '<details class="capture-option"'+(open?' open':'')+'><summary><span class="capture-marker" aria-hidden="true">'+marker+'</span>'+
+   '<span>'+esc(title)+'</span><span class="capture-chevron" aria-hidden="true">⌄</span></summary>'+
+   '<div class="capture-copy"><p>'+esc(description)+'</p><p class="capture-example">'+esc(example)+'</p>'+comparison+'</div></details>';
 }
 function captureOptions(){
- return '<div class="capture-options" role="group" aria-label="'+esc(ht().seeTitle)+'">'+pc().captures.map(([title],i)=>
-  '<button type="button" class="capture-option" data-action="capture" data-index="'+i+'" aria-pressed="'+(captureSelection===i)+'" aria-controls="capture-detail"><span class="capture-marker" aria-hidden="true">'+["✦","◉","↻","▤","◴","◎","А","?","✓"][i]+'</span>'+esc(title)+'</button>').join("")+
-  '</div><div class="capture-detail" id="capture-detail" aria-live="polite">'+captureBody()+'</div>';
+ const {captureGroups,captures}=pc();
+ const markers=["✦","◉","◷","↻","▤","◴","◎","А","?","✓"];
+ const groups=[captures.slice(0,5),captures.slice(5)];
+ return groups.map((cards,group)=>'<section class="capture-group"><h3>'+esc(captureGroups[group])+'</h3>'+
+   '<div class="capture-options">'+cards.map((card,i)=>captureCard(card,markers[group*5+i],group===0&&i===0)).join("")+'</div></section>').join("");
 }
 function assistantSection(){
  const d=pc();
@@ -222,12 +228,7 @@ async function copyHubText(text){
 }
 function pilotAction(a,b){
  if(ustazAction(a,b))return true;
- if(a==="capture"){
-   captureSelection=Number(b.dataset.index);
-   document.querySelectorAll("[data-action=capture]").forEach((node,i)=>node.setAttribute("aria-pressed",String(i===captureSelection)));
-   $("#capture-detail").innerHTML=captureBody();
-   return true;
- }
+
  if(a==="hubAssistant"){openAssistantDialog(b);return true;}
  if(a==="assistantRestart"){
    resetAssistantChat();
