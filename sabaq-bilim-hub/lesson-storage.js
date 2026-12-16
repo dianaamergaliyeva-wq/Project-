@@ -24,7 +24,8 @@ const LessonStorage = (() => {
       const prev = store.get(id);
       let lesson;
       prev.onsuccess = () => {
-        lesson = {...prev.result, ...values, id};
+        const changes=typeof values==="function"?values(prev.result):values;
+        lesson = {...prev.result, ...changes, id};
         store.put(lesson);
       };
       tx.oncomplete = () => resolve(lesson);

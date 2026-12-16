@@ -3,11 +3,13 @@
 const interfaceText = {
   ru: {
     files:"Папки уроков",newLesson:"Новый урок",topic:"Тема урока",topicSave:"Сохранить тему",topicRequired:"Укажите тему урока.",closed:"Пока нет сохранённых папок.",zip:"Загрузить ZIP с материалами",zipReplace:"Заменить ZIP с материалами",zipHint:"Архив сохраняется в папке урока в этом браузере. Поддержка текстового импорта: DOCX, TXT и MD.",zipOk:"ZIP сохранён в папке урока.",zipBad:"Не удалось открыть ZIP. Выберите обычный ZIP-архив до 64 МБ.",zipEmpty:"В ZIP нет файлов.",entryImport:"Добавить текст",entryBad:"Этот файл не удалось прочитать. Вы можете вставить текст вручную.",download:"Скачать ZIP",archiveTitle:"Содержимое ZIP",imported:"Текст добавлен в материалы урока.",saveFailed:"Не удалось сохранить данные в браузере. Проверьте доступное место и настройки хранилища.",renamed:"Тема сохранена.",
+    audioTitle:"Аудио урока",audioUpload:"Загрузить аудио",audioEmpty:"В этой папке пока нет аудиозаписей.",audioPartial:"Аудиофайлы сохранены. Неподдерживаемые или пустые файлы пропущены.",audioLocal:"Файлы и записи сохраняются в папке выбранного урока в этом браузере.",
     audioStart:"Записать аудио урока",audioStop:"Остановить запись",audioPending:"Ожидание разрешения…",recording:"Идёт запись",audioOk:"Аудио сохранено в папке урока.",micDenied:"Браузер не дал доступ к микрофону. Проверьте разрешение или выберите готовый аудиофайл.",micUnsupported:"Запись с микрофона недоступна в этом браузере.",micFailed:"Не удалось записать аудио.",downloadAudio:"Скачать запись",untitled:"Без темы",
     loginTitle:"Вход в демо",loginHint:"Используйте демонстрационные данные. Папки уроков хранятся в этом браузере. Учётные записи предназначены для показа ролей.",login:"Логин",password:"Пароль",signIn:"Войти",signOut:"Выйти",wrong:"Неверный демонстрационный логин или пароль.",creds:"Логины по ролям",commonPass:"Пароль для всех ролей",loginChoose:"Подставить логин",publish:"Передать готовый анализ",published:"Анализ доступен координатору и директору.",publishInfo:"Координатор и директор получат только готовый анализ.",reports:"Готовые анализы уроков",reportsSub:"Доступны только анализы, переданные педагогом. Материалы, аудиозаписи и исходные расшифровки доступны в кабинете учителя.",reportsEmpty:"Пока педагог не передал ни одного готового анализа.",reportDate:"Передан",openFolder:"Открыть",analysed:"Передан анализ"
   },
   kk: {
     files:"Сабақ қалталары",newLesson:"Жаңа сабақ",topic:"Сабақ тақырыбы",topicSave:"Тақырыпты сақтау",topicRequired:"Сабақ тақырыбын енгізіңіз.",closed:"Сақталған қалталар әлі жоқ.",zip:"Материалдары бар ZIP жүктеу",zipReplace:"Материалдардың ZIP файлын ауыстыру",zipHint:"Архив осы браузердегі сабақ қалтасында сақталады. Мәтінді импорттау пішімдері: DOCX, TXT және MD.",zipOk:"ZIP сабақ қалтасына сақталды.",zipBad:"ZIP ашылмады. Көлемі 64 МБ-тан аспайтын қалыпты ZIP архивін таңдаңыз.",zipEmpty:"ZIP ішінде файл жоқ.",entryImport:"Мәтінді қосу",entryBad:"Бұл файл оқылмады. Мәтінді қолмен енгізуге болады.",download:"ZIP жүктеп алу",archiveTitle:"ZIP мазмұны",imported:"Мәтін сабақ материалдарына қосылды.",saveFailed:"Деректер браузерде сақталмады. Бос орын мен сақтау баптауларын тексеріңіз.",renamed:"Тақырып сақталды.",
+    audioTitle:"Сабақ аудиосы",audioUpload:"Аудиофайл жүктеу",audioEmpty:"Бұл қалтада әзірге аудиожазба жоқ.",audioPartial:"Аудиофайлдар сақталды. Қолдау көрсетілмейтін немесе бос файлдар өткізіліп жіберілді.",audioLocal:"Файлдар мен жазбалар осы браузерде таңдалған сабақтың қалтасына сақталады.",
     audioStart:"Сабақ аудиосын жазу",audioStop:"Жазуды тоқтату",audioPending:"Рұқсат күтілуде…",recording:"Жазылып жатыр",audioOk:"Аудио сабақ қалтасына сақталды.",micDenied:"Браузер микрофонға рұқсат бермеді. Рұқсатты тексеріңіз немесе дайын аудиофайлды таңдаңыз.",micUnsupported:"Бұл браузерде микрофоннан жазу мүмкін емес.",micFailed:"Аудио жазылмады.",downloadAudio:"Жазбаны жүктеп алу",untitled:"Тақырыпсыз",
     loginTitle:"Демоға кіру",loginHint:"Демонстрациялық деректерді қолданыңыз. Сабақ қалталары осы браузерде сақталады. Тіркелгілер рөлдерді көрсетуге арналған.",login:"Логин",password:"Құпиясөз",signIn:"Кіру",signOut:"Шығу",wrong:"Демо логин немесе құпиясөз қате.",creds:"Рөлдер бойынша логиндер",commonPass:"Барлық рөлге ортақ құпиясөз",loginChoose:"Логинді қою",publish:"Дайын талдауды жіберу",published:"Талдау үйлестіруші мен директорға қолжетімді.",publishInfo:"Үйлестіруші мен директорға дайын талдау ғана жіберіледі.",reports:"Сабақтардың дайын талдаулары",reportsSub:"Педагог жіберген талдаулар ғана қолжетімді. Материалдар, аудиожазбалар және бастапқы мәтіндер педагог кабинетінде ашылады.",reportsEmpty:"Педагог әзірге дайын талдау жібермеді.",reportDate:"Жіберілді",openFolder:"Ашу",analysed:"Талдау жіберілді"
   }
@@ -20,9 +22,6 @@ const lessonFolders = new Map();
 const topicDrafts = new Map();
 let libraryReady = false;
 let storageError = false;
-let microphone = null;
-let pendingMic = null;
-let loadedAudio = null;
 let currentArchiveRequest = 0;
 let loggedIn = readRole();
 
@@ -92,25 +91,11 @@ function archivePanel() {
       '<ul class="file-list">'+rows.map((entry,index)=>'<li><span>'+esc(entry.name)+'</span>'+
       (LessonZip.readable(entry)?button(z.entryImport,"importEntry","plain",'data-entry="'+index+'"'):"")+'</li>').join("")+'</ul></div>':"");
 }
-function audioControls() {
-  const z=dl(), active=microphone?.id===state.lessonNo;
-  return '<div class="actions">'+button(active?z.audioStop:pendingMic?z.audioPending:z.audioStart,active?"stopMic":"startMic",active?"secondary":"primary",pendingMic?"disabled":"")+
-    (currentFolder()?.audio?button(z.downloadAudio,"downloadAudio","plain"):"")+'</div>'+
-    (active?'<p class="recording-status" role="status">'+esc(z.recording)+'</p>':"");
-}
-function syncAudio() {
-  if (!loggedIn || state.role!=="teacher" || state.view!=="lesson") { releaseAudio(); loadedAudio=null; return; }
-  const audio = currentFolder()?.audio;
-  if (loadedAudio === audio && state.audio) return;
-  releaseAudio();
-  loadedAudio = audio??null;
-  if (audio) state.audio=URL.createObjectURL(audio);
-}
-function selectLesson(id) {
+function selectLesson(id,view="lesson") {
   stopMicrophone();
   state.lessonNo=id;
   state.point=points.find(p=>lessonNumbers[p]===id)??null;
-  go("lesson");
+  go(view);
 }
 async function receiveZip(file) {
   if (!file) return;
@@ -154,57 +139,6 @@ function downloadLocal(blob,name) {
   a.href=url;a.download=name;
   document.body.append(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
-}
-function audioName(type,id){
-  const format=type.includes("ogg")?"ogg":type.includes("mp4")?"m4a":"webm";
-  return "lesson-"+id+"."+format;
-}
-async function saveAudio(id,topic,file,name) {
-  try {
-    await saveFolder(id,{topic,audio:file,audioName:name});
-    if (loggedIn==="teacher") {render();toast(dl().audioOk);}
-  } catch { if (loggedIn==="teacher") toast(dl().saveFailed); }
-}
-async function startMicrophone(){
-  if(microphone||pendingMic)return;
-  if(!navigator.mediaDevices?.getUserMedia||!globalThis.MediaRecorder){toast(dl().micUnsupported);return;}
-  const id=state.lessonNo;
-  const topic=readTopic()||(state.point?tx().sampleTitle:dl().untitled);
-  const attempt={id};
-  pendingMic=attempt;
-  render();
-  let stream;
-  try {
-    stream=await navigator.mediaDevices.getUserMedia({audio:true});
-    if(pendingMic!==attempt||loggedIn!=="teacher"||state.lessonNo!==id||state.view!=="lesson"){stream.getTracks().forEach(t=>t.stop());return;}
-    pendingMic=null;
-    const device=new MediaRecorder(stream);
-    const session={id,topic,device,failed:false};
-    const chunks=[];
-    device.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
-    device.onerror=()=>{session.failed=true;stopMicrophone();toast(dl().micFailed);};
-    device.onstop=()=>{
-      stream.getTracks().forEach(t=>t.stop());
-      if(microphone===session)microphone=null;
-      if(!session.failed&&chunks.length){
-        const mime=device.mimeType||chunks[0].type||"audio/webm";
-        saveAudio(id,topic,new Blob(chunks,{type:mime}),audioName(mime,id));
-      } else if(loggedIn==="teacher"){render();if(!session.failed)toast(dl().micFailed);}
-    };
-    microphone=session;
-    device.start(1000);
-    render();
-  } catch (error) {
-    stream?.getTracks().forEach(t=>t.stop());
-    if(pendingMic!==attempt&&pendingMic!==null)return;
-    pendingMic=null;microphone=null;
-    render();
-    if (loggedIn==="teacher") toast(error?.name==="NotAllowedError"?dl().micDenied:dl().micFailed);
-  }
-}
-function stopMicrophone(){
-  pendingMic=null;
-  if(microphone?.device.state==="recording") microphone.device.stop();
 }
 function persistRecord(value=record()){
   const id=state.lessonNo, lang=state.lang;

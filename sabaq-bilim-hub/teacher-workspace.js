@@ -5,6 +5,8 @@ const teacherWorkspaceCopy={
     dynamics:"Динамика урока", indicators:"Показатели анализа", chronology:"Приложение А. Хронология",
     material:"Приложение Б. Материалы", report:"Образец аналитического отчёта",
     sections:"Разделы анализа", current:"Выбранный урок",
+    selectAudio:"Выбрать для записи", folderAnalysis:"Анализ урока", editAnalysis:"Перейти к анализу",
+    emptyAnalysis:"В этой папке ещё нет сохранённого анализа. Добавьте наблюдения или подготовьте рекомендации к уроку.",
     descriptions:[
       "Тема, предмет, класс, дата и присутствие.",
       "Этапы урока, время речи, формы работы и вопросы.",
@@ -18,6 +20,8 @@ const teacherWorkspaceCopy={
     dynamics:"Сабақ барысы", indicators:"Талдау көрсеткіштері", chronology:"А қосымшасы. Хронология",
     material:"Б қосымшасы. Материалдар", report:"Талдамалық есеп үлгісі",
     sections:"Талдау бөлімдері", current:"Таңдалған сабақ",
+    selectAudio:"Жазу үшін таңдау", folderAnalysis:"Сабақты талдау", editAnalysis:"Талдауға өту",
+    emptyAnalysis:"Бұл қалтада сақталған талдау әлі жоқ. Бақылау деректерін қосыңыз немесе сабақ бойынша ұсыным әзірлеңіз.",
     descriptions:[
       "Тақырып, пән, сынып, күн және қатысу.",
       "Сабақ кезеңдері, сөйлеу уақыты, жұмыс түрлері мен сұрақтар.",
@@ -51,14 +55,84 @@ function observationHeading(){
   return teacherReportSections().find(([view])=>view===state.view)?.[2]??tw().dynamics;
 }
 
+const teacherOpenFolders=new Map();
+const teacherOpenAnalyses=new Set();
+let creatingTeacherFolder=false;
+
+async function createTeacherFolder(){
+  if(creatingTeacherFolder||!libraryReady)return;
+  creatingTeacherFolder=true;
+  const current=state.lessonNo;
+  const id=Math.max(current,...lessonFolders.keys())+1;
+  try {
+    await saveFolder(id,previous=>previous?{}:{topic:dl().untitled});
+    if(loggedIn==="teacher"&&state.view==="home"&&state.lessonNo===current){
+      teacherOpenFolders.set(id,true);
+      selectLesson(id,"home");
+    }
+  } catch { if(loggedIn==="teacher")toast(dl().saveFailed); }
+  finally { creatingTeacherFolder=false; }
+}
+
+function teacherFolderAnalysis(folder){
+  const observation=folder.observation;
+  const snapshot=obsSnapshot(observation);
+  const saved=folder["record_"+state.lang];
+  const rows=saved?.confirmed?saved.result?.rows??[]:[];
+  const learners=observation?.learners??[];
+  const content=snapshot||rows.length||learners.length?
+    analyticsReport(folderName(folder.id,folder.topic),snapshot,rows,{learners,notes:observation?.schoolRatings}):
+    '<p class="sub">'+esc(tw().emptyAnalysis)+'</p>';
+  return content+'<div class="actions">'+button(tw().editAnalysis,"openFolderAnalysis","secondary",'data-lesson="'+folder.id+'"')+'</div>';
+}
+
+function teacherFolderLibrary(){
+  const z=dl(), w=tw();
+  const folders=[...lessonFolders.values()].sort((a,b)=>a.id-b.id);
+  return '<section class="card teacher-folder-library"><div class="section-head"><h2>'+esc(z.files)+'</h2>'+
+    button(z.newLesson,"newFolder","secondary",libraryReady?"":"disabled")+'</div>'+
+    (storageError?'<p class="notice">'+esc(z.saveFailed)+'</p>':"")+
+    (folders.length?'<div class="stack">'+folders.map(folder=>{
+      const selected=folder.id===state.lessonNo;
+      const open=teacherOpenFolders.get(folder.id)??selected;
+      const analysisOpen=teacherOpenAnalyses.has(folder.id);
+      const arg='data-lesson="'+folder.id+'"';
+      return '<details class="teacher-lesson-folder" data-teacher-folder="'+folder.id+'"'+(open?' open':'')+'>'+
+        '<summary>'+esc(folderName(folder.id,folder.topic))+'</summary><div class="teacher-folder-body">'+
+        '<div class="actions">'+(selected?'<span class="tag">'+esc(w.current)+'</span>':button(w.selectAudio,"selectAudioLesson","secondary",arg))+
+        button(z.openFolder,"openFolder","plain",arg)+'</div><h3>'+esc(z.audioTitle)+'</h3>'+lessonAudioList(folder)+
+        '<details class="teacher-folder-analysis" data-teacher-analysis="'+folder.id+'"'+(analysisOpen?' open':'')+'>'+
+        '<summary>'+esc(w.folderAnalysis)+'</summary><div class="teacher-analysis-body">'+(analysisOpen?teacherFolderAnalysis(folder):"")+'</div></details></div></details>';
+    }).join("")+'</div>':'<p class="sub">'+esc(z.closed)+'</p>')+'</section>';
+}
+
+document.addEventListener("toggle",event=>{
+  const disclosure=event.target;
+  if(loggedIn!=="teacher"||!disclosure.isConnected)return;
+  if(disclosure.dataset.teacherFolder){
+    teacherOpenFolders.set(Number(disclosure.dataset.teacherFolder),disclosure.open);
+    if(!disclosure.open)disclosure.querySelectorAll("audio").forEach(player=>player.pause());
+  }
+  if(disclosure.dataset.teacherAnalysis){
+    const id=Number(disclosure.dataset.teacherAnalysis);
+    if(disclosure.open){
+      teacherOpenAnalyses.add(id);
+      const body=disclosure.querySelector(".teacher-analysis-body");
+      const folder=lessonFolders.get(id);
+      if(folder&&!body.hasChildNodes())body.innerHTML=teacherFolderAnalysis(folder);
+    } else teacherOpenAnalyses.delete(id);
+  }
+},true);
+
 function teacherHome(){
-  const t=tx(), w=tw();
+  const t=tx(), w=tw(), z=dl();
   return '<section class="card teacher-overview"><div><h1>'+esc(rt().teacherTitle)+'</h1>'+
     '<p class="teacher-lesson-label">'+esc(w.current)+'</p><p class="teacher-lesson-title">'+esc(currentLessonTitle())+'</p>'+
     '<div class="actions">'+button(at().passport,"navigate","primary",'data-view="passport"')+reportExampleLink(w.report)+'</div></div>'+
     '<div><h2>'+esc(t.checkpoints)+'</h2>'+pointButtons()+'</div></section>'+
-    '<div class="grid space-top"><section class="card"><h2>'+esc(w.sections)+'</h2><ol class="teacher-sections">'+
+    '<section class="card space-top"><h2>'+esc(z.audioTitle)+'</h2><p class="sub">'+esc(z.audioLocal)+'</p>'+audioControls()+'</section>'+
+    teacherFolderLibrary()+'<div class="grid space-top"><section class="card"><h2>'+esc(w.sections)+'</h2><ol class="teacher-sections">'+
     teacherReportSections().map(([key,icon,label],i)=>'<li><button type="button" data-action="navigate" data-view="'+key+'">'+
       '<span class="nav-icon" aria-hidden="true">'+icon+'</span><span><strong>'+esc(label)+'</strong><small>'+esc(w.descriptions[i])+'</small></span></button></li>').join("")+
-    '</ol></section><div class="stack">'+folderPicker()+flow()+'</div></div>';
+    '</ol></section><div class="stack">'+flow()+'</div></div>';
 }
