@@ -2,24 +2,24 @@
 
 const reportViewsCopy={
   ru:{
-    cards:["Карта урока","Отчёт учителя","Данные об учениках","План развития"],
-    cardText:["Время, учебный диалог и события","Сильные стороны, приоритеты и показатели практики","Результат класса и индивидуальные наблюдения по кодам","Следующие шаги и способы проверить улучшение"],
+    cards:["Карта урока","Показатели преподавания","Обучение учащихся","Аналитическое заключение"],
+    cardText:["График и ключевые события","Показатели и методический комментарий","Результаты и зоны развития","Выводы и рекомендации"],
     download:"Скачать отчёт (PDF)", preparing:"Подготавливаю PDF…", failed:"PDF не удалось подготовить. Попробуйте ещё раз или воспользуйтесь печатью.",
     teacher:"Данные для учителя", learners:"Данные об учениках", skill:"Проверяемый критерий", privacy:"Индивидуальные записи доступны в кабинете учителя. В передаваемом отчёте выводятся сводные данные класса.",
     learnerCode:"Код ученика", codeHint:"Используйте коды без имён, например У-01.", next:"Следующий шаг ученика", add:"Добавить ученика", remove:"Удалить запись",
-    results:["Нет данных","Частично","Достиг критерия","Нужна поддержка"],
+    results:["Нет данных","Частично","Достиг критерия","Нужна поддержка"], stage:"Время по видам деятельности",
     classChart:"Проверенные работы класса", success:"Соответствуют критерию", pending:"Пока не соответствуют",
     summary:"Статусы в разделе", missing:"По этому показателю пока нет данных.",
     invalid:"Для каждой записи нужен уникальный код ученика без пробелов.",
     demoLearners:[["У-01","Объясняет выбор общего знаменателя",2,"Применить способ в текстовой задаче."],["У-02","Объясняет выбор общего знаменателя",1,"Показать на схеме, почему дроби равны."],["У-03","Объясняет выбор общего знаменателя",3,"Найти общий знаменатель с опорной таблицей."]]
   },
   kk:{
-    cards:["Сабақ картасы","Мұғалім есебі","Оқушылар туралы деректер","Даму жоспары"],
-    cardText:["Уақыт, оқу диалогі және оқиғалар","Күшті тұстар, басымдықтар және тәжірибе көрсеткіштері","Сынып нәтижесі және кодтармен берілген жеке бақылаулар","Келесі қадамдар және ілгерілеуді тексеру жолдары"],
+    cards:["Сабақ картасы","Сабақ беру көрсеткіштері","Оқушылардың оқуы","Талдамалық қорытынды"],
+    cardText:["График пен маңызды оқиғалар","Көрсеткіштер мен әдістемелік түсіндірме","Нәтижелер мен даму бағыттары","Қорытындылар мен ұсынымдар"],
     download:"Есепті жүктеп алу (PDF)", preparing:"PDF дайындалып жатыр…", failed:"PDF дайындалмады. Қайталап көріңіз немесе басып шығару пәрменін қолданыңыз.",
     teacher:"Мұғалімге арналған деректер", learners:"Оқушылар туралы деректер", skill:"Тексерілетін критерий", privacy:"Жеке жазбалар мұғалім кабинетінде қолжетімді. Жіберілген есепте сыныптың жиынтық деректері беріледі.",
     learnerCode:"Оқушы коды", codeHint:"Аты-жөнсіз код қолданыңыз, мысалы О-01.", next:"Оқушының келесі қадамы", add:"Оқушы қосу", remove:"Жазбаны алып тастау",
-    results:["Дерек жоқ","Ішінара жетті","Критерийге жетті","Қолдау қажет"],
+    results:["Дерек жоқ","Ішінара жетті","Критерийге жетті","Қолдау қажет"], stage:"Әрекет түрлеріне бөлінген уақыт",
     classChart:"Сыныптың тексерілген жұмыстары", success:"Критерийге сай", pending:"Әзірге критерийге сай емес",
     summary:"Бөлімдегі мәртебелер", missing:"Бұл көрсеткіш бойынша әзірге дерек жоқ.",
     invalid:"Әр жазбаға бос орынсыз, бірегей оқушы кодын енгізіңіз.",
@@ -27,14 +27,19 @@ const reportViewsCopy={
   }
 };
 const rvt=()=>reportViewsCopy[state.lang];
-const reportAnchors=["lesson-map","teacher-data","learner-data","development-plan"];
+const reportExampleFile="lesson-report.html";
+const reportAnchors=["dynamics","section-2","section-5","assessment"];
+
+function reportExampleLink(label){
+  return '<a class="hub-action" href="'+reportExampleFile+'">'+esc(label)+'</a>';
+}
 const reportColors=["#746585","#a96e14","#24714f","#b23753","#647a99"];
 
 function reportCardsHome(){
   const t=rvt();
   return '<div class="hub-report-cards">'+t.cards.map((title,i)=>
-    '<button type="button" class="hub-report-card" data-action="hubReport" data-section="'+reportAnchors[i]+'"><span class="hub-report-icon" aria-hidden="true">'+
-    ["▥","◉","▦","↗"][i]+'</span><strong>'+esc(title)+'</strong><span>'+esc(t.cardText[i])+'</span><span class="hub-report-arrow" aria-hidden="true">↗</span></button>').join("")+'</div>';
+    '<a class="hub-report-card" href="'+reportExampleFile+'#'+reportAnchors[i]+'"><span class="hub-report-icon" aria-hidden="true">'+
+    ["▥","◉","▦","↗"][i]+'</span><strong>'+esc(title)+'</strong><span>'+esc(t.cardText[i])+'</span><span class="hub-report-arrow" aria-hidden="true">↗</span></a>').join("")+'</div>';
 }
 function reportBar(title, items){
   const total=items.reduce((sum,item)=>sum+item[1],0);
@@ -50,6 +55,8 @@ function reportStatusChart(report,indices){
 }
 function reportInfographics(report,{learners=[],showIndividual=false}={}){
   const t=rvt(), o=report?.outcome;
+  const time=report?.total?reportBar(t.stage,ot().groups.map((label,i)=>
+    [label,report.values[i],["#6742b2","#087f79","#ba691c","#7a7186"][i],decimal(report.values[i])+" "+ot().minutes])):"";
   const outcomes=o?reportBar(t.classChart,[
     [t.success,o.met,reportColors[2],o.met+" / "+o.checked+" ("+Math.round(o.met/o.checked*100)+"%)"],
     [t.pending,o.checked-o.met,reportColors[3],o.checked-o.met]
@@ -62,7 +69,8 @@ function reportInfographics(report,{learners=[],showIndividual=false}={}){
   const list=showIndividual?'<p class="small">'+esc(t.privacy)+'</p>'+
     (studentRows?'<div class="tablewrap learner-results"><table class="school-report-table"><thead><tr>'+headers.map(x=>'<th scope="col">'+esc(x)+'</th>').join("")+
       '</tr></thead><tbody>'+studentRows+'</tbody></table></div>':""):"";
-  return '<div class="report-infographics"><div class="report-view-grid">'+
+  return '<div class="report-infographics"><section class="report-view" data-report-section="lesson-map"><h3>'+esc(t.cards[0])+'</h3>'+
+    (time||'<p class="sub">'+esc(t.missing)+'</p>')+'</section><div class="report-view-grid">'+
     '<section class="report-view" data-report-section="teacher-data"><h3>'+esc(t.teacher)+'</h3>'+reportStatusChart(report,[0,1,2,3,6,7])+'</section>'+
     '<section class="report-view" data-report-section="learner-data"><h3>'+esc(t.learners)+'</h3>'+outcomes+reportStatusChart(report,[4,5])+list+'</section></div></div>';
 }

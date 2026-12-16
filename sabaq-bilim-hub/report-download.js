@@ -42,17 +42,8 @@ function reportPdfPages(root){
   let y;
   function newPage(){
     g.fillStyle="#fff";g.fillRect(0,0,W,H);
-    const stripe=g.createLinearGradient(0,0,W,0);
-    stripe.addColorStop(0,"#354fbd");
-    stripe.addColorStop(.56,"#6880ee");
-    stripe.addColorStop(1,"#9bdce9");
-    g.fillStyle=stripe;g.fillRect(0,0,W,12);
-    g.fillStyle="#4e2e87";g.beginPath();g.roundRect(margin,25,29,29,7);g.fill();
-    g.fillStyle="#e6deff";
-    [7,12,17].forEach((height,i)=>{
-      g.beginPath();g.roundRect(margin+7+i*5,47-height,3,height,1.5);g.fill();
-    });
-    g.font="bold 19px Arial, sans-serif";g.fillStyle="#172747";g.fillText("Sabaq Bilim Hub",margin+37,46);
+    g.fillStyle="#4e2a83";g.fillRect(0,0,W,15);
+    g.font="bold 19px Arial, sans-serif";g.fillStyle="#4e2a83";g.fillText("Sabaq Bilim Hub",margin,47);
     y=72;
   }
   function finish(){
@@ -108,7 +99,7 @@ function reportPdfPages(root){
   }
   function walk(node){
     if(node.nodeType===3){text(node.textContent);return;}
-    if(node.nodeType!==1||node.matches("button,[aria-hidden=true],[data-report-screen-only],.report-brand,style,script"))return;
+    if(node.nodeType!==1||node.matches("button,[aria-hidden=true],style,script"))return;
     if(node.matches("[data-pdf-chart]")){chart(node);return;}
     if(node.matches("h1,h2,h3,h4,h5,summary")){
       room(90);
@@ -137,14 +128,7 @@ function reportPdfPages(root){
 async function downloadReportPdf(trigger){
   const t=rvt(), mode=trigger.dataset.report;
   let content;
-  if(mode==="example"){
-    const template=document.createElement("template");
-    template.innerHTML=reportExample();
-    content=template.content.querySelector("article");
-  }else if(mode==="dialog"){
-    if(!$("#hub-tools").open)return;
-    content=$("#hub-tools").querySelector(".hub-sample-report,.lesson-analytics-report");
-  }else if(mode==="teacher"&&loggedIn==="teacher"&&state.view==="analysis"){
+  if(mode==="teacher"&&loggedIn==="teacher"&&state.view==="analysis"){
     content=$("#content").querySelector(".lesson-analytics-report");
   }else if(mode==="shared"&&["coordinator","director"].includes(loggedIn)){
     content=trigger.closest(".report-detail,.card")?.querySelector(".lesson-analytics-report");

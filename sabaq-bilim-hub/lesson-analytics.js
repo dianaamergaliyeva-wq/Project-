@@ -3,7 +3,6 @@
 const analyticsCopy = {
   ru: {
     title:"Аналитика урока", passport:"Паспорт урока", subject:"Предмет", grade:"Класс",
-    reportTitle:"Аналитический отчёт об уроке", dynamics:"Динамика урока", jump:"Перейти к разделу",
     eventTitle:"Ключевые события урока", eventTime:"Время с начала (мм:сс)", eventType:"Событие",
     eventTypes:["Объяснение учителя","Вопрос учителя","Ответ учащихся","Вопрос учащихся","Обратная связь","Парная или групповая работа","Корректировка задания","Рефлексия"],
     addEvent:"Добавить событие", removeEvent:"Удалить событие", eventTotal:"Событий", eventEmpty:"Отметьте время и тип события. Записи появятся на карте в хронологическом порядке.",
@@ -20,7 +19,6 @@ const analyticsCopy = {
   },
   kk: {
     title:"Сабақ аналитикасы", passport:"Сабақ паспорты", subject:"Пән", grade:"Сынып",
-    reportTitle:"Сабақтың талдамалық есебі", dynamics:"Сабақ барысы", jump:"Бөлімге өту",
     eventTitle:"Сабақтың маңызды оқиғалары", eventTime:"Сабақ басынан бергі уақыт (мм:сс)", eventType:"Оқиға",
     eventTypes:["Мұғалімнің түсіндіруі","Мұғалімнің сұрағы","Оқушылардың жауабы","Оқушылардың сұрағы","Кері байланыс","Жұптық немесе топтық жұмыс","Тапсырманы түзету","Рефлексия"],
     addEvent:"Оқиға қосу", removeEvent:"Оқиғаны алып тастау", eventTotal:"Оқиға саны", eventEmpty:"Оқиғаның уақыты мен түрін белгілеңіз. Жазбалар картада уақыт ретімен көрсетіледі.",
@@ -73,44 +71,15 @@ function criterionNextStep(data){
   const index=urgent>=0?urgent:marks.indexOf(1);
   return index<0?[]:[[at().criteria[index],at().nextByCriterion[index]]];
 }
-function analyticsReport(topic, report, rows=[], {editable=false,notes={},learners=[],example=false,goal="",comparison=""}={}){
-  const t=at(), r=rvt(), schoolText=sr();
-  const sections=[
-    ["overview",t.passport],["lesson-map",t.dynamics],["teacher-data",r.teacher],["learner-data",r.learners],
-    ...schoolRubric.map((section,i)=>["rubric-"+i,school(section.title)]),
-    ["development-plan",schoolText.conclusion],["appendix",schoolText.appendix]
-  ];
-  const brand='<span class="report-brand"><span class="hub-symbol" aria-hidden="true"><span><i></i><i></i><i></i></span></span>Sabaq Bilim Hub</span>';
-  return '<article class="lesson-analytics-report'+(example?' hub-sample-report':'')+'">'+
-    '<div class="lesson-report-hero">'+brand+'<h2>'+esc(t.reportTitle)+'</h2>'+
-    (report?'<p>'+esc(report.sample?ot().sample:ot().manual)+'</p>':"")+'</div>'+
-    '<div class="lesson-report-nav" data-report-screen-only><label>'+esc(t.jump)+' <select data-report-jump><option value="">—</option>'+
-    sections.map(([key,label])=>'<option value="'+key+'">'+esc(label)+'</option>').join("")+'</select></label></div>'+
-    '<section class="lesson-report-panel" data-report-section="overview"><h3>'+esc(t.passport)+'</h3><p><strong>'+esc(topic)+'</strong></p>'+
-    (goal?'<p>'+esc(goal)+'</p>':"")+
+function analyticsReport(topic, report, rows=[], {editable=false,notes={},learners=[]}={}){
+  const t=at();
+  return '<article class="lesson-analytics-report"><h2>'+esc(t.title)+'</h2><h3>'+esc(t.passport)+'</h3><p><strong>'+esc(topic)+'</strong></p>'+
     (report?.subject||report?.grade?'<dl class="analytics-passport">'+["subject","grade"].map(key=>'<div><dt>'+esc(t[key])+'</dt><dd>'+esc(report[key]||t.unset)+'</dd></div>').join("")+'</dl>':"")+
-    schoolReportPassport(report?.school?.passport)+'</section>'+
-    '<section class="lesson-report-panel" data-report-section="lesson-map"><h3>'+esc(t.dynamics)+'</h3>'+
-    (report?obsReport(report,false,false)+analyticsEventRows(report.events):'<p class="notice">'+esc(t.noData)+'</p>')+comparison+'</section>'+
-    reportInfographics(report,{learners,showIndividual:editable||learners.length>0})+
-    (report?growthMap(report,editable):"")+
-    schoolDetails(report?.school,{editable,notes,recommendations:rows})+schoolAppendices(report,editable)+'</article>';
+    schoolReportPassport(report?.school?.passport)+reportInfographics(report,{learners,showIndividual:editable||learners.length>0})+
+    (report?growthMap(report,editable)+obsReport(report,false,false):'<p class="notice">'+esc(t.noData)+'</p>')+
+    schoolDetails(report?.school,{editable,notes})+schoolAppendices(report,editable)+
+    (rows.length?'<h3>'+esc(t.recommendations)+'</h3><div class="results">'+rows.map(([label,value])=>'<section class="rec"><h4>'+esc(label)+'</h4><p>'+esc(value)+'</p></section>').join("")+'</div>':"")+'</article>';
 }
-
-document.addEventListener("change",event=>{
-  if(!event.target.matches("[data-report-jump]"))return;
-  const select=event.target;
-  if(!select.value)return;
-  const section=select.closest(".lesson-analytics-report").querySelector('[data-report-section="'+select.value+'"]');
-  if(!section)return;
-  select.value="";
-  if(section.matches("details"))section.open=true;
-  const target=section.querySelector(":scope > summary")??section;
-  target.setAttribute("tabindex",target.matches("summary")?"0":"-1");
-  target.focus({preventScroll:true});
-  target.scrollIntoView({block:"start"});
-});
-
 function openAnalyticsReport(trigger){
   const action=trigger.dataset.action;
   let snapshot, topic, rows, learners=[];
