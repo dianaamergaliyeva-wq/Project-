@@ -224,3 +224,8 @@ body.hub-mode{--hub-ink:#211636;--hub-muted:#514567;--hub-paper:#f7f5fc;--hub-ac
 .lesson-audio-list audio{width:100%;height:40px;min-width:0}
 .lesson-audio-download{font-size:.86rem;color:#503584}
 @media(max-width:760px){.lesson-audio-list li{grid-template-columns:1fr;gap:5px}}
+
+.teacher-report-example .section-head{align-items:start;flex-wrap:wrap}
+.teacher-report-example .hub-action{font-size:14px;padding:8px 12px;min-height:38px}
+.teacher-report-viewport{overflow:auto;border:1px solid #ded3ee;border-radius:10px;background:#f4f0f8}
+.teacher-report-viewport iframe{display:block;width:100%;min-width:810px;height:clamp(350px,68vh,780px);border:0}
