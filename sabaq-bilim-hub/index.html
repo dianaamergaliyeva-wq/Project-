@@ -5,7 +5,7 @@
 <title>Sabaq Bilim Hub · Демо для школы</title>
 <meta name="description" content="Sabaq Bilim Hub — наблюдение урока, методический анализ и план следующего занятия. Двуязычное демо для школы.">
 <link rel="stylesheet" href="hub-home.css?v=20261216-lesson-donut">
-<link rel="stylesheet" href="hub-pilot.css?v=20261216-next-lesson">
+<link rel="stylesheet" href="hub-pilot.css?v=20261216-teacher-nav">
 <style>
 :root{--navy:#132d39;--navy2:#1f4350;--ink:#162f3a;--muted:#516675;--line:#dce5e9;--paper:#f3f7f8;--white:#fff;--teal:#006857;--mint:#ddf3eb;--coral:#ffc495;--r:20px;--shadow:0 16px 36px #1536430c}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.52 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer}button:disabled{cursor:default;opacity:.56}button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #087867;outline-offset:3px}button{border:0}h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.16;letter-spacing:-.035em}button,a{-webkit-tap-highlight-color:transparent}header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}.head{max-width:1510px;margin:auto;min-height:78px;padding:12px clamp(16px,4vw,56px);display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{display:flex;align-items:center;gap:12px;font-size:21px;font-weight:820;letter-spacing:-.045em;white-space:nowrap}.mark{display:grid;place-items:center;width:40px;height:40px;background:#103b3d;color:#b8eee0;border-radius:12px;font:bold 23px/1 Georgia,serif}.top-right{display:flex;gap:12px;align-items:center}.language{display:flex;border:1px solid var(--line);background:#f4f7f8;border-radius:10px;padding:3px;gap:3px}.language button{padding:6px 10px;background:transparent;border-radius:7px;color:#3b505e;font-size:14px;font-weight:700}.language button[aria-pressed=true]{background:white;box-shadow:0 1px 4px #15364322;color:#004f42}.select{position:relative;display:inline-flex;align-items:center}.select:after{content:"";width:7px;height:7px;border-right:2px solid #43606b;border-bottom:2px solid #43606b;transform:rotate(45deg);position:absolute;right:13px;top:43%;pointer-events:none}select{appearance:none;background:#fff;border:1px solid #cddbe0;border-radius:10px;padding:9px 32px 9px 12px;color:var(--ink);font-size:14px;font-weight:680;min-height:42px}.app{max-width:1510px;margin:auto;display:grid;grid-template-columns:245px minmax(0,1fr);gap:34px;padding:30px clamp(16px,4vw,56px) 55px}.sidebar{align-self:start;position:sticky;top:102px}.nav-title{padding:6px 12px 13px;font-size:14px;color:var(--muted);font-weight:730}.nav{display:grid;gap:5px}.nav button{display:flex;align-items:center;text-align:left;gap:11px;background:transparent;border-radius:11px;padding:11px 12px;font-weight:650;color:#36515e;width:100%;min-height:45px}.nav button:hover{background:#e8eff1}.nav button[aria-current=page]{background:#dcefeb;color:#04584b;box-shadow:inset 3px 0 #158571}.nav-icon{width:23px;font-size:17px;flex:none;text-align:center;color:#236b65}.sidebox{margin-top:32px;background:#e7eff1;border:1px solid #d8e4e7;border-radius:16px;padding:15px}.sidebox strong{display:block;font-size:15px}.sidebox p{font-size:14px;color:#435d66;margin-top:5px}.reset{background:none;text-align:left;margin-top:16px;padding:5px 0;color:#1b635b;text-decoration:underline;text-underline-offset:3px;font-size:14px;font-weight:680}
@@ -54,7 +54,7 @@ input[type=password]{display:block;width:100%;border:1px solid #cddae0;border-ra
 <script src="report-download.js?v=20261216-original-report"></script>
 <script src="ustaz-examples.js?v=20261215-ustaz-examples"></script>
 <script src="hub-pilot.js?v=20261216-teacher-report"></script>
-<script src="teacher-workspace.js?v=20261216-next-lesson"></script>
+<script src="teacher-workspace.js?v=20261216-teacher-nav"></script>
 <script src="teacher-next-lesson.js?v=20261216-next-lesson"></script>
 <script src="lesson-audio.js?v=20261216-next-lesson"></script>
 <script>
@@ -111,7 +111,7 @@ const commonFooter=()=>'<footer class="foot">'+esc(tx().footer)+'</footer>';
 const button=(label,action,cls="primary",extra="")=>'<button type="button" class="'+cls+'" data-action="'+action+'" '+extra+'>'+esc(label)+'</button>';
 const section=(title,sub)=>'<div class="viewhead"><h1>'+esc(title)+'</h1><p>'+esc(sub)+'</p></div>';
 function toast(text){clearTimeout(toastTimeout);$("#notification").innerHTML='<div class="toast">'+esc(text)+'</div>';toastTimeout=setTimeout(()=>$("#notification").replaceChildren(),2600);}
-function pointButtons(){const t=tx();return '<div class="points" role="group" aria-label="'+esc(t.pointSelect)+'">'+points.map((p,i)=>'<button type="button" class="point" data-action="point" data-point="'+p+'" aria-pressed="'+(p===state.point)+'"><strong>'+p+'</strong>'+esc(t.labels[i])+'</button>').join("")+'</div>';}
+function pointButtons(selected=state.point){const t=tx();return '<div class="points" role="group" aria-label="'+esc(t.pointSelect)+'">'+points.map((p,i)=>'<button type="button" class="point" data-action="point" data-point="'+p+'" aria-pressed="'+(p===selected)+'"><strong>'+p+'</strong>'+esc(t.labels[i])+'</button>').join("")+'</div>';}
 function flow(){const t=tx(),d=record(),done=[!!d.lesson.trim(),d.confirmed,!!d.result,!!d.plan];return '<section class="card"><h2>'+esc(t.flow)+'</h2><ol class="workflow">'+t.flowItems.map((s,i)=>'<li><span aria-hidden="true" class="stepmark '+(done[i]?"done":"")+'">'+(done[i]?"✓":i+1)+'</span>'+esc(s)+'</li>').join("")+'</ol></section>';}
 function controls(){
  const t=tx();document.documentElement.lang=state.lang;
@@ -146,8 +146,8 @@ function analysis(){
    '<div class="actions">'+button(t.savePlan,"savePlan")+(d.plan?button(t.goProgress,"toProgress","secondary"):"")+'</div>':'<p class="sub">'+esc(t.noPlan)+'</p>')+'</section></div></div>';
 }
 function bars(entries){return '<div class="chart">'+entries.map(([p,n,label])=>'<div class="barline"><b>'+esc(p)+'</b><div class="track" aria-hidden="true"><div class="fill" data-point="'+esc(p)+'" style="width:'+n+'%"></div></div><span class="val">'+esc(label)+'</span></div>').join("")+'</div>';}
-function progress(){const t=tx(),score=pct(getCount("C"))-pct(getCount("A")),d=getCount(state.point),plans=points.flatMap((p,i)=>(state.records[state.lang+"#"+lessonNumbers[p]]??lessonFolders.get(lessonNumbers[p])?.["record_"+state.lang])?.plan?[[t.labels[i],(state.records[state.lang+"#"+lessonNumbers[p]]??lessonFolders.get(lessonNumbers[p])?.["record_"+state.lang]).plan]]:[]);
- return section(t.progressTitle,t.progressSub)+'<div class="grid"><div class="stack"><section class="card"><h2>'+esc(t.completion)+'</h2><p class="sub">'+esc(t.definition)+'</p>'+bars(points.map(p=>[p,pct(getCount(p)),pct(getCount(p))+"%"]))+'<p class="notice">'+esc(t.change)+': <b>'+(score>0?"+":"")+score+' '+esc(t.pp)+'</b></p></section>'+observationComparison()+'<section class="card"><h2>'+esc(t.plans)+'</h2>'+(plans.length?'<div class="results">'+plans.map(([label,p])=>'<article class="rec"><h3>'+esc(label)+'</h3><p><b>'+esc(t.goal)+'</b> '+esc(p.goal)+'</p><p><b>'+esc(t.measure)+'</b> '+esc(p.measure)+'</p></article>').join("")+'</div>':'<p class="sub">'+esc(t.noPlan)+'</p>')+'</section></div><section class="card"><h2>'+esc(t.record)+'</h2>'+pointButtons()+'<div class="field"><label for="done">'+esc(t.doneLabel)+'</label><input type="text" inputmode="numeric" id="done" value="'+d[0]+'"></div><div class="field"><label for="total">'+esc(t.totalLabel)+'</label><input type="text" inputmode="numeric" id="total" value="'+d[1]+'"></div><div class="actions">'+button(t.update,"saveCount")+'</div></section></div>';
+function progress(){const t=tx(),score=pct(getCount("C"))-pct(getCount("A")),d=getCount(state.point??"A"),plans=points.flatMap((p,i)=>(state.records[state.lang+"#"+lessonNumbers[p]]??lessonFolders.get(lessonNumbers[p])?.["record_"+state.lang])?.plan?[[t.labels[i],(state.records[state.lang+"#"+lessonNumbers[p]]??lessonFolders.get(lessonNumbers[p])?.["record_"+state.lang]).plan]]:[]);
+ return section(t.progressTitle,t.progressSub)+'<div class="grid"><div class="stack"><section class="card"><h2>'+esc(t.completion)+'</h2><p class="sub">'+esc(t.definition)+'</p>'+bars(points.map(p=>[p,pct(getCount(p)),pct(getCount(p))+"%"]))+'<p class="notice">'+esc(t.change)+': <b>'+(score>0?"+":"")+score+' '+esc(t.pp)+'</b></p></section>'+observationComparison()+'<section class="card"><h2>'+esc(t.plans)+'</h2>'+(plans.length?'<div class="results">'+plans.map(([label,p])=>'<article class="rec"><h3>'+esc(label)+'</h3><p><b>'+esc(t.goal)+'</b> '+esc(p.goal)+'</p><p><b>'+esc(t.measure)+'</b> '+esc(p.measure)+'</p></article>').join("")+'</div>':'<p class="sub">'+esc(t.noPlan)+'</p>')+'</section></div><section class="card"><h2>'+esc(t.record)+'</h2>'+pointButtons(state.point??"A")+'<div class="field"><label for="done">'+esc(t.doneLabel)+'</label><input type="text" inputmode="numeric" id="done" value="'+d[0]+'"></div><div class="field"><label for="total">'+esc(t.totalLabel)+'</label><input type="text" inputmode="numeric" id="total" value="'+d[1]+'"></div><div class="actions">'+button(t.update,"saveCount")+'</div></section></div>';
 }
 function render(){
  document.body.classList.toggle("hub-mode",hubView==="landing");
@@ -159,9 +159,9 @@ function render(){
  controls();
  const view=observationViews.includes(state.view)?obsView:
    {home:teacherHome,lesson,analysis,progress,summary:roleReportWorkspace}[state.view];
- $("#content").innerHTML=view()+commonFooter();
+ $("#content").innerHTML=(loggedIn==="teacher"?teacherStepNavigation():"")+view()+commonFooter();
 }
-function go(view){if(view!==state.view)stopMicrophone();if(view==="progress"&&!state.point){state.point="A";state.lessonNo=1;}state.view=view;render();window.scrollTo({top:0,behavior:"instant"});}
+function go(view){if(view!==state.view)stopMicrophone();state.view=view;render();window.scrollTo({top:0,behavior:"instant"});}
 function invalidate(d){d.confirmed=false;d.result=null;}
 document.addEventListener("input",e=>{
  if(e.target.id==="lesson-topic"&&loggedIn==="teacher"){topicDrafts.set(state.lessonNo,e.target.value);return;}
@@ -192,7 +192,11 @@ document.addEventListener("click",e=>{
  if(a==="signOut"){
   stopMicrophone();releaseAudio();currentArchiveRequest++;loggedIn=null;hubView="login";storeRole(null);render();return;
  }
- if(a==="navigate"&&(loggedIn==="teacher"||b.dataset.view==="summary")){go(b.dataset.view);return;}
+ if(a==="navigate"&&(loggedIn==="teacher"||b.dataset.view==="summary")){
+  go(b.dataset.view);
+  if(b.hasAttribute("data-teacher-step"))$("#teacher-current-section")?.focus({preventScroll:true});
+  return;
+ }
  if(a==="analyticsPrintDraft"||a==="analyticsPrintShared"){openAnalyticsReport(b);return;}
  if(a==="reset"){stopMicrophone();releaseAudio();state.view=loggedIn==="teacher"?"home":"summary";state.point="A";state.lessonNo=1;state.records={};state.counts={};render();toast(tx().resetDone);return;}
  if(loggedIn!=="teacher")return;
@@ -252,7 +256,7 @@ document.addEventListener("click",e=>{
  if(a==="saveCount"){
   const a=$("#done").value.trim(),b=$("#total").value.trim(),done=Number(a),total=Number(b);
   if(!/^\d+$/.test(a)||!/^\d+$/.test(b)||total<1||total>1000||done>total){toast(t.countError);return;}
-  state.counts[state.point]=[done,total];render();toast(t.countSaved);
+  state.counts[state.point??"A"]=[done,total];render();toast(t.countSaved);
  }
 });
 render();

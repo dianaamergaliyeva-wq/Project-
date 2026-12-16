@@ -5,6 +5,7 @@ const teacherWorkspaceCopy={
     dynamics:"Динамика урока", indicators:"Показатели анализа", chronology:"Приложение А. Хронология",
     material:"Приложение Б. Материалы", report:"Образец аналитического отчёта",
     sections:"Разделы анализа", current:"Выбранный урок",
+    sectionNav:"Переход между разделами", back:"Назад", forward:"Вперёд",
     selectAudio:"Выбрать для записи", folderAnalysis:"Анализ урока", editAnalysis:"Перейти к анализу",
     exampleNote:"Образец по уроку биологии «Строение цветка. Виды опыления».",
     openExample:"Открыть образец в новой вкладке", lessonAnalysis:"Анализ выбранного урока",
@@ -24,6 +25,7 @@ const teacherWorkspaceCopy={
     dynamics:"Сабақ барысы", indicators:"Талдау көрсеткіштері", chronology:"А қосымшасы. Хронология",
     material:"Б қосымшасы. Материалдар", report:"Талдамалық есеп үлгісі",
     sections:"Талдау бөлімдері", current:"Таңдалған сабақ",
+    sectionNav:"Бөлімдер арасында өту", back:"Артқа", forward:"Алға",
     selectAudio:"Жазу үшін таңдау", folderAnalysis:"Сабақты талдау", editAnalysis:"Талдауға өту",
     exampleNote:"«Гүлдің құрылысы. Тозаңдану түрлері» биология сабағы бойынша орыс тіліндегі есеп үлгісі.",
     openExample:"Үлгіні жаңа қойындыда ашу", lessonAnalysis:"Таңдалған сабақты талдау",
@@ -53,6 +55,18 @@ function teacherReportSections(){
 
 function teacherWorkspaceNav(){
   return [["home","⌂",tx().home],...teacherReportSections(),["progress","↗",tx().progress]];
+}
+
+function teacherStepNavigation(){
+  const t=tw(), pages=teacherWorkspaceNav();
+  const index=pages.findIndex(([view])=>view===state.view);
+  if(index<0)return "";
+  const back=pages[index-1], next=pages[index+1];
+  return '<nav class="teacher-step-nav" aria-label="'+esc(t.sectionNav)+'">'+
+    button("← "+t.back,"navigate","secondary",back?'data-teacher-step data-view="'+back[0]+'" title="'+esc(back[2])+'"':"disabled")+
+    '<span id="teacher-current-section" tabindex="-1" aria-current="step">'+esc(pages[index][2])+'</span>'+
+    button(t.forward+" →","navigate","secondary",next?'data-teacher-step data-view="'+next[0]+'" title="'+esc(next[2])+'"':"disabled")+
+    '</nav>';
 }
 
 function currentLessonTitle(){

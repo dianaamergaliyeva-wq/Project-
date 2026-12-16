@@ -239,3 +239,7 @@ body.hub-mode{--hub-ink:#211636;--hub-muted:#514567;--hub-paper:#f7f5fc;--hub-ac
 .teacher-next-lesson li{min-width:0;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:#fff}
 .teacher-next-lesson li p{margin-top:5px;color:var(--muted);font-size:.9rem}
 @media(max-width:700px){.teacher-next-lesson ol{grid-template-columns:1fr}}
+
+.teacher-step-nav{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:9px;align-items:center;margin:0 0 14px}
+.teacher-step-nav button{min-height:36px;padding:6px 10px;font-size:.9rem;white-space:nowrap}
+.teacher-step-nav span{text-align:center;color:var(--muted);font-size:.85rem;font-weight:680;overflow-wrap:anywhere}
