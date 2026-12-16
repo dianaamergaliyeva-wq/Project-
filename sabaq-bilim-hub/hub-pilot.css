@@ -29,6 +29,10 @@ body.hub-mode{--hub-ink:#211636;--hub-muted:#514567;--hub-paper:#f7f5fc;--hub-ac
 .capture-detail{min-height:128px;margin-top:13px;border:1px solid #e0d5ef;background:#fff;border-radius:16px;padding:18px clamp(15px,3vw,35px);display:grid;grid-template-columns:minmax(149px,.62fr) minmax(0,1.38fr);gap:13px;align-content:center}
 .capture-detail p{font-size:16px}.capture-detail h3{font-size:clamp(21px,2.3vw,30px);line-height:1.17}
 .capture-detail small{display:block;margin-top:7px;font-size:14px;color:#6f538e;line-height:1.37}
+.capture-comparison{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:8px;margin:12px 0 0}
+.capture-comparison div{background:#f6f0ff;border:1px solid #e3d6f2;border-radius:9px;padding:8px 11px}
+.capture-comparison dt{font-size:.82rem;font-weight:730;color:#573886}
+.capture-comparison dd{margin:3px 0 0;color:#402b5f;font-size:.9rem}
 .hub-report-cta,.hub-ai-cta{margin-top:19px}
 .hub-ai{padding-block:clamp(37px,5vw,76px);background:#fff;border-bottom:1px solid #e5daee}
 .hub-ai .hub-shell{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.75fr);gap:clamp(21px,6vw,80px);align-items:center}
@@ -59,8 +63,8 @@ body.hub-mode{--hub-ink:#211636;--hub-muted:#514567;--hub-paper:#f7f5fc;--hub-ac
 .hub-sample-report footer{margin-top:13px;color:#654b7e;background:none;border-top:1px solid #e0d9eb;padding-top:8px;font-size:13px}
 .hub-report-table{margin-top:8px}
 .hub-report-table th{background:#eee7f7}
-@media(max-width:850px){.capture-options{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:580px){.capture-options{grid-template-columns:repeat(2,minmax(0,1fr))}.capture-option{min-height:94px;font-size:14px}.capture-detail{grid-template-columns:1fr}.hub-ai .hub-shell{grid-template-columns:1fr}.hub-dialog-form{grid-template-columns:1fr}.hub-dialog-form .wide{grid-column:auto}}
+@media(max-width:850px){.capture-options{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:580px){.capture-option{min-height:94px;font-size:14px}.capture-detail{grid-template-columns:1fr}.hub-ai .hub-shell{grid-template-columns:1fr}.hub-dialog-form{grid-template-columns:1fr}.hub-dialog-form .wide{grid-column:auto}}
 @media print{
  body.hub-print header,body.hub-print .app,body.hub-print #notification{display:none!important}
  body.hub-print .hub-dialog{display:block;position:static;width:100%;max-height:none;border:0;box-shadow:none;margin:0}
