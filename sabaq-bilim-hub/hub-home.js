@@ -10,7 +10,7 @@ const hubData={
     hero:["Анализ урока.","План развития."],
     intro:"Sabaq Bilim Hub помогает учителю увидеть, как прошёл урок, выбрать изменение для следующего занятия и проверить его результат.",
     preview:"Урок математики",topic:"7 класс · Сложение дробей",demoLabel:"Учебный пример",phase:["1-й урок","5-й урок","10-й урок"],
-    answer:"времени — ответы учащихся",time:"Распределение 45 минут урока",unit:"мин",parts:["Речь учителя","Ответы учащихся","Пары и группы","Другое"],
+    answer:"времени — ответы учащихся",time:"Распределение времени урока",unit:"мин",parts:["Речь учителя","Ответы учащихся","Пары и группы","Другое"],
     notes:["После объяснения учителя учащиеся кратко отвечают на вопросы о знаменателе.","Учащиеся объясняют выбор знаменателя в парах, затем делятся ответами с классом.","Учащиеся сравнивают два решения и объясняют, какое из них верно."],
     previewFoot:"Доля считается от размеченного времени урока.",
     seeTitle:"Что фиксируем на уроках?",seeLead:"Учитель сам вносит наблюдения и сверяет их с материалами и расшифровкой.",
@@ -34,7 +34,7 @@ const hubData={
     hero:["Сабақты талдау.","Даму жоспары."],
     intro:"Sabaq Bilim Hub мұғалімге сабақтың қалай өткенін көруге, келесі сабаққа өзгеріс таңдауға және оның нәтижесін тексеруге көмектеседі.",
     preview:"Математика сабағы",topic:"7-сынып · Бөлшектерді қосу",demoLabel:"Оқу мысалы",phase:["1-сабақ","5-сабақ","10-сабақ"],
-    answer:"уақыт — оқушылардың жауабы",time:"Сабақтың 45 минутын бөлу",unit:"мин",parts:["Мұғалім сөзі","Оқушылар жауабы","Жұптар мен топтар","Басқа уақыт"],
+    answer:"уақыт — оқушылардың жауабы",time:"Сабақ уақытының бөлінуі",unit:"мин",parts:["Мұғалім сөзі","Оқушылар жауабы","Жұптар мен топтар","Басқа уақыт"],
     notes:["Мұғалім түсіндіргеннен кейін оқушылар бөлім туралы сұрақтарға қысқа жауап береді.","Оқушылар бөлімді таңдауды жұпта түсіндіріп, жауаптарын сыныппен бөліседі.","Оқушылар екі шешімді салыстырып, қайсысы дұрыс екенін түсіндіреді."],
     previewFoot:"Үлес сабақтың белгіленген уақытынан есептеледі.",
     seeTitle:"Сабақта нені тіркейміз",seeLead:"Мұғалім бақылау деректерін өзі енгізіп, оларды материалдармен және аудиомәтінмен салыстырады.",
@@ -62,10 +62,17 @@ function hubButton(label,style="hub-action") {
 function hubPreviewDetails(){
   const d=ht(), values=hubMinutes[hubCheckpoint];
   const sum=values.reduce((a,b)=>a+b,0);
+  let elapsed=0;
+  const segments=values.map((minutes,i)=>{
+    const start=elapsed;
+    elapsed+=minutes;
+    return 'var(--hub-tone-'+i+') '+start/sum*100+'% '+elapsed/sum*100+'%';
+  });
   return '<div class="hub-report-data"><div><strong class="hub-report-n">'+Math.round(values[1]/sum*100)+'%</strong><span class="hub-report-label">'+esc(d.answer)+'</span></div>'+
-    '<p>'+esc(d.notes[hubCheckpoint])+'</p></div><div class="hub-source">'+esc(d.time)+'</div>'+
-    '<div class="hub-track" aria-hidden="true">'+values.map((v,i)=>'<i class="hub-tone-'+i+'" style="width:'+v/sum*100+'%"></i>').join("")+'</div>'+
-    '<ul class="hub-key">'+d.parts.map((part,i)=>'<li><span><i aria-hidden="true" class="hub-tone-'+i+'"></i>'+esc(part)+'</span><b>'+values[i]+' '+esc(d.unit)+'</b></li>').join("")+'</ul>';
+    '<p>'+esc(d.notes[hubCheckpoint])+'</p></div><figure class="hub-time"><figcaption class="hub-source">'+esc(d.time)+'</figcaption>'+
+    '<div class="hub-time-layout"><div class="hub-donut" style="--hub-segments:'+segments.join(", ")+'"><span>'+sum+' '+esc(d.unit)+'</span></div>'+
+    '<ul class="hub-key">'+d.parts.map((part,i)=>'<li style="--hub-key-tone:var(--hub-tone-'+i+')"><span><i aria-hidden="true"></i>'+esc(part)+'</span><b>'+values[i]+' '+esc(d.unit)+'</b></li>').join("")+
+    '</ul></div></figure>';
 }
 function hubPreview(){
   const d=ht();

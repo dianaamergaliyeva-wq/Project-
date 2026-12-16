@@ -45,14 +45,16 @@ body.hub-mode{--hub-ink:#173b31;--hub-muted:#435e55;--hub-paper:#f6f8f2;--hub-ac
 .hub-report-label{display:block;color:#edf6ee;font-size:14px;font-weight:650;margin-top:3px}
 .hub-report-data p{color:#c2dbc9;font-size:14px;line-height:1.43;align-self:center}
 .hub-source{margin-top:16px;font-weight:720}
-.hub-track{display:flex;gap:3px;height:14px;border-radius:20px;overflow:hidden;margin:8px 0 9px;background:#35594e}
-.hub-key{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 11px;font-size:13px;color:#ecf4ea;list-style:none;padding:0;margin:0}
-.hub-key li{display:flex;gap:5px;align-items:center;justify-content:space-between}
-.hub-key li span{min-width:0;display:flex;gap:5px;align-items:center}
+.hub-time{margin:0;--hub-tone-0:#8ed7be;--hub-tone-1:#e5f39d;--hub-tone-2:#f5b98b;--hub-tone-3:#9eb5d0;--hub-donut-center:#193e33}
+.hub-time-layout{display:grid;grid-template-columns:clamp(84px,25%,138px) minmax(0,1fr);align-items:center;gap:clamp(12px,3vw,24px);margin-top:10px}
+.hub-donut{display:grid;place-items:center;aspect-ratio:1;border-radius:50%;background:conic-gradient(var(--hub-segments));print-color-adjust:exact}
+.hub-donut span{display:grid;place-items:center;width:68%;aspect-ratio:1;border-radius:50%;background:var(--hub-donut-center);font-size:clamp(13px,2.3vw,19px);font-weight:750;white-space:nowrap}
+.hub-key{display:grid;gap:7px;font-size:13px;color:#ecf4ea;list-style:none;padding:0;margin:0}
+.hub-key li{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.hub-key li span{min-width:0;display:flex;gap:7px;align-items:center}
 .hub-key li b{white-space:nowrap;font-variant-numeric:tabular-nums;font-size:12px}
-.hub-key i{width:8px;height:8px;border-radius:2px;flex:0 0 8px}
+.hub-key i{width:8px;height:8px;border-radius:2px;flex:0 0 8px;background:var(--hub-key-tone);print-color-adjust:exact}
 .hub-preview-foot{padding-top:13px;margin-top:14px;border-top:1px solid #49675b}
-.hub-tone-0{background:#8ed7be}.hub-tone-1{background:#e5f39d}.hub-tone-2{background:#f5b98b}.hub-tone-3{background:#9eb5d0}
 .hub-section{padding-block:clamp(43px,6.2vw,94px);scroll-margin-top:80px}
 .hub-observe{display:grid;grid-template-columns:minmax(0,.74fr) minmax(0,1.26fr);gap:clamp(26px,6vw,102px)}
 .hub-section h2,.hub-end h2{font-size:clamp(35px,4.2vw,60px);font-weight:835;line-height:1.04;letter-spacing:-.053em;max-width:17ch;margin:12px 0 13px}
@@ -79,4 +81,4 @@ body.hub-mode{--hub-ink:#173b31;--hub-muted:#435e55;--hub-paper:#f6f8f2;--hub-ac
 .hub-footer .hub-shell{padding-block:13px}
 @media(max-width:1050px){.hub-header-nav{gap:12px;margin-right:0}.hub-header-nav a{font-size:13px}.hub-hero{min-height:auto}.hub-report-data{grid-template-columns:minmax(67px,.72fr) minmax(0,1.28fr)}}
 @media(max-width:790px){.hub-header-nav{display:none}.hub-hero{grid-template-columns:1fr;gap:30px}.hub-hero h1{max-width:16ch}.hub-preview{max-width:620px}.hub-section{scroll-margin-top:10px}.hub-observe,.hub-outcome-layout{grid-template-columns:1fr}.hub-end .hub-shell{align-items:start;flex-direction:column}.hub-tally li{padding-block:15px}}
-@media(max-width:475px){.hub-brand{font-size:17px;gap:6px}.hub-symbol{width:31px;height:31px;border-radius:8px}.hub-mode .head{gap:8px}.hub-mode #controls{gap:6px}.hub-mode #controls .hub-action{padding:8px 9px;font-size:13px;min-height:38px}.hub-hero h1{font-size:clamp(41px,10vw,52px)}.hub-kicker{font-size:13px}.hub-preview-top{display:block}.hub-badge{display:inline-block;margin-top:6px}.hub-key{grid-template-columns:1fr}.hub-tally li{grid-template-columns:1fr;gap:5px}.hub-use{grid-template-columns:1fr}.hub-preview-foot{font-size:13px}}
+@media(max-width:475px){.hub-brand{font-size:17px;gap:6px}.hub-symbol{width:31px;height:31px;border-radius:8px}.hub-mode .head{gap:8px}.hub-mode #controls{gap:6px}.hub-mode #controls .hub-action{padding:8px 9px;font-size:13px;min-height:38px}.hub-hero h1{font-size:clamp(41px,10vw,52px)}.hub-kicker{font-size:13px}.hub-preview-top{display:block}.hub-badge{display:inline-block;margin-top:6px}.hub-tally li{grid-template-columns:1fr;gap:5px}.hub-use{grid-template-columns:1fr}.hub-preview-foot{font-size:13px}}
