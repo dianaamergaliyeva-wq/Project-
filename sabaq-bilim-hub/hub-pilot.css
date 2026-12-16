@@ -232,3 +232,10 @@ body.hub-mode{--hub-ink:#211636;--hub-muted:#514567;--hub-paper:#f7f5fc;--hub-ac
 .teacher-report-example .hub-action{font-size:14px;padding:8px 12px;min-height:38px}
 .teacher-report-viewport{overflow:auto;border:1px solid #ded3ee;border-radius:10px;background:#f4f0f8}
 .teacher-report-viewport iframe{display:block;width:100%;min-width:810px;height:clamp(350px,68vh,780px);border:0}
+
+.teacher-folder-report .small{margin-top:6px}
+.teacher-next-lesson{margin-top:14px;padding:13px;border:1px solid #e1d8ee;border-radius:10px;background:#faf7ff}
+.teacher-next-lesson ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;list-style-position:inside;margin:10px 0 0;padding:0}
+.teacher-next-lesson li{min-width:0;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.teacher-next-lesson li p{margin-top:5px;color:var(--muted);font-size:.9rem}
+@media(max-width:700px){.teacher-next-lesson ol{grid-template-columns:1fr}}

@@ -9,7 +9,8 @@ const teacherWorkspaceCopy={
     exampleNote:"Образец по уроку биологии «Строение цветка. Виды опыления».",
     openExample:"Открыть образец в новой вкладке", lessonAnalysis:"Анализ выбранного урока",
     savedReport:"Показать сохранённый отчёт",
-    emptyAnalysis:"В этой папке ещё нет сохранённого анализа. Добавьте наблюдения или подготовьте рекомендации к уроку.",
+    folderReport:"Аналитический отчёт урока", draftReport:"Черновик отчёта",
+    emptyAnalysis:"Добавьте наблюдения или подтвердите расшифровку и сформируйте рекомендации. Показатели появятся после сохранения данных.",
     descriptions:[
       "Тема, предмет, класс, дата и присутствие.",
       "Этапы урока, время речи, формы работы и вопросы.",
@@ -27,7 +28,8 @@ const teacherWorkspaceCopy={
     exampleNote:"«Гүлдің құрылысы. Тозаңдану түрлері» биология сабағы бойынша орыс тіліндегі есеп үлгісі.",
     openExample:"Үлгіні жаңа қойындыда ашу", lessonAnalysis:"Таңдалған сабақты талдау",
     savedReport:"Сақталған есепті көрсету",
-    emptyAnalysis:"Бұл қалтада сақталған талдау әлі жоқ. Бақылау деректерін қосыңыз немесе сабақ бойынша ұсыным әзірлеңіз.",
+    folderReport:"Сабақтың талдамалық есебі", draftReport:"Есеп нобайы",
+    emptyAnalysis:"Бақылауды қосыңыз немесе аудиомәтінді бекітіп, ұсынымдар дайындаңыз. Көрсеткіштер деректерді сақтағаннан кейін пайда болады.",
     descriptions:[
       "Тақырып, пән, сынып, күн және қатысу.",
       "Сабақ кезеңдері, сөйлеу уақыты, жұмыс түрлері мен сұрақтар.",
@@ -86,10 +88,16 @@ function teacherFolderAnalysis(folder){
   const saved=folder["record_"+state.lang];
   const rows=saved?.confirmed?saved.result?.rows??[]:[];
   const learners=observation?.learners??[];
+  const w=tw(), arg='data-lesson="'+folder.id+'"';
   const content=snapshot||rows.length||learners.length?
-    analyticsReport(folderName(folder.id,folder.topic),snapshot,rows,{learners,notes:observation?.schoolRatings}):
-    '<p class="sub">'+esc(tw().emptyAnalysis)+'</p>';
-  return content+'<div class="actions">'+button(tw().editAnalysis,"openFolderAnalysis","secondary",'data-lesson="'+folder.id+'"')+'</div>';
+    '<details class="teacher-folder-analysis"><summary>'+esc(w.savedReport)+'</summary><div class="teacher-analysis-body">'+
+      analyticsReport(folderName(folder.id,folder.topic),snapshot,rows,{learners,notes:observation?.schoolRatings})+'</div></details>':
+    '<p class="small">'+esc(w.draftReport)+'</p><p class="sub">'+esc(w.emptyAnalysis)+'</p>'+
+    '<div class="actions">'+button(sr().materialOpen,"openFolder","secondary",arg)+button(w.dynamics,"openFolderObservation","plain",arg)+'</div>';
+  return '<section class="teacher-folder-report"><h3>'+esc(w.folderReport)+'</h3>'+content+
+    '<div class="actions">'+button(w.editAnalysis,"openFolderAnalysis","plain",arg)+'</div></section>'+
+    nextLessonRecommendations(folder);
+
 }
 
 function teacherFolderLibrary(){

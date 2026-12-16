@@ -79,6 +79,7 @@ async function saveLessonAudio({id,topic},files,skipped=false){
     }));
     if(loggedIn==="teacher"){
       teacherOpenFolders.set(id,true);
+      teacherOpenAnalyses.add(id);
       render();toast(skipped?dl().audioPartial:dl().audioOk);
     }
   } catch { if(loggedIn==="teacher"){render();toast(dl().saveFailed);} }
