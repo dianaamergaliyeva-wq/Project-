@@ -1218,7 +1218,125 @@
   ]
 };
 
+const SCIENCE_CONFIG = {
+  "programme": {
+    "type": "state",
+    "confirmed": true,
+    "requirements": "5.1.1.1 определять функции науки как вида человеческой деятельности"
+  },
+  "setup": {
+    "structure": "gagne"
+  },
+  "lesson": {
+    "title": "Наука как вид человеческой деятельности",
+    "subject": "Естествознание",
+    "grade": "5",
+    "target": 40,
+    "objectives": "Называть основные функции науки: познавательную, образовательную, культурную, практическую и функцию управления.\nОпределять функцию науки по конкретной жизненной ситуации и обосновывать выбор одним признаком.",
+    "notes": "Раздел 5.1 «Мир науки». Дата по КСП: 02.09.2026.\nХод урока: начало — 5 мин, осмысление — 10 мин, применение — 20 мин, рефлексия — 5 мин.\nРесурсы: проектор, учебник (с. 7–9), карточки-ситуации, пиктограммы и итоговые карточки 3–1. Группы по 4–5 человек.\nПоддержка: речевая рамка, выделение ключевых действий, карточки с русскими и английскими подписями. При необходимости ответ можно показать карточкой или пиктограммой."
+  }
+};
+const SCIENCE_STAGES = {
+  "1": {
+    "title": "Начало",
+    "purpose": "Покажите изображения смартфона, лекарства, карты погоды и книги. Спросите, как научные знания помогают людям в каждом случае. Попросите назвать один признак, подтверждающий ответ.",
+    "template": {
+      "id": "science-pictures",
+      "title": "Как наука помогает людям?",
+      "duration": 5,
+      "description": "По изображениям смартфона, лекарства, карты погоды и книги объяснить, как научные знания помогают людям. Назвать один признак в подтверждение ответа.",
+      "teacher": "Покажите изображения смартфона, лекарства, карты погоды и книги. Спросите, как научные знания помогают людям в каждом случае. Попросите назвать один признак, подтверждающий ответ.",
+      "students": "По изображениям смартфона, лекарства, карты погоды и книги объяснить, как научные знания помогают людям. Назвать один признак в подтверждение ответа.",
+      "resources": [
+        "science-pictures"
+      ],
+      "tags": []
+    }
+  },
+  "4": {
+    "title": "Осмысление",
+    "purpose": "Разберите схему пяти функций науки. Вместе сопоставьте один пример с функцией и покажите, как обосновать выбор. Предложите речевую рамку: «Это … функция, потому что …».",
+    "template": {
+      "id": "science-functions",
+      "title": "Пять функций науки",
+      "duration": 10,
+      "description": "Прочитать схему о функциях науки. К каждому примеру подобрать функцию и завершить фразу «Это … функция, потому что …».",
+      "teacher": "Разберите схему пяти функций науки. Вместе сопоставьте один пример с функцией и покажите, как обосновать выбор. Предложите речевую рамку: «Это … функция, потому что …».",
+      "students": "Прочитать схему о функциях науки. К каждому примеру подобрать функцию и завершить фразу «Это … функция, потому что …».",
+      "resources": [
+        "science-functions"
+      ],
+      "tags": []
+    }
+  },
+  "6": {
+    "title": "Применение",
+    "purpose": "Раздайте группам по 4–5 человек восемь карточек. Попросите классифицировать ситуации и обосновать два решения. Затем предложите всем индивидуально определить функцию в примере с предупреждением о буре.",
+    "template": {
+      "id": "science-cards",
+      "title": "Распределяем ситуации по функциям",
+      "duration": 20,
+      "description": "В группах распределить восемь ситуаций по функциям науки и обосновать два решения. Индивидуально определить функцию науки в примере с предупреждением о буре.",
+      "teacher": "Раздайте группам по 4–5 человек восемь карточек. Попросите классифицировать ситуации и обосновать два решения. Затем предложите всем индивидуально определить функцию в примере с предупреждением о буре.",
+      "students": "В группах распределить восемь ситуаций по функциям науки и обосновать два решения. Индивидуально определить функцию науки в примере с предупреждением о буре.",
+      "resources": [
+        "science-cards"
+      ],
+      "tags": []
+    }
+  },
+  "8": {
+    "title": "Рефлексия",
+    "purpose": "Раздайте карточку 3–1. Проверьте, правильно ли ученик назвал три функции, выбрал собственный пример и связал его с функцией через наблюдаемый признак.",
+    "template": {
+      "id": "science-exit",
+      "title": "Итоговая карточка 3–1",
+      "duration": 5,
+      "description": "Заполнить итоговую карточку 3–1: назвать три функции, привести один собственный пример и объяснить выбор функции.",
+      "teacher": "Раздайте карточку 3–1. Проверьте, правильно ли ученик назвал три функции, выбрал собственный пример и связал его с функцией через наблюдаемый признак.",
+      "students": "Заполнить итоговую карточку 3–1: назвать три функции, привести один собственный пример и объяснить выбор функции.",
+      "resources": [
+        "science-exit"
+      ],
+      "tags": []
+    }
+  }
+};
+
 const V2_RESOURCES = {
+
+  "science-pictures": {
+  "title": "Вводное задание «Наука рядом»",
+  "kind": "text",
+  "content": {
+    "task": "Рассмотрите изображения смартфона, лекарства, карты погоды и книги. Выберите один пример. Объясните, как научное знание помогает человеку, и назовите признак на изображении.",
+    "key": "Можно использовать фотографии или пиктограммы. При необходимости ученик показывает выбранную карточку и завершает предложенную речевую рамку."
+  }
+},
+  "science-functions": {
+  "title": "Схема «Функции науки»",
+  "kind": "text",
+  "content": {
+    "task": "Познавательная — объясняет явления.\nОбразовательная — помогает передавать знания.\nКультурная — сохраняет и обогащает культуру.\nПрактическая — помогает решать прикладные задачи.\nФункция управления — даёт данные для решений и предупреждений.\nК одному примеру подберите функцию и закончите фразу «Это … функция, потому что …».",
+    "key": "Принимается обоснованный ответ: одна ситуация может показывать несколько функций, если ученик объясняет выбранную связь."
+  }
+},
+  "science-cards": {
+  "title": "Карточки «Восемь ситуаций»",
+  "kind": "text",
+  "content": {
+    "task": "1. Учёные выясняют, почему меняются фазы Луны.\n2. Музей проводит занятие по астрономии.\n3. Исследователи помогают восстановить старинную рукопись.\n4. Инженеры используют исследования, чтобы сделать фильтр для воды.\n5. Служба прогноза предупреждает жителей о буре.\n6. Биологи сравнивают рост растений при разном освещении.\n7. Научный центр готовит урок о природе для школьников.\n8. Город выбирает меры защиты от паводков по данным наблюдений.\nРаспределите ситуации по функциям науки и обоснуйте два решения. Индивидуально объясните пример № 5.",
+    "key": "Ориентиры: 1 и 6 — познавательная; 2 и 7 — образовательная; 3 — культурная; 4 — практическая; 5 и 8 — функция управления. В примере о буре научные данные используются для решения о предупреждении жителей."
+  }
+},
+  "science-exit": {
+  "title": "Итоговая карточка 3–1",
+  "kind": "text",
+  "content": {
+    "task": "Назовите три функции науки. Приведите один собственный пример. Укажите, какую функцию он показывает, и объясните выбор одним признаком.",
+    "key": "Проверьте три названные функции, соответствие собственного примера и наличие обоснования."
+  }
+},
   'switch-board': {
     title: 'Модель «Четыре переключателя»', kind: 'switch-board',
     content: {
@@ -1242,6 +1360,10 @@ const V2_RESOURCES = {
 };
 
 const V2_RESOURCE_FIELDS = {
+  text: [
+    { key: 'task', label: 'Задание для учащихся' },
+    { key: 'key', label: 'Ориентир для проверки' }
+  ],
   'switch-board': [
     { key: 'target', label: 'Заданное число', hint: 'Одно целое число от 0 до 15.' },
     { key: 'prompt', label: 'Инструкция ученику' },
@@ -1293,6 +1415,7 @@ function validateV2Resource(resource) {
   const errors = [];
   if (!String(resource.title || '').trim()) errors.push('Введите название материала.');
   const content = resource.content || {};
+  if (resource.kind === "text" && !String(content.task || "").trim()) errors.push("Заполните задание для учащихся.");
   V2_RESOURCE_FIELDS[resource.kind].forEach(field => {
     if (!['decimal', 'binary', 'explain', 'target'].includes(field.key)) return;
     const binary = field.key === 'binary' || field.key === 'explain';
@@ -1372,6 +1495,10 @@ function renderV2Materials(resources, lesson = {}, includeAnswers = true) {
       key = `<section class="mat-task"><h2>1. Двоичная запись</h2>${decimal.valid ? `<p><strong>${decimal.values[0]}₁₀ = ${bits(decimal.values[0])}₂</strong> (${expanded(bits(decimal.values[0]))}).</p>` : notice('Десятичное число')}</section>
         <section class="mat-task"><h2>2. Десятичная запись</h2>${binary.valid ? `<p><strong>${binary.values[0]}₂ = ${parseInt(binary.values[0], 2)}₁₀</strong> (${expanded(binary.values[0])}).</p>` : notice('Двоичное число')}</section>
         <section class="mat-task"><h2>3. Объяснение</h2>${explain.valid ? `<p><strong>${explain.values[0]}₂ = ${expanded(explain.values[0])} = ${parseInt(explain.values[0], 2)}₁₀</strong>. Разряды с цифрой 0 не участвуют в сумме.</p>` : notice('Запись для объяснения')}</section><p class="mat-note">Оценивайте точность записи и понимание значений разрядов. В двоичных ответах должны быть четыре цифры.</p>`;
+    } else if (resource.kind === 'text') {
+      const paragraphs = value => String(value || '').split('\n').map(line => `<p>${esc(line)}</p>`).join('');
+      body = name + '<section class="mat-task">' + paragraphs(c.task) + '</section>';
+      key = '<section class="mat-task">' + paragraphs(c.key) + '</section>';
     } else {
       body = '<p class="mat-invalid">Этот вид материала не поддерживается. Выберите другой материал в редакторе.</p>';
       key = '<p class="mat-invalid">Для неизвестного вида материала ответы не сформированы.</p>';
@@ -1954,19 +2081,43 @@ let idCounter=0;
 const uid=prefix=>prefix+'-'+(globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+(++idCounter)+'-'+Math.random().toString(36).slice(2,8));
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=selector=>document.querySelector(selector);
-const templateMap=Object.fromEntries(V2_DATA.stages.flatMap(s=>s.templates.map(t=>[t.id,clone(t)])));
+const templateMap=Object.fromEntries([
+  ...V2_DATA.stages.flatMap(s=>s.templates),
+  ...Object.values(SCIENCE_STAGES).map(s=>s.template)
+].map(t=>[t.id,clone(t)]));
 const DEFAULT_RECOMMENDATIONS=Object.fromEntries([[4,5],[2,3],[4,5],[8,10],[5,6],[9,12],[4,5],[5,7],[4,5]].map(([suggested,upper],i)=>[i+1,{suggested,upper,baseTarget:45}]));
 const CORE_FIELDS=['lessonId','constructionMode','lesson','programme','setup','templates','stages','detachedStages','activities','resources','recommendations','activeStage','selectedActivity','source','modified'];
 const archivedDraftFingerprints=new Map();
-function stageFactory(id){const s=V2_DATA.stages.find(s=>s.id===Number(id));return {id:s.id,title:s.title,purpose:s.purpose,colour:s.colour,intent:s.intent,collapsed:false,activities:[],wasIncluded:false};}
+function lessonTemplateType(lesson){
+  const topic = lesson?.title || '';
+  if (/наука как вид человеческой деятельности|функци[ияй] науки/iu.test(topic)) return 'science';
+  if (/двоичн/iu.test(topic)) return 'binary';
+  return null;
+}
+function stageFactory(id,lesson){
+  const base=V2_DATA.stages.find(s=>s.id===Number(id));
+  const type=lessonTemplateType(lesson), science=type==='science'?SCIENCE_STAGES[base.id]:null;
+  return {
+    id:base.id, title:science?.title||base.title, colour:base.colour,
+    purpose:science?.purpose||(type==='binary'?base.purpose:'Подберите действие, которое помогает достичь цели урока.'),
+    intent:type==='binary'?base.intent:'',
+    collapsed:false, activities:[], wasIncluded:false
+  };
+}
 function emptyConfiguration(){return {programme:{type:null,standard:'',otherName:'',customName:'',requirements:'',confirmed:false},setup:{structure:null},lesson:{title:'',subject:'',grade:'',target:'',objectives:'',notes:''}};}
 function exampleConfiguration(){return {programme:{...clone(V2_DATA.programme),confirmed:true},setup:{structure:'gagne'},lesson:{...clone(V2_DATA.lesson),notes:''}};}
-function createCore(templateIds=null){const cfg=templateIds?exampleConfiguration():emptyConfiguration();const core={lessonId:uid('lesson'),constructionMode:templateIds?'example':'manual',...cfg,templates:clone(templateMap),stages:[],detachedStages:{},activities:{},resources:{},recommendations:clone(DEFAULT_RECOMMENDATIONS),activeStage:null,selectedActivity:null,source:null,modified:false};if(templateIds){V2_DATA.stages.forEach((meta,i)=>{if(!templateIds[i])return;const stage=stageFactory(meta.id);stage.wasIncluded=true;stage.collapsed=i!==0;stage.activities.push(makeInstance(core,templateIds[i]));core.stages.push(stage);});core.activeStage=core.stages[0]?.id??null;}return core;}
+function createCore(templateIds=null){const cfg=templateIds?exampleConfiguration():emptyConfiguration();const core={lessonId:uid('lesson'),constructionMode:templateIds?'example':'manual',...cfg,templates:clone(templateMap),stages:[],detachedStages:{},activities:{},resources:{},recommendations:clone(DEFAULT_RECOMMENDATIONS),activeStage:null,selectedActivity:null,source:null,modified:false};if(templateIds){V2_DATA.stages.forEach((meta,i)=>{if(!templateIds[i])return;const stage=stageFactory(meta.id,core.lesson);stage.wasIncluded=true;stage.collapsed=i!==0;stage.activities.push(makeInstance(core,templateIds[i]));core.stages.push(stage);});core.activeStage=core.stages[0]?.id??null;}return core;}
 function makeInstance(core,templateId){const t=typeof templateId==='object'?templateId:core.templates[templateId];if(!t)throw new Error('Неизвестный пример активности');const id=uid('activity');const resourceIds=(t.resources||[]).map(kind=>{const rid=uid('resource');core.resources[rid]={...clone(V2_RESOURCES[kind]),id:rid};return rid;});core.activities[id]={id,templateId:t.id||null,title:t.title,duration:Number(t.duration)||0,teacher:t.teacher||'',students:t.students||'',resourceIds};return id;}
 function stableCoreJSON(value){const stable=v=>Array.isArray(v)?v.map(stable):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,stable(v[k])])):v;return JSON.stringify(stable(value));}
 function legacyLessonId(input){const content=Object.fromEntries(CORE_FIELDS.filter(k=>!['lessonId','constructionMode','activeStage','selectedActivity','modified'].includes(k)&&input?.[k]!==undefined).map(k=>[k,input[k]]));const text=stableCoreJSON(content);let a=2166136261,b=2246822519;for(let i=0;i<text.length;i++){a=Math.imul(a^text.charCodeAt(i),16777619);b=Math.imul(b^text.charCodeAt(i),3266489917);}return 'lesson-legacy-'+(a>>>0).toString(16)+'-'+(b>>>0).toString(16);}
 function retainDetachedStage(stage){if(!stage||typeof stage!=='object')return false;if(stage.wasIncluded||(stage.activities||[]).length)return true;const meta=V2_DATA.stages.find(s=>s.id===Number(stage.id));return !meta||['title','purpose','colour','intent'].some(k=>stage[k]!==undefined&&stage[k]!==meta[k]);}
-function migrateCore(input={},fallbackId){const c=clone(Object.fromEntries(CORE_FIELDS.filter(k=>input[k]!==undefined).map(k=>[k,input[k]])));c.lessonId=String(c.lessonId||input.draftId||fallbackId||legacyLessonId(input));c.constructionMode=c.constructionMode||'legacy';c.lesson={...emptyConfiguration().lesson,...c.lesson};c.programme={...emptyConfiguration().programme,...c.programme};c.setup=c.setup||{structure:'gagne'};if(!('confirmed' in (input.programme||{})))c.programme.confirmed=c.programme.type==='state';c.stages=Array.isArray(c.stages)?c.stages:[];c.detachedStages=Object.fromEntries(Object.entries(c.detachedStages||{}).filter(([,s])=>retainDetachedStage(s)&&!c.stages.some(placed=>Number(placed.id)===Number(s.id))));c.templates=c.templates||clone(templateMap);c.activities=c.activities||{};c.resources=c.resources||{};c.recommendations=c.recommendations||clone(DEFAULT_RECOMMENDATIONS);for(const s of c.stages)s.wasIncluded=true;if(!c.stages.some(s=>s.id===c.activeStage))c.activeStage=c.stages[0]?.id??null;if(!Object.values(c.activities).some(a=>a.id===c.selectedActivity))c.selectedActivity=null;c.modified=!!c.modified;c.source=c.source||null;return c;}
+function migrateCore(input={},fallbackId){const c=clone(Object.fromEntries(CORE_FIELDS.filter(k=>input[k]!==undefined).map(k=>[k,input[k]])));c.lessonId=String(c.lessonId||input.draftId||fallbackId||legacyLessonId(input));c.constructionMode=c.constructionMode||'legacy';c.lesson={...emptyConfiguration().lesson,...c.lesson};c.programme={...emptyConfiguration().programme,...c.programme};c.setup=c.setup||{structure:'gagne'};if(!('confirmed' in (input.programme||{})))c.programme.confirmed=c.programme.type==='state';c.stages=Array.isArray(c.stages)?c.stages:[];c.detachedStages=Object.fromEntries(Object.entries(c.detachedStages||{}).filter(([,s])=>retainDetachedStage(s)&&!c.stages.some(placed=>Number(placed.id)===Number(s.id))));c.templates=c.templates||clone(templateMap);c.activities=c.activities||{};c.resources=c.resources||{};c.recommendations=c.recommendations||clone(DEFAULT_RECOMMENDATIONS);for(const stage of [...c.stages,...Object.values(c.detachedStages)]){
+ const old=V2_DATA.stages.find(meta=>meta.id===Number(stage.id));
+ if(!old||lessonTemplateType(c.lesson)==='binary')continue;
+ const next=stageFactory(stage.id,c.lesson);
+ for(const field of ['title','purpose','intent'])if(stage[field]===old[field])stage[field]=next[field];
+}
+for(const s of c.stages)s.wasIncluded=true;if(!c.stages.some(s=>s.id===c.activeStage))c.activeStage=c.stages[0]?.id??null;if(!Object.values(c.activities).some(a=>a.id===c.selectedActivity))c.selectedActivity=null;c.modified=!!c.modified;c.source=c.source||null;return c;}
 function hasAssemblyContent(core=state){return (core.stages||[]).length>0||Object.keys(core.detachedStages||{}).length>0||Object.keys(core.activities||{}).length>0||Object.keys(core.resources||{}).length>0;}
 function shouldForkConstruction(){return ui.view==='setup'&&ui.setupMode!=='edit-manual'&&(hasAssemblyContent(state)||(state.constructionMode!=='manual'&&hasDraftContent(state)));}
 function hasDraftContent(core){if(Object.values(core.lesson||{}).some(v=>v!==null&&v!==undefined&&String(v).trim()!==''))return true;if(Object.values(core.programme||{}).some(v=>v===true||(typeof v!=='boolean'&&v!==null&&v!==undefined&&String(v).trim()!=='')))return true;return !!core.setup?.structure||(core.stages||[]).length>0||Object.keys(core.activities||{}).length>0||Object.keys(core.resources||{}).length>0||Object.values(core.detachedStages||{}).some(retainDetachedStage);}
@@ -2014,10 +2165,10 @@ function recommendation(id){const r=state.recommendations[id]||DEFAULT_RECOMMEND
 function resourceBundle(){const resources=[],signatures=new Map(),labels={},counts={};for(const s of state.stages)for(const aid of s.activities)for(const rid of state.activities[aid].resourceIds){const r=state.resources[rid];if(!r)continue;const key=resourceKey(r);if(!signatures.has(key)){const count=(counts[r.title]||0)+1;counts[r.title]=count;const label=r.title+(count>1?' · вариант '+count:'');resources.push({...clone(r),title:label});signatures.set(key,{label});}labels[rid]=signatures.get(key).label;}return {resources,labels};}
 function garbageCollectResources(){const used=new Set(Object.values(state.activities).flatMap(a=>a.resourceIds));for(const id of Object.keys(state.resources))if(!used.has(id))delete state.resources[id];}
 function refreshAssembly(){renderCanvas();renderOutline();renderPalette();updateLive();}
-function addStage(id,index=state.stages.length){if(!canMutate()||stageById(id))return false;mutate('Добавление этапа',()=>{const s=state.detachedStages[id]||stageFactory(id);delete state.detachedStages[id];s.wasIncluded=true;s.collapsed=false;state.stages.splice(Math.max(0,Math.min(index,state.stages.length)),0,s);state.activeStage=s.id;state.selectedActivity=null;});refreshAssembly();animateStage(id);return true;}
+function addStage(id,index=state.stages.length){if(!canMutate()||stageById(id))return false;mutate('Добавление этапа',()=>{const s=state.detachedStages[id]||stageFactory(id,state.lesson);delete state.detachedStages[id];s.wasIncluded=true;s.collapsed=false;state.stages.splice(Math.max(0,Math.min(index,state.stages.length)),0,s);state.activeStage=s.id;state.selectedActivity=null;});refreshAssembly();animateStage(id);return true;}
 function moveStage(id,index){if(!canMutate())return false;const old=state.stages.findIndex(s=>s.id===Number(id));if(old<0)return false;const rects=captureStageRects();mutate('Перемещение этапа',()=>{const [s]=state.stages.splice(old,1);state.stages.splice(Math.max(0,Math.min(index,state.stages.length)),0,s);state.activeStage=s.id;});refreshAssembly();animateStageReorder(rects);return true;}
 function detachStage(id){if(!canMutate()||!stageById(id))return;mutate('Удаление этапа из урока',()=>{const index=state.stages.findIndex(s=>s.id===Number(id));const [s]=state.stages.splice(index,1);state.detachedStages[s.id]=s;if(state.activeStage===s.id)state.activeStage=state.stages[Math.min(index,state.stages.length-1)]?.id??null;if(s.activities.includes(state.selectedActivity))state.selectedActivity=null;});refreshAssembly();notify('Этап убран из урока. Его содержимое сохранено в панели «Добавить этап».');}
-function addActivity(templateId,stageId=state.activeStage,index){if(!canMutate()||!stageById(stageId))return null;let id;mutate('Добавление активности',()=>{const s=stageById(stageId);id=makeInstance(state,templateId);s.activities.splice(index??s.activities.length,0,id);s.collapsed=false;state.activeStage=s.id;state.selectedActivity=id;});refreshAssembly();animateActivity(id);return id;}
+function addActivity(templateId,stageId=state.activeStage,index){if(!canMutate()||!stageById(stageId))return null;let id;mutate('Добавление активности',()=>{const s=stageById(stageId);id=makeInstance(state,typeof templateId==='string'?(state.templates[templateId]||templateMap[templateId]):templateId);s.activities.splice(index??s.activities.length,0,id);s.collapsed=false;state.activeStage=s.id;state.selectedActivity=id;});refreshAssembly();animateActivity(id);return id;}
 function moveActivity(id,stageId,index){if(!canMutate())return;const from=activityStage(id),to=stageById(stageId);if(!from||!to)return;const rects=captureActivityRects();mutate('Перемещение активности',()=>{from.activities=from.activities.filter(a=>a!==id);to.activities.splice(Math.max(0,Math.min(index,to.activities.length)),0,id);to.collapsed=false;state.activeStage=to.id;state.selectedActivity=id;});refreshAssembly();animateReorder(rects);}
 function deleteActivity(id){if(!canMutate())return;const s=activityStage(id);if(!s)return;mutate('Удаление активности',()=>{s.activities=s.activities.filter(a=>a!==id);delete state.activities[id];garbageCollectResources();if(state.selectedActivity===id)state.selectedActivity=null;});refreshAssembly();}
 function copyCoreWithNewIds(input){const result=migrateCore(input),rids={},aids={};result.lessonId=uid('lesson');result.resources=Object.fromEntries(Object.entries(result.resources).map(([id,r])=>{const n=uid('resource');rids[id]=n;return[n,{...r,id:n}];}));result.activities=Object.fromEntries(Object.entries(result.activities).map(([id,a])=>{const n=uid('activity');aids[id]=n;return[n,{...a,id:n,resourceIds:a.resourceIds.map(r=>rids[r])}];}));for(const s of [...result.stages,...Object.values(result.detachedStages)])s.activities=s.activities.map(id=>aids[id]);result.activeStage=result.stages[0]?.id??null;result.selectedActivity=null;result.modified=false;return result;}
@@ -2038,7 +2189,7 @@ const icon=(name,extra='')=>`<svg class="icon ${extra}" viewBox="0 0 20 20" aria
 const puzzleSvg=()=>'<svg class="puzzle-svg" aria-hidden="true"><path class="shape-body"></path><path class="shape-head"></path><path class="shape-outline"></path></svg>';
 let toastTimer;
 function notify(message){const node=$('#toast');node.textContent=message;node.classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>node.classList.remove('visible'),3400);}
-function materialEditor(a){return a.resourceIds.map(id=>{const r=state.resources[id];return `<details class="resource-editor"><summary>${icon('document')} <span data-live-resource-title="${id}">${esc(r.title)}</span> · содержание</summary><div class="resource-editor-content"><label class="field"><span>Название материала</span><input class="input" data-resource-field="title" data-resource="${id}" value="${esc(r.title)}"></label>${(V2_RESOURCE_FIELDS[r.kind]||[]).map(f=>`<label class="field"><span>${esc(f.label)}</span><input class="input" data-resource-field="${f.key}" data-resource="${id}" value="${esc(r.content[f.key])}">${f.hint?`<p class="field-hint">${esc(f.hint)}</p>`:''}</label>`).join('')}<div class="resource-error" data-resource-error="${id}">${validateV2Resource(r).map(esc).join('<br>')}</div></div></details>`;}).join('');}
+function materialEditor(a){return a.resourceIds.map(id=>{const r=state.resources[id];return `<details class="resource-editor"><summary>${icon('document')} <span data-live-resource-title="${id}">${esc(r.title)}</span> · содержание</summary><div class="resource-editor-content"><label class="field"><span>Название материала</span><input class="input" data-resource-field="title" data-resource="${id}" value="${esc(r.title)}"></label>${(V2_RESOURCE_FIELDS[r.kind]||[]).map(f=>`<label class="field"><span>${esc(f.label)}</span>${r.kind==="text"?`<textarea class="input" rows="6" data-resource-field="${f.key}" data-resource="${id}">${esc(r.content[f.key])}</textarea>`:`<input class="input" data-resource-field="${f.key}" data-resource="${id}" value="${esc(r.content[f.key])}">`}${f.hint?`<p class="field-hint">${esc(f.hint)}</p>`:''}</label>`).join('')}<div class="resource-error" data-resource-error="${id}">${validateV2Resource(r).map(esc).join('<br>')}</div></div></details>`;}).join('');}
 function activityEditor(a){const stage=activityStage(a.id);const pos=stage.activities.indexOf(a.id);return `<div class="activity-editor"><div class="activity-editor-title"><label class="field"><span>Название активности</span><input class="input" data-activity-field="title" data-id="${a.id}" value="${esc(a.title)}" maxlength="150"></label><label class="field"><span>Время, мин</span><input class="input" data-activity-field="duration" data-id="${a.id}" type="number" min="0" max="180" value="${a.duration}"></label></div><div class="editor-roles"><label class="field"><span>Инструкции учителя</span><textarea class="input" data-activity-field="teacher" data-id="${a.id}" rows="6">${esc(a.teacher)}</textarea></label><label class="field"><span>Действия учеников</span><textarea class="input" data-activity-field="students" data-id="${a.id}" rows="6">${esc(a.students)}</textarea></label></div>${materialEditor(a)}<div class="activity-actions"><button class="btn secondary" data-up="${a.id}" ${pos===0?'disabled':''}>${icon('up')} Выше</button><button class="btn secondary" data-down="${a.id}" ${pos===stage.activities.length-1?'disabled':''}>${icon('chevron')} Ниже</button><select class="move-select" data-move-activity="${a.id}" aria-label="Переместить активность в другой этап"><option value="">В другой этап…</option>${state.stages.map((s,i)=>`<option value="${s.id}" ${s.id===stage.id?'disabled':''}>${i+1}. ${esc(s.title)}</option>`).join('')}</select><button class="btn danger" data-delete="${a.id}">${icon('trash')} Удалить</button></div></div>`;}
 function activityPiece(id,stage){const a=state.activities[id];const colour=({guess:'yellow',switches:'green',question:'coral',pattern:'blue',myth:'yellow',poll:'green'})[a.templateId]||'green';return `<article class="puzzle activity-piece colour-${colour} ${state.selectedActivity===id?'selected':''}" data-puzzle="activity" data-activity-id="${id}">${puzzleSvg()}<div class="activity-heading"><button class="drag-handle" data-drag-activity="${id}" title="Перетащить активность" aria-label="Перетащить «${esc(a.title)}». Для клавиатуры используйте действия в редакторе.">${icon('grip')}</button><button class="activity-open" data-open-activity="${id}" aria-expanded="${state.selectedActivity===id}"><span data-activity-title="${id}">${esc(a.title)}</span></button><span class="activity-duration">${icon('clock')}<span data-activity-time="${id}">${a.duration} мин</span></span><button class="icon-btn activity-menu-button" data-open-activity="${id}" aria-label="Действия и редактирование «${esc(a.title)}»">${icon('more')}</button></div><p class="activity-preview" data-live-activity-preview="${id}">${esc(a.teacher)}</p><div class="activity-badges">${a.resourceIds.map(rid=>`<span class="resource-badge" data-live-resource-badge="${rid}">${icon('document')}${esc(state.resources[rid].title)}</span>`).join('')}<button class="activity-edit-link" data-open-activity="${id}">${state.selectedActivity===id?'Свернуть':'Редактировать'}</button></div>${state.selectedActivity===id?activityEditor(a):''}</article>`;}
 function palettePiece(t,index){const colours=['yellow','green','coral','blue','yellow','green'];return `<article class="puzzle palette-piece colour-${colours[index%colours.length]}" data-puzzle="activity" data-template-id="${t.id}">${puzzleSvg()}<div class="palette-piece-head"><button class="drag-handle" data-drag-template="${t.id}" aria-label="Перетащить «${esc(t.title)}». Также доступна кнопка «Добавить».">${icon('grip')}</button><h3>${esc(t.title)}</h3></div><p>${esc(t.description)}</p>${t.resources.map(kind=>`<span class="resource-badge">${icon('document')}${esc(V2_RESOURCES[kind].title)}</span>`).join('')}<div class="palette-piece-footer"><span>${icon('clock')}${t.duration} мин</span><button class="btn secondary" data-add-template="${t.id}">${icon('plus')} Добавить</button></div></article>`;}
@@ -2070,8 +2221,23 @@ function canvasMarkup(){
   const empty=placed.length===0;
   return `<div class="canvas-inner manual-construction ${empty?'canvas-empty':''}">${empty?'':`<div class="canvas-caption"><strong>${esc(modelLabel())}</strong><span>${placed.filter(s=>s.activities.length).length} из ${placed.length} этапов с активностями</span></div>`}${rootPiece()}<div class="stage-stack" id="stage-chain" data-stage-chain data-placement-source="placed-instances">${placed.map((s,i)=>`<div class="chain-socket" data-stage-insert-index="${i}" aria-hidden="true"><span>Соединить здесь</span></div>${stageMarkup(s,i)}`).join('')}<div class="chain-socket chain-end ${empty?'empty-chain-target':''}" data-stage-insert-index="${placed.length}" role="region" aria-label="${empty?'Место для первого этапа урока':'Место для следующего этапа урока'}"><div class="puzzle stage-chain-target ${empty?'first-stage-target':'next-stage-target'}" data-puzzle="stage-target">${puzzleSvg()}<div class="stage-chain-target-copy"><strong>${empty?'Перетащите этап из левого столбца':'Перетащите сюда следующий этап'}</strong><span>${empty?'Затем добавьте в него активность':'Добавьте нужный этап из списка слева'}</span></div></div></div></div></div>`;
 }
-function paletteList(){const s=stageById(state.activeStage);if(!s)return '<div class="palette-empty-state"><p>Сначала добавьте этап урока</p></div>';const terms=s.intent.toLowerCase(),query=ui.search.toLowerCase().trim();const list=V2_DATA.stages.find(t=>t.id===s.id).templates.map((t,i)=>({t:state.templates[t.id]||t,i,rank:(t.tags||[]).reduce((n,tag)=>n+(terms.includes(tag)?1:0),0)})).sort((a,b)=>b.rank-a.rank||a.i-b.i).map(x=>x.t).filter(t=>!query||[t.title,t.description,...t.tags].join(' ').toLowerCase().includes(query));return list.length?list.map(palettePiece).join('')+'<p class="palette-note">Локальные примеры для урока о двоичных числах.</p>':'<p class="palette-note">Совпадений нет. Измените запрос или создайте свою активность.</p>';}
-function rightSidebar(){const s=stageById(state.activeStage);return `<aside class="right-sidebar ${ui.drawer==='right'?'drawer-open':''}" aria-label="Активности и сообщество"><div class="palette-top"><div class="palette-title"><h2>Активности для этапа</h2><button class="icon-btn drawer-close" data-action="close-drawer" aria-label="Закрыть активности">${icon('close')}</button></div><p class="current-stage-label" id="palette-stage" ${s?'':'hidden'}>${s?sequenceNumber(s.id)+'. '+esc(s.title):''}</p>${s?`<label class="field"><span>Что хотите сделать на этом этапе?</span><textarea class="input" id="intent-input" data-intent="${s.id}" rows="2">${esc(s.intent)}</textarea></label><label class="search-field"><span class="screen-reader">Поиск активностей</span>${icon('search')}<input class="input" id="palette-search" placeholder="Найти активность" value="${esc(ui.search)}"></label>`:''}</div>${s?`<button class="own-activity" data-action="own-activity">${icon('plus')} Своя активность</button>`:''}<div class="palette-scroll" id="palette-list">${paletteList()}</div><section class="community"><div class="community-heading">${icon('community')}<h2>Планы сообщества</h2></div><div class="community-subtitle">Авторские доски и планы уроков</div><p>Используйте идеи коллег и делитесь своими</p><button class="community-preview" data-action="catalogue">${icon('document')}<span><strong>Двоичная система</strong><small>Демонстрационный план · 6 класс</small></span>${icon('arrow')}</button><div class="community-actions"><button class="btn secondary" data-action="catalogue">Взять за основу</button><button class="btn secondary" data-action="share">Поделиться своим</button></div></section></aside>`;}
+function paletteList(){
+  const stage=stageById(state.activeStage);
+  if(!stage)return '<div class="palette-empty-state"><p>Сначала добавьте этап урока</p></div>';
+  const type=lessonTemplateType(state.lesson);
+  const science=SCIENCE_STAGES[stage.id];
+  const templates=type==='binary'?V2_DATA.stages.find(item=>item.id===stage.id).templates:
+    type==='science'&&science?[science.template]:[];
+  if(!templates.length)return '<p class="palette-note">Добавьте свою активность по теме урока.</p>';
+  const intent=stage.intent.toLowerCase(),query=ui.search.toLowerCase().trim();
+  const list=templates.map((template,i)=>{
+    const item=state.templates[template.id]||template;
+    return {item,i,rank:item.tags.reduce((n,tag)=>n+(intent.includes(tag)?1:0),0)};
+  }).sort((a,b)=>b.rank-a.rank||a.i-b.i).map(x=>x.item)
+    .filter(t=>!query||[t.title,t.description,...t.tags].join(' ').toLowerCase().includes(query));
+  return list.length?list.map(palettePiece).join(''):'<p class="palette-note">Совпадений нет. Измените запрос или создайте свою активность.</p>';
+}
+function rightSidebar(){const s=stageById(state.activeStage);return `<aside class="right-sidebar ${ui.drawer==='right'?'drawer-open':''}" aria-label="Активности и сообщество"><div class="palette-top"><div class="palette-title"><h2>Активности для этапа</h2><button class="icon-btn drawer-close" data-action="close-drawer" aria-label="Закрыть активности">${icon('close')}</button></div><p class="current-stage-label" id="palette-stage" ${s?'':'hidden'}>${s?sequenceNumber(s.id)+'. '+esc(s.title):''}</p>${s?`<label class="field"><span>Что хотите сделать на этом этапе?</span><textarea class="input" id="intent-input" data-intent="${s.id}" rows="2">${esc(s.intent)}</textarea></label><label class="search-field"><span class="screen-reader">Поиск активностей</span>${icon('search')}<input class="input" id="palette-search" placeholder="Найти активность" value="${esc(ui.search)}"></label>`:''}</div>${s?`<button class="own-activity" data-action="own-activity">${icon('plus')} Своя активность</button>`:''}<div class="palette-scroll" id="palette-list">${paletteList()}</div><section class="community"><div class="community-heading">${icon('community')}<h2>Планы сообщества</h2></div><div class="community-subtitle">Авторские доски и планы уроков</div><p>Используйте идеи коллег и делитесь своими</p><button class="community-preview" data-action="catalogue">${icon('document')}<span><strong>Двоичная система</strong><small>Демонстрационный план · 6 класс</small></span>${icon('arrow')}</button><div class="community-actions"><button class="btn secondary" data-action="science-example">Пример по естествознанию</button><button class="btn secondary" data-action="catalogue">Взять за основу</button><button class="btn secondary" data-action="share">Поделиться своим</button></div></section></aside>`;}
 function builderMarkup(){return `<div class="mobile-tabs"><button data-drawer="left">${icon('menu')} Этапы</button><button class="tab-canvas" data-action="close-drawer">${icon('layers')} Урок</button><button data-drawer="right">${icon('puzzle')} Активности</button></div><div class="drawer-backdrop ${ui.drawer?'visible':''}" data-action="close-drawer"></div><div class="workspace-layout">${leftSidebar()}<main class="canvas-workspace" id="canvas-workspace" aria-label="Сборка урока">${stickyHeader()}${canvasMarkup()}</main>${rightSidebar()}</div>`;}
 let dragController=null;
 function render(){if(ui.view!=='setup'&&!isReady()){ui.configDraft=clone(state.pendingSetup||{programme:state.programme,setup:state.setup,lesson:state.lesson});ui.setupMode='fresh';ui.setupStep=programmeIsValid(ui.configDraft)?structureIsValid(ui.configDraft)?2:1:0;ui.view='setup';}const setupScroll=$('.setup-workspace')?.scrollTop??0;const scroll=$('#canvas-workspace')?.scrollTop??ui.canvasScroll??0,palette=$('#palette-list')?.scrollTop??ui.paletteScroll??0;ui.canvasScroll=scroll;ui.paletteScroll=palette;dragController?.destroy();$('#app').innerHTML=`<div class="app">${toolbar()}${ui.view==='setup'?setupMarkup():ui.view==='preview'?previewMarkup():builderMarkup()}</div>`;paintSave();updateHistoryButtons();observePuzzles();if(ui.view==='setup'){updateSetupReadiness();$('.setup-workspace').scrollTop=setupScroll;return;}if(ui.view==='builder'){const workspace=$('#canvas-workspace');workspace.scrollTop=scroll;$('#palette-list').scrollTop=palette;dragController=createPuzzleDrag({workspace,canDrag:canMutate,onDrop:d=>{if(!canMutate())return;if(d.type==='stage-template')addStage(d.stageId,d.index);else if(d.type==='stage')moveStage(d.stageId,d.index);else if(d.type==='template')addActivity(d.templateId,d.stageId,d.index);else moveActivity(d.activityId,d.stageId,d.index);},onCancel:()=>notify('Перетаскивание отменено. Содержимое сохранено.')});}}
@@ -2124,7 +2290,7 @@ function setupMarkup() {
   const saved = ui.setupMode === 'edit-manual';
   const carryFromPrevious = shouldForkConstruction();
   const previous = listSavedLessons();
-  return `<main class="setup-workspace"><div class="setup-wrap"><header class="setup-page-heading"><div><div class="setup-eyebrow">${saved ? 'Текущий урок' : 'Новый урок'}</div><h1>Настройка урока</h1><p>Проверьте программу, выберите модель и задайте контекст. Затем соберите урок из пазлов.</p></div><div class="setup-page-actions">${previous.length ? '<button type="button" class="btn secondary" data-action="open-saved-lessons">Открыть сохранённый урок</button>' : ''}${saved ? '<button type="button" class="btn ghost" data-action="setup-new-lesson">Создать новый урок</button>' : ''}</div></header><form id="lesson-setup-form" novalidate><div class="setup-sections"><section class="setup-section" data-setup-section="programme" aria-labelledby="setup-programme-heading"><h2 id="setup-programme-heading"><span>1</span>Программа</h2>${setupProgramme()}</section><section class="setup-section" data-setup-section="structure" aria-labelledby="setup-structure-heading"><h2 id="setup-structure-heading"><span>2</span>Структура урока</h2>${setupStructure()}</section><section class="setup-section setup-context-section" data-setup-section="context" aria-labelledby="setup-context-heading"><h2 id="setup-context-heading"><span>3</span>Контекст урока</h2>${setupContext()}</section></div><footer class="setup-footer"><div class="setup-footer-copy"><p class="setup-validation" id="setup-validation" aria-live="polite"></p><small>${saved ? 'Этапы, активности, их время и материалы сохранятся.' : carryFromPrevious ? 'Прежний урок сохранится отдельно. Выбранные настройки перейдут в новый пустой урок.' : 'Новый урок начнётся с корневого пазла. Этапы и активности добавите вы.'}</small></div><div class="setup-forward-actions">${ui.setupFromBuilder ? '<button type="button" class="btn ghost" data-action="cancel-settings">Отменить изменения</button>' : ''}<button type="submit" class="btn primary" id="enter-builder" data-action="enter-builder">Продолжить работу ${icon('arrow')}</button></div></footer></form>${migrated ? '<p class="setup-bottom-note">Предыдущие уроки сохранены отдельно. Чтобы вернуться к ним, выберите «Открыть сохранённый урок».</p>' : ''}</div></main>`;
+  return `<main class="setup-workspace"><div class="setup-wrap"><header class="setup-page-heading"><div><div class="setup-eyebrow">${saved ? 'Текущий урок' : 'Новый урок'}</div><h1>Настройка урока</h1><p>Проверьте программу, выберите модель и задайте контекст. Затем соберите урок из пазлов.</p></div><div class="setup-page-actions"><button type="button" class="btn secondary" data-action="science-example">Открыть пример по естествознанию</button>${previous.length ? '<button type="button" class="btn secondary" data-action="open-saved-lessons">Открыть сохранённый урок</button>' : ''}${saved ? '<button type="button" class="btn ghost" data-action="setup-new-lesson">Создать новый урок</button>' : ''}</div></header><form id="lesson-setup-form" novalidate><div class="setup-sections"><section class="setup-section" data-setup-section="programme" aria-labelledby="setup-programme-heading"><h2 id="setup-programme-heading"><span>1</span>Программа</h2>${setupProgramme()}</section><section class="setup-section" data-setup-section="structure" aria-labelledby="setup-structure-heading"><h2 id="setup-structure-heading"><span>2</span>Структура урока</h2>${setupStructure()}</section><section class="setup-section setup-context-section" data-setup-section="context" aria-labelledby="setup-context-heading"><h2 id="setup-context-heading"><span>3</span>Контекст урока</h2>${setupContext()}</section></div><footer class="setup-footer"><div class="setup-footer-copy"><p class="setup-validation" id="setup-validation" aria-live="polite"></p><small>${saved ? 'Этапы, активности, их время и материалы сохранятся.' : carryFromPrevious ? 'Прежний урок сохранится отдельно. Выбранные настройки перейдут в новый пустой урок.' : 'Новый урок начнётся с корневого пазла. Этапы и активности добавите вы.'}</small></div><div class="setup-forward-actions">${ui.setupFromBuilder ? '<button type="button" class="btn ghost" data-action="cancel-settings">Отменить изменения</button>' : ''}<button type="submit" class="btn primary" id="enter-builder" data-action="enter-builder">Продолжить работу ${icon('arrow')}</button></div></footer></form>${migrated ? '<p class="setup-bottom-note">Предыдущие уроки сохранены отдельно. Чтобы вернуться к ним, выберите «Открыть сохранённый урок».</p>' : ''}</div></main>`;
 }
 function updateSetupReadiness() {
   const errors = setupValidation(), entry = $('#enter-builder');
@@ -2212,6 +2378,28 @@ function openSavedLesson(id) {
   if ($('#canvas-workspace')) $('#canvas-workspace').scrollTop = 0;
   notify('Открыт сохранённый урок.'); return true;
 }
+function openScienceExample(){
+  flushEdit();
+  const before=setupArchiveSnapshot();
+  archiveCurrentDraft(before);
+  const core=createCore();
+  Object.assign(core,clone(SCIENCE_CONFIG),{constructionMode:'example'});
+  for(const id of Object.keys(SCIENCE_STAGES).map(Number)){
+    const stage=stageFactory(id,core.lesson);
+    stage.wasIncluded=true;
+    stage.activities.push(makeInstance(core,SCIENCE_STAGES[id].template));
+    core.stages.push(stage);
+  }
+  core.activeStage=core.stages[0].id;
+  restoreCore(core); state.pendingSetup=null;
+  commitHistory(before,'Открытие примера по естествознанию');
+  ui.configDraft=clone(SCIENCE_CONFIG);
+  ui.setupFromBuilder=false; ui.setupMode='review'; ui.leftTab='lesson'; ui.search=''; ui.drawer=null;
+  ui.canvasScroll=0; ui.paletteScroll=0; ui.view='builder';
+  closeDialog(); persist(); render();
+  if($('#canvas-workspace'))$('#canvas-workspace').scrollTop=0;
+}
+
 function setupArchiveSnapshot() {
   return ui.view === 'setup' && !shouldForkConstruction() ? {...snapshotCore(), ...clone(ui.configDraft)} : snapshotCore();
 }
@@ -2225,7 +2413,7 @@ function catalogueCore(entry){if(entry.core)return entry.core;const core=createC
 function renderCatalogue(){const entry=selectedCatalogue();ui.catalogueSelection=entry.id;const core=catalogueCore(entry);const minutes=core.stages.reduce((n,s)=>n+s.activities.reduce((sum,id)=>sum+Number(core.activities[id].duration),0),0);$('#app-dialog').innerHTML=dialogFrame('Планы сообщества','Авторские доски и планы уроков · локальные демонстрационные примеры.',`<div class="catalogue-layout"><div class="catalogue-list">${catalogueEntries().map(p=>`<button class="catalogue-item ${p.id===entry.id?'selected':''}" data-catalogue-id="${p.id}"><strong>${esc(p.title)}</strong><small>${esc(p.author)}</small></button>`).join('')}</div><section class="catalogue-preview"><h3>${esc(entry.title)}</h3><p>${esc(entry.description)}</p><div class="catalogue-stage-list">${core.stages.map((s,i)=>`<div><span>${i+1}.</span>${esc(s.title)}<time>${s.activities.reduce((n,id)=>n+Number(core.activities[id].duration),0)} мин</time></div>`).join('')}</div><p style="margin-top:14px">${esc(core.lesson.subject)} · ${esc(core.lesson.grade)} класс · ${minutes} мин</p></section></div><p class="demo-note">Загрузится независимая копия. Текущий урок останется в сохранённых черновиках.</p>${ui.confirmCopy?`<section class="confirm-replace"><p>Вы изменили текущий урок. Сохранить его как отдельный черновик и открыть копию выбранного примера?</p><div class="dialog-actions"><button class="btn secondary" data-action="cancel-copy">Продолжить текущий урок</button><button class="btn primary" data-action="confirm-copy">Сохранить черновик и открыть</button></div></section>`:`<div class="dialog-actions"><button class="btn secondary" data-action="close-dialog">Закрыть</button><button class="btn primary" data-action="copy-plan">Взять за основу</button></div>`}${state.savedDrafts.length?`<details class="saved-drafts"><summary>Предыдущие черновики (${state.savedDrafts.length})</summary>${state.savedDrafts.map(d=>`<button data-restore-draft="${d.id}">${esc(d.title)}</button>`).join('')}</details>`:''}`);}
 function loadCatalogueEntry(){if(!canMutate())return;const entry=selectedCatalogue();const fresh=copyCoreWithNewIds(catalogueCore(entry));fresh.constructionMode='example';preserveDraft();const before=snapshotCore();restoreCore(fresh);state.source={title:entry.title};state.modified=false;commitHistory(before,'Загрузка копии плана');persist();closeDialog();ui.drawer=null;render();$('#canvas-workspace').scrollTop=0;notify(storageAvailable?'Открыта независимая копия. Предыдущий черновик сохранён.':'Копия открыта. Предыдущий черновик доступен только до закрытия страницы.');}
 function restoreSavedDraft(id){openSavedLesson(id);}
-function openPreview(){if(!canMutate())return;flushEdit();const invalid=resourceBundle().resources.flatMap(r=>validateV2Resource(r).map(error=>r.title+': '+error));if(invalid.length){notify('Проверьте числа в материалах: '+invalid[0]);return;}ui.view='preview';ui.drawer=null;persist();render();}
+function openPreview(){if(!canMutate())return;flushEdit();const invalid=resourceBundle().resources.flatMap(r=>validateV2Resource(r).map(error=>r.title+': '+error));if(invalid.length){notify('Проверьте материалы: '+invalid[0]);return;}ui.view='preview';ui.drawer=null;persist();render();}
 function preparePrint(){if(!isReady()||ui.view==='setup'){$('#print-root').innerHTML='';return false;}const bundle=resourceBundle();$('#print-root').innerHTML=(ui.scope!=='materials'?renderV2Plan(state,bundle.labels):'')+(ui.scope!=='plan'?renderV2Materials(bundle.resources,state.lesson,ui.answers):'');return true;}
 document.addEventListener('click',event=>{
  const b=event.target.closest('button');
@@ -2236,6 +2424,7 @@ document.addEventListener('click',event=>{
   if(b.dataset.action){const a=b.dataset.action;
    if(a==='enter-builder'){event.preventDefault();applySetup();return;}
    if(a==='open-saved-lessons'){openSavedLessons();return;}
+   if(a==='science-example'){openScienceExample();return;}
    if(a==='setup-new-lesson'){openSetupNewLesson();return;}
    if(a==='setup-confirm-new'){createNewLessonFromSetup();return;}
    if(a==='edit-settings'){editSettings();return;}
