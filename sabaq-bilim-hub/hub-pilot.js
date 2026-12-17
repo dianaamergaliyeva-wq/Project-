@@ -27,7 +27,7 @@ const pilotCopy={
   ],
   reportOpen:"Открыть пример отчёта",
   print:"Распечатать / сохранить PDF",close:"Закрыть",
-  aiTitle:"ИИ-помощник для материалов урока",aiOpen:"Открыть ИИ-помощника",aiIntro:"Соберите черновик КСП, рабочего листа или формативного оценивания по теме и цели обучения.",
+  aiTitle:"ИИ-помощник для материалов урока",aiOpen:"Открыть ИИ-помощника",builderOpen:"Открыть конструктор КСП",aiIntro:"Соберите черновик КСП, рабочего листа или формативного оценивания по теме и цели обучения.",
   aiLocal:"Демо собирает черновик по правилам. Для генерации с ИИ скопируйте готовый запрос и откройте его в ChatGPT.",
   aiKinds:["Краткосрочный план (КСП)","Рабочий лист","Формативное оценивание (ФО)","Интерактивная презентация урока"],
   aiLabels:["Предмет","Класс","Тема урока","Цель обучения","Язык материала","Формат"],
@@ -57,7 +57,7 @@ const pilotCopy={
   ],
   reportOpen:"Есеп үлгісін ашу",
   print:"Басып шығару / PDF сақтау",close:"Жабу",
-  aiTitle:"Сабақ материалдарына арналған ЖИ көмекшісі",aiOpen:"ЖИ көмекшісін ашу",aiIntro:"Тақырып пен оқу мақсаты бойынша ҚМЖ, жұмыс парағы немесе қалыптастырушы бағалау жобасын дайындаңыз.",
+  aiTitle:"Сабақ материалдарына арналған ЖИ көмекшісі",aiOpen:"ЖИ көмекшісін ашу",builderOpen:"ҚМЖ құрастырғышын ашу",aiIntro:"Тақырып пен оқу мақсаты бойынша ҚМЖ, жұмыс парағы немесе қалыптастырушы бағалау жобасын дайындаңыз.",
   aiLocal:"Демо нобайды ережелер бойынша құрастырады. ЖИ арқылы әзірлеу үшін дайын сұрауды көшіріп, ChatGPT-ге енгізіңіз.",
   aiKinds:["Қысқа мерзімді жоспар (ҚМЖ)","Жұмыс парағы","Қалыптастырушы бағалау (ҚБ)","Сабақтың интерактивті презентациясы"],
   aiLabels:["Пән","Сынып","Сабақ тақырыбы","Оқу мақсаты","Материал тілі","Пішімі"],
@@ -83,7 +83,7 @@ function captureOptions(){
 }
 function assistantSection(){
  const d=pc();
- return '<section class="hub-ai" id="hub-assistant"><div class="hub-shell"><div class="ustaz-intro"><div><h2>'+esc(d.aiTitle)+'</h2><p>'+esc(ut().subject)+' · '+esc(ut().source)+'</p></div><div class="hub-ai-cta">'+button(d.aiOpen,"hubAssistant","hub-action")+'</div></div>'+ustazCards()+'</div></section>';
+ return '<section class="hub-ai" id="hub-assistant"><div class="hub-shell"><div class="ustaz-intro"><div><h2>'+esc(d.aiTitle)+'</h2><p>'+esc(ut().subject)+' · '+esc(ut().source)+'</p></div><div class="hub-ai-cta"><a class="hub-action" href="lesson-plan-builder.html" target="_blank" rel="noopener">'+esc(d.builderOpen)+'</a></div></div>'+ustazCards()+'</div></section>';
 }
 function openAssistantDialog(trigger){
  const dialog=$("#hub-tools");
