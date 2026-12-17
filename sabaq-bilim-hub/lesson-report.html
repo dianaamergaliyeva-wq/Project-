@@ -216,12 +216,12 @@ tbody tr:last-child td{border-bottom:0}
 .map-score-ring::before{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--paper)}
 .map-score-value{position:relative;color:var(--tone);font-size:9.5px;font-weight:750}
 @media screen and (max-width:620px){
-  .report{min-width:0}
-  .sheet.cover{width:calc(100% - 20px);min-height:0;margin-left:10px;padding:17px 14px}
-  .cover .two,.cover .material-map{grid-template-columns:minmax(0,1fr)}
-  .map-scores{grid-template-columns:minmax(0,1fr)}
-  .cover .stat{min-height:95px}
-  .map-score-name,.map-score-summary{font-size:12px}
+  html:not(.report-preview-mode) .report{min-width:0}
+  html:not(.report-preview-mode) .sheet.cover{width:calc(100% - 20px);min-height:0;margin-left:10px;padding:17px 14px}
+  html:not(.report-preview-mode) .cover .two,html:not(.report-preview-mode) .cover .material-map{grid-template-columns:minmax(0,1fr)}
+  html:not(.report-preview-mode) .map-scores{grid-template-columns:minmax(0,1fr)}
+  html:not(.report-preview-mode) .cover .stat{min-height:95px}
+  html:not(.report-preview-mode) .map-score-name,html:not(.report-preview-mode) .map-score-summary{font-size:12px}
 }
 @media print{
   .sheet.cover{display:block;min-height:0;padding-block:24px}
@@ -243,6 +243,9 @@ tbody tr:last-child td{border-bottom:0}
 .materials-transcript td{height:32px}
 .materials-transcript time{font-variant-numeric:tabular-nums;font-weight:700}
 .materials-transcript-note{margin-top:8px}
+.report-preview-mode,.report-preview-mode body{width:100%;height:100%;overflow:hidden;background:white}
+.report-preview-mode .toolbar,.report-preview-mode .sheet:not(.cover){display:none}
+.report-preview-mode .cover{margin:0;box-shadow:none;transform-origin:top left}
 </style><!-- Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
@@ -482,7 +485,20 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </tbody></table></div>
 </section>
 </div></article>
-</main><script>const sheets = Array.from(document.querySelectorAll('.sheet'));
+</main><script>
+if (new URLSearchParams(location.search).get('preview') === 'overview') {
+  document.documentElement.classList.add('report-preview-mode');
+  const cover = document.getElementById('overview');
+  const resizeCover = () => {
+    const scale = Math.min(window.innerWidth / cover.offsetWidth, window.innerHeight / cover.offsetHeight);
+    cover.style.transform = 'scale(' + scale + ')';
+    cover.style.marginLeft = Math.max(0, (window.innerWidth - cover.offsetWidth * scale) / 2) + 'px';
+  };
+  new ResizeObserver(resizeCover).observe(cover);
+  window.addEventListener('resize', resizeCover);
+  resizeCover();
+} else {
+const sheets = Array.from(document.querySelectorAll('.sheet'));
 const observer = new IntersectionObserver(entries => {
   for (const entry of entries) {
     if (!entry.isIntersecting) continue;
@@ -529,5 +545,6 @@ for (const button of document.querySelectorAll('[data-toggle-series]')) {
     group.setAttribute('aria-hidden', String(!visible));
     for (const point of group.querySelectorAll('.point')) point.setAttribute('tabindex', visible ? '0' : '-1');
   });
+}
 }
 </script></body></html>

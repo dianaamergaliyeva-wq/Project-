@@ -35,10 +35,11 @@ function reportExampleLink(label){
 }
 
 function reportExamplePreview(label){
-  const pages=["conclusion","planning","dynamics","overview"];
-  return '<a class="report-page-stack" href="'+reportExampleFile+'" aria-label="'+esc(label)+'" target="_blank" rel="noopener">'+
+  const pages=["conclusion","planning","dynamics"];
+  return '<div class="report-page-stack">'+
     pages.map(name=>'<img class="report-preview-'+name+'" src="report-preview/'+name+'.webp" alt="" loading="lazy" decoding="async">').join("")+
-    '</a>';
+    '<iframe class="report-preview-overview" src="'+reportExampleFile+'?preview=overview" title="'+esc(label)+'" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>'+
+    '<a class="report-preview-link" href="'+reportExampleFile+'#overview" aria-label="'+esc(label)+'" target="_blank" rel="noopener"></a></div>';
 }
 
 const reportColors=["#746585","#a96e14","#24714f","#b23753","#647a99"];

@@ -225,10 +225,12 @@ body.hub-mode{--hub-ink:#211636;--hub-muted:#514567;--hub-paper:#f7f5fc;--hub-ac
 .teacher-report-showcase .teacher-sections a:hover{background:#f0e7ff}
 .teacher-report-showcase .nav-icon{color:#14684f}
 .report-page-stack{position:relative;display:block;aspect-ratio:1;min-width:0;border-radius:12px}
-.report-page-stack img{
+.report-page-stack :is(img,iframe){
   position:absolute;top:0;left:0;width:69%;display:block;height:auto;border:1px solid var(--line);border-radius:9px;
   background:#fff;box-shadow:0 6px 18px #1c283c22;transform-origin:50% 8%;
 }
+.report-page-stack .report-preview-overview{aspect-ratio:7/10;pointer-events:none}
+.report-preview-link{position:absolute;inset:0;display:block;border-radius:12px}
 .report-page-stack .report-preview-conclusion{width:61%;left:32%;top:9%;transform:rotate(5deg)}
 .report-page-stack .report-preview-planning{width:64%;left:25%;top:6%;transform:rotate(3.5deg)}
 .report-page-stack .report-preview-dynamics{width:67%;left:16%;top:3%;transform:rotate(2deg)}
