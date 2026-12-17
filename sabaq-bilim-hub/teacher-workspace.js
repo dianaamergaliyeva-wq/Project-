@@ -116,11 +116,15 @@ function teacherFolderAnalysis(folder){
 
 }
 
+function newLessonButton(){
+  return button(dl().newLesson,"newFolder","secondary",libraryReady?"":"disabled");
+}
+
 function teacherFolderLibrary(){
   const z=dl(), w=tw();
   const folders=[...lessonFolders.values()].sort((a,b)=>a.id-b.id);
   return '<section class="card teacher-folder-library"><div class="section-head"><h2>'+esc(z.files)+'</h2>'+
-    button(z.newLesson,"newFolder","secondary",libraryReady?"":"disabled")+'</div>'+
+    newLessonButton()+'</div>'+
     (storageError?'<p class="notice">'+esc(z.saveFailed)+'</p>':"")+
     (folders.length?'<div class="stack">'+folders.map(folder=>{
       const selected=folder.id===state.lessonNo;
@@ -163,7 +167,8 @@ function teacherHome(){
     '<details class="card space-top teacher-plan-builder"><summary><h2>'+esc(w.planBuilder)+'</h2></summary>'+
     '<div class="actions"><a class="hub-action" href="lesson-plan-builder.html" target="_blank" rel="noopener">'+esc(w.planBuilderOpen)+'</a></div>'+
     '<iframe src="lesson-plan-builder.html" title="'+esc(w.planBuilder)+'" loading="lazy"></iframe></details>'+
-    '<section class="card space-top"><h2>'+esc(z.audioTitle)+'</h2><p class="sub">'+esc(z.audioLocal)+'</p>'+audioControls()+'</section>'+
+    '<section class="card space-top"><div class="section-head"><div><h2>'+esc(z.audioTitle)+'</h2><p class="sub">'+esc(z.audioLocal)+'</p></div>'+
+    newLessonButton()+'</div>'+audioControls()+'</section>'+
     teacherFolderLibrary()+'<div class="grid space-top"><section class="card"><h2>'+esc(w.sections)+'</h2><ol class="teacher-sections">'+
     teacherReportSections().map(([key,icon,label],i)=>'<li><button type="button" data-action="navigate" data-view="'+key+'">'+
       '<span class="nav-icon" aria-hidden="true">'+icon+'</span><span><strong>'+esc(label)+'</strong><small>'+esc(w.descriptions[i])+'</small></span></button></li>').join("")+
