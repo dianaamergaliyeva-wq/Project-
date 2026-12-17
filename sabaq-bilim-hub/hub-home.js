@@ -90,7 +90,9 @@ function renderHub(){
   $("#content").innerHTML='<section class="hub-hero-space"><div class="hub-shell hub-hero"><div><p class="hub-kicker">'+esc(d.demo)+'</p><h1>'+esc(d.hero[0])+'<br><em>'+esc(d.hero[1])+'</em></h1><p class="hub-hero-copy">'+esc(d.intro)+'</p>'+
     '<div class="hub-hero-actions">'+hubButton(loggedIn?d.workspace:d.in)+'<a class="hub-quiet" href="#hub-preview">'+esc(d.sample)+'</a>'+button(pc().aiOpen,"hubAssistant","hub-quiet")+'</div></div>'+hubPreview()+'</div></section>'+
     '<section class="hub-shell hub-section hub-capture" id="hub-observe"><div><h2>'+esc(d.seeTitle)+'</h2><p>'+esc(d.seeLead)+'</p></div>'+captureOptions()+'</section>'+
-    '<div class="hub-outcome"><section class="hub-shell hub-section hub-outcome-layout" id="hub-report"><div><h2>'+esc(d.resultTitle)+'</h2><p>'+esc(d.resultLead)+'</p><div class="hub-report-cta">'+reportExampleLink(pc().reportOpen)+'</div></div>'+reportCardsHome()+'</section></div>'+assistantSection()+
+    '<div class="hub-outcome"><section class="hub-shell hub-section hub-outcome-layout" id="hub-report"><div><h2>'+esc(d.resultTitle)+'</h2><p>'+esc(d.resultLead)+'</p>'+
+    '<div class="hub-report-cta">'+reportExampleLink(pc().reportOpen)+'</div>'+reportCardsHome()+'</div>'+
+    reportExamplePreview(pc().reportOpen)+'</section></div>'+assistantSection()+
     '<section class="hub-shell hub-section hub-roles" id="hub-roles"><h2>'+esc(d.rolesTitle)+'</h2><div class="hub-use">'+d.roleCards.map(([r,b])=>'<article><h3>'+esc(r)+'</h3><p>'+esc(b)+'</p></article>').join("")+'</div></section>'+
     '<section class="hub-end"><div class="hub-shell"><div><h2>'+esc(d.ending)+'</h2><p>'+esc(d.endingText)+'</p></div>'+hubButton(loggedIn?d.workspace:d.in)+'</div></section>'+
     '<footer class="hub-footer"><div class="hub-shell">'+esc(d.footer)+'</div></footer>';

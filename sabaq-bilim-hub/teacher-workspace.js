@@ -2,8 +2,16 @@
 
 const teacherWorkspaceCopy={
   ru:{
-    dynamics:"Динамика урока", indicators:"Анализ", metrics:"Показатели анализа", chronology:"Приложение А. Хронология",
+    dynamics:"Динамика урока", indicators:"Анализ", chronology:"Приложение А. Хронология",
     material:"Приложение Б. Материалы", report:"Образец аналитического отчёта",
+    analyticalReport:"Аналитический отчёт", selectedReportSections:"Разделы выбранного урока",
+    reportContents:[
+      ["Паспорт урока","Тема, класс и сведения об участниках."],
+      ["Статистика","Сводные данные наблюдения."],
+      ["Карта активности","Динамика и ключевые события урока."],
+      ["Методический анализ","Оценка по восьми направлениям."],
+      ["Выводы и рекомендации ИИ","Практические шаги для развития."]
+    ],
     sections:"Разделы анализа", current:"Выбранный урок",
     planBuilder:"Конструктор КСП",
     planBuilderDescription:"Выберите этапы урока, добавьте задания и материалы, затем просмотрите готовый КСП.",
@@ -25,8 +33,16 @@ const teacherWorkspaceCopy={
     ]
   },
   kk:{
-    dynamics:"Сабақ барысы", indicators:"Талдау", metrics:"Талдау көрсеткіштері", chronology:"А қосымшасы. Хронология",
+    dynamics:"Сабақ барысы", indicators:"Талдау", chronology:"А қосымшасы. Хронология",
     material:"Б қосымшасы. Материалдар", report:"Талдамалық есеп үлгісі",
+    analyticalReport:"Талдамалық есеп", selectedReportSections:"Таңдалған сабақтың бөлімдері",
+    reportContents:[
+      ["Сабақ паспорты","Тақырып, сынып және қатысушылар туралы мәлімет."],
+      ["Статистика","Бақылау деректерінің жиынтығы."],
+      ["Белсенділік картасы","Сабақ барысы мен негізгі оқиғалар."],
+      ["Әдістемелік талдау","Сегіз бағыт бойынша бағалау."],
+      ["ЖИ қорытындылары мен ұсынымдары","Дамуға арналған практикалық қадамдар."]
+    ],
     sections:"Талдау бөлімдері", current:"Таңдалған сабақ",
     planBuilder:"ҚМЖ құрастырғышы",
     planBuilderDescription:"Сабақ кезеңдерін таңдаңыз, тапсырмалар мен материалдарды қосыңыз, содан кейін дайын ҚМЖ-ны қарап шығыңыз.",
@@ -166,12 +182,29 @@ document.addEventListener("toggle",event=>{
 function teacherAnalysisSections(){
   const w=tw();
   return '<section class="card space-top"><h2>'+esc(w.sections)+'</h2><ol class="teacher-sections">'+
-    teacherReportSections().map(([key,icon,label],i)=>{
+    teacherReportSections().slice(0,3).map(([key,icon,label],i)=>{
       const linkText='<span class="nav-icon" aria-hidden="true">'+icon+'</span>'+
-        '<span><strong>'+esc(key==="indicators"?w.metrics:label)+'</strong><small>'+esc(w.descriptions[i])+'</small></span>';
+        '<span><strong>'+esc(label)+'</strong><small>'+esc(w.descriptions[i])+'</small></span>';
       return '<li>'+(key==="indicators"?'<a href="#analysis-indicators">'+linkText+'</a>':
         '<button type="button" data-action="navigate" data-view="'+key+'">'+linkText+'</button>')+'</li>';
     }).join("")+'</ol></section>';
+}
+
+function teacherAnalysisReport(){
+  const w=tw();
+  const anchors=["overview","overview","dynamics","section-1","assessment"];
+  const icons=["▤","▥","↗","◉","✧"];
+  const reportLinks=w.reportContents.map(([title,description],i)=>
+    '<li><a href="'+reportExampleFile+'#'+anchors[i]+'" target="_blank" rel="noopener"><span class="nav-icon" aria-hidden="true">'+icons[i]+'</span>'+
+    '<span><strong>'+esc(title)+'</strong><small>'+esc(description)+'</small></span></a></li>'
+  ).join("");
+  const selectedLinks=teacherReportSections().slice(3).map(([view,,label])=>
+    button(label,"navigate","secondary",'data-view="'+view+'"')
+  ).join("");
+  return '<section class="card space-top teacher-analysis-report" aria-labelledby="teacher-analysis-report-title">'+
+    '<h2 id="teacher-analysis-report-title">'+esc(w.analyticalReport)+'</h2><p class="sub">'+esc(w.exampleNote)+'</p>'+
+    '<div class="teacher-report-showcase"><ul class="teacher-sections">'+reportLinks+'</ul>'+reportExamplePreview(w.openExample)+
+    '</div><div class="teacher-report-selected"><h3>'+esc(w.selectedReportSections)+'</h3><div class="actions">'+selectedLinks+'</div></div></section>';
 }
 
 function teacherHome(){

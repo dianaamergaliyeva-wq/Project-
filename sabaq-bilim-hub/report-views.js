@@ -33,6 +33,14 @@ const reportAnchors=["dynamics","section-2","section-5","assessment"];
 function reportExampleLink(label){
   return '<a class="hub-action" href="'+reportExampleFile+'">'+esc(label)+'</a>';
 }
+
+function reportExamplePreview(label){
+  const pages=["conclusion","planning","dynamics","overview"];
+  return '<a class="report-page-stack" href="'+reportExampleFile+'" aria-label="'+esc(label)+'" target="_blank" rel="noopener">'+
+    pages.map(name=>'<img class="report-preview-'+name+'" src="report-preview/'+name+'.webp" alt="" loading="lazy" decoding="async">').join("")+
+    '</a>';
+}
+
 const reportColors=["#746585","#a96e14","#24714f","#b23753","#647a99"];
 
 function reportCardsHome(){
