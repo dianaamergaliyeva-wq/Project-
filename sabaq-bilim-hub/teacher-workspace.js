@@ -2,7 +2,7 @@
 
 const teacherWorkspaceCopy={
   ru:{
-    dynamics:"Динамика урока", indicators:"Анализ", chronology:"Приложение А. Хронология",
+    dynamics:"Динамика урока", indicators:"Анализ", metrics:"Показатели анализа", chronology:"Приложение А. Хронология",
     material:"Приложение Б. Материалы", report:"Образец аналитического отчёта",
     sections:"Разделы анализа", current:"Выбранный урок",
     planBuilder:"Конструктор КСП",
@@ -25,7 +25,7 @@ const teacherWorkspaceCopy={
     ]
   },
   kk:{
-    dynamics:"Сабақ барысы", indicators:"Талдау", chronology:"А қосымшасы. Хронология",
+    dynamics:"Сабақ барысы", indicators:"Талдау", metrics:"Талдау көрсеткіштері", chronology:"А қосымшасы. Хронология",
     material:"Б қосымшасы. Материалдар", report:"Талдамалық есеп үлгісі",
     sections:"Талдау бөлімдері", current:"Таңдалған сабақ",
     planBuilder:"ҚМЖ құрастырғышы",
@@ -60,11 +60,12 @@ function teacherReportSections(){
 }
 
 function teacherWorkspaceNav(){
-  return [["home","⌂",tx().home],...teacherReportSections(),["progress","↗",tx().progress]];
+  return [["home","⌂",tx().home],["indicators","▥",tw().indicators],["progress","↗",tx().progress]];
 }
 
 function teacherStepNavigation(){
-  const t=tw(), pages=teacherWorkspaceNav();
+  const t=tw(), [home, analysis, progress]=teacherWorkspaceNav();
+  const pages=[home,analysis,...teacherReportSections().filter(([view])=>view!=="indicators"),progress];
   const index=pages.findIndex(([view])=>view===state.view);
   if(index<0)return "";
   const back=pages[index-1], next=pages[index+1];
@@ -167,7 +168,7 @@ function teacherAnalysisSections(){
   return '<section class="card space-top"><h2>'+esc(w.sections)+'</h2><ol class="teacher-sections">'+
     teacherReportSections().map(([key,icon,label],i)=>{
       const linkText='<span class="nav-icon" aria-hidden="true">'+icon+'</span>'+
-        '<span><strong>'+esc(label)+'</strong><small>'+esc(w.descriptions[i])+'</small></span>';
+        '<span><strong>'+esc(key==="indicators"?w.metrics:label)+'</strong><small>'+esc(w.descriptions[i])+'</small></span>';
       return '<li>'+(key==="indicators"?'<a href="#analysis-indicators">'+linkText+'</a>':
         '<button type="button" data-action="navigate" data-view="'+key+'">'+linkText+'</button>')+'</li>';
     }).join("")+'</ol></section>';
