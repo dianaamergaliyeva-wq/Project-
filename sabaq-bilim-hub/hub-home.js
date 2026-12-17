@@ -5,7 +5,7 @@ let hubCheckpoint=0;
 
 const hubData={
   ru:{
-    home:"Главная Sabaq Bilim Hub",demo:"Демо для школы",in:"Войти в демо",workspace:"Открыть кабинет",sample:"Посмотреть пример",
+    home:"Главная Sabaq Bilim Hub",demo:"Демо для школы",in:"Войти в демо",workspace:"Открыть кабинет",sample:"Посмотреть пример",constructorLabel:"Конструктор",
     nav:["Наблюдение","Отчёт","Роли"],
     hero:["Анализ урока.","План развития."],
     intro:"Sabaq Bilim Hub помогает учителю увидеть, как прошёл урок, выбрать изменение для следующего занятия и проверить его результат.",
@@ -29,7 +29,7 @@ const hubData={
     footer:"Sabaq Bilim Hub · Демо пилота BilimLand"
   },
   kk:{
-    home:"Sabaq Bilim Hub басты беті",demo:"Мектепке арналған демо",in:"Демоға кіру",workspace:"Кабинетті ашу",sample:"Мысалды көру",
+    home:"Sabaq Bilim Hub басты беті",demo:"Мектепке арналған демо",in:"Демоға кіру",workspace:"Кабинетті ашу",sample:"Мысалды көру",constructorLabel:"Құрастырғыш",
     nav:["Бақылау","Есеп","Рөлдер"],
     hero:["Сабақты талдау.","Даму жоспары."],
     intro:"Sabaq Bilim Hub мұғалімге сабақтың қалай өткенін көруге, келесі сабаққа өзгеріс таңдауға және оның нәтижесін тексеруге көмектеседі.",
@@ -88,7 +88,7 @@ function renderHub(){
     '<div class="language" role="group" aria-label="'+esc(t.lang)+'"><button data-action="language" data-lang="ru" aria-pressed="'+(state.lang==="ru")+'">РУС</button><button data-action="language" data-lang="kk" aria-pressed="'+(state.lang==="kk")+'">ҚАЗ</button></div>'+
     hubButton(loggedIn?d.workspace:d.in);
   $("#content").innerHTML='<section class="hub-hero-space"><div class="hub-shell hub-hero"><div><p class="hub-kicker">'+esc(d.demo)+'</p><h1>'+esc(d.hero[0])+'<br><em>'+esc(d.hero[1])+'</em></h1><p class="hub-hero-copy">'+esc(d.intro)+'</p>'+
-    '<div class="hub-hero-actions">'+hubButton(loggedIn?d.workspace:d.in)+'<a class="hub-quiet" href="#hub-preview">'+esc(d.sample)+'</a>'+button(pc().aiOpen,"hubAssistant","hub-quiet")+'</div></div>'+hubPreview()+'</div></section>'+
+    '<div class="hub-hero-actions">'+hubButton(loggedIn?d.workspace:d.in)+'<a class="hub-quiet" href="#hub-preview">'+esc(d.sample)+'</a>'+'<a class="hub-quiet" href="lesson-plan-builder.html" target="_blank" rel="noopener">'+esc(d.constructorLabel)+'</a></div></div>'+hubPreview()+'</div></section>'+
     '<section class="hub-shell hub-section hub-capture" id="hub-observe"><div><h2>'+esc(d.seeTitle)+'</h2><p>'+esc(d.seeLead)+'</p></div>'+captureOptions()+'</section>'+
     '<div class="hub-outcome"><section class="hub-shell hub-section hub-outcome-layout" id="hub-report"><div><h2>'+esc(d.resultTitle)+'</h2><p>'+esc(d.resultLead)+'</p>'+
     '<div class="hub-report-cta">'+reportExampleLink(pc().reportOpen)+'</div>'+reportCardsHome()+'</div>'+
