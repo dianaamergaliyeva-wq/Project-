@@ -140,7 +140,8 @@ function obsView(){
     (state.view==="observation"?button(t.demo,"obsSample","secondary")+button(t.new,"obsNew","plain"):"")+
     button(at().open,"toAnalysis","plain")+'</div>'+
     '<p class="obs-state small" id="obs-state" role="status">'+esc((draft.data.sample?t.sample:t.manual)+(draft.dirty?" · "+t.change:""))+'</p>'+
-    '<div class="space-top">'+cards[state.view](draft.data)+'</div>';
+    (state.view==="indicators"?teacherAnalysisSections():"")+
+    '<div class="space-top"'+(state.view==="indicators"?' id="analysis-indicators"':"")+'>'+cards[state.view](draft.data)+'</div>';
 }
 function observeInput(element){
   if(!observationViews.includes(state.view)||loggedIn!=="teacher")return;

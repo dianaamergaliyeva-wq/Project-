@@ -2,10 +2,12 @@
 
 const teacherWorkspaceCopy={
   ru:{
-    dynamics:"Динамика урока", indicators:"Показатели анализа", chronology:"Приложение А. Хронология",
+    dynamics:"Динамика урока", indicators:"Анализ", chronology:"Приложение А. Хронология",
     material:"Приложение Б. Материалы", report:"Образец аналитического отчёта",
     sections:"Разделы анализа", current:"Выбранный урок",
-    planBuilder:"Конструктор КСП", planBuilderOpen:"Открыть конструктор в новой вкладке",
+    planBuilder:"Конструктор КСП",
+    planBuilderDescription:"Выберите этапы урока, добавьте задания и материалы, затем просмотрите готовый КСП.",
+    planBuilderOpen:"Открыть конструктор", planBuilderClose:"Свернуть конструктор", planBuilderNewTab:"Открыть в новой вкладке",
     sectionNav:"Переход между разделами", back:"Назад", forward:"Вперёд",
     selectAudio:"Выбрать для записи", folderAnalysis:"Анализ урока", editAnalysis:"Перейти к анализу",
     exampleNote:"Образец по уроку биологии «Строение цветка. Виды опыления».",
@@ -23,10 +25,12 @@ const teacherWorkspaceCopy={
     ]
   },
   kk:{
-    dynamics:"Сабақ барысы", indicators:"Талдау көрсеткіштері", chronology:"А қосымшасы. Хронология",
+    dynamics:"Сабақ барысы", indicators:"Талдау", chronology:"А қосымшасы. Хронология",
     material:"Б қосымшасы. Материалдар", report:"Талдамалық есеп үлгісі",
     sections:"Талдау бөлімдері", current:"Таңдалған сабақ",
-    planBuilder:"ҚМЖ құрастырғышы", planBuilderOpen:"Құрастырғышты жаңа қойындыда ашу",
+    planBuilder:"ҚМЖ құрастырғышы",
+    planBuilderDescription:"Сабақ кезеңдерін таңдаңыз, тапсырмалар мен материалдарды қосыңыз, содан кейін дайын ҚМЖ-ны қарап шығыңыз.",
+    planBuilderOpen:"Құрастырғышты ашу", planBuilderClose:"Құрастырғышты жинау", planBuilderNewTab:"Жаңа қойындыда ашу",
     sectionNav:"Бөлімдер арасында өту", back:"Артқа", forward:"Алға",
     selectAudio:"Жазу үшін таңдау", folderAnalysis:"Сабақты талдау", editAnalysis:"Талдауға өту",
     exampleNote:"«Гүлдің құрылысы. Тозаңдану түрлері» биология сабағы бойынша орыс тіліндегі есеп үлгісі.",
@@ -158,19 +162,31 @@ document.addEventListener("toggle",event=>{
   }
 },true);
 
+function teacherAnalysisSections(){
+  const w=tw();
+  return '<section class="card space-top"><h2>'+esc(w.sections)+'</h2><ol class="teacher-sections">'+
+    teacherReportSections().map(([key,icon,label],i)=>{
+      const linkText='<span class="nav-icon" aria-hidden="true">'+icon+'</span>'+
+        '<span><strong>'+esc(label)+'</strong><small>'+esc(w.descriptions[i])+'</small></span>';
+      return '<li>'+(key==="indicators"?'<a href="#analysis-indicators">'+linkText+'</a>':
+        '<button type="button" data-action="navigate" data-view="'+key+'">'+linkText+'</button>')+'</li>';
+    }).join("")+'</ol></section>';
+}
+
 function teacherHome(){
   const t=tx(), w=tw(), z=dl();
-  return '<section class="card teacher-overview"><div><h1>'+esc(rt().teacherTitle)+'</h1>'+
+  return '<div class="teacher-home-layout"><div class="teacher-home-main">'+
+    '<section class="card teacher-overview"><div><h1>'+esc(rt().teacherTitle)+'</h1>'+
     '<p class="teacher-lesson-label">'+esc(w.current)+'</p><p class="teacher-lesson-title">'+esc(currentLessonTitle())+'</p>'+
     '<div class="actions">'+button(at().passport,"navigate","primary",'data-view="passport"')+reportExampleLink(w.report)+'</div></div>'+
     '<div><h2>'+esc(t.checkpoints)+'</h2>'+pointButtons()+'</div></section>'+
-    '<details class="card space-top teacher-plan-builder"><summary><h2>'+esc(w.planBuilder)+'</h2></summary>'+
-    '<div class="actions"><a class="hub-action" href="lesson-plan-builder.html" target="_blank" rel="noopener">'+esc(w.planBuilderOpen)+'</a></div>'+
-    '<iframe src="lesson-plan-builder.html" title="'+esc(w.planBuilder)+'" loading="lazy"></iframe></details>'+
+    '<section class="card space-top teacher-plan-builder" aria-labelledby="teacher-plan-builder-title">'+
+    '<h2 id="teacher-plan-builder-title">'+esc(w.planBuilder)+'</h2><p class="sub">'+esc(w.planBuilderDescription)+'</p>'+
+    '<details><summary class="hub-action"><span class="plan-builder-open">'+esc(w.planBuilderOpen)+'</span>'+
+    '<span class="plan-builder-close">'+esc(w.planBuilderClose)+'</span></summary>'+
+    '<div class="actions"><a href="lesson-plan-builder.html" target="_blank" rel="noopener">'+esc(w.planBuilderNewTab)+'</a></div>'+
+    '<iframe src="lesson-plan-builder.html" title="'+esc(w.planBuilder)+'" loading="lazy"></iframe></details></section>'+
     '<section class="card space-top"><div class="section-head"><div><h2>'+esc(z.audioTitle)+'</h2><p class="sub">'+esc(z.audioLocal)+'</p></div>'+
     newLessonButton()+'</div>'+audioControls()+'</section>'+
-    teacherFolderLibrary()+'<div class="grid space-top"><section class="card"><h2>'+esc(w.sections)+'</h2><ol class="teacher-sections">'+
-    teacherReportSections().map(([key,icon,label],i)=>'<li><button type="button" data-action="navigate" data-view="'+key+'">'+
-      '<span class="nav-icon" aria-hidden="true">'+icon+'</span><span><strong>'+esc(label)+'</strong><small>'+esc(w.descriptions[i])+'</small></span></button></li>').join("")+
-    '</ol></section><div class="stack">'+flow()+'</div></div>';
+    teacherFolderLibrary()+'</div><aside class="teacher-home-workflow">'+flow()+'</aside></div>';
 }

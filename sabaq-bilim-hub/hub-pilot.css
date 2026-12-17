@@ -191,6 +191,15 @@ body.hub-mode{--hub-ink:#211636;--hub-muted:#514567;--hub-paper:#f7f5fc;--hub-ac
 .ustaz-quiz p.ustaz-correct{color:#176348}.ustaz-quiz p.ustaz-retry{color:#8b4d11}
 @media(max-width:670px){.ustaz-intro{align-items:start;flex-direction:column}.ustaz-intro .hub-ai-cta{margin-top:0}.ustaz-cards{grid-template-columns:1fr}}
 
+.teacher-home-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(216px,.32fr);gap:20px}
+.teacher-home-main,.teacher-home-workflow{min-width:0}
+.teacher-home-workflow>.card{position:sticky;top:94px}
+#analysis-indicators{scroll-margin-top:94px}
+@media(max-width:1080px){
+  .teacher-home-layout{grid-template-columns:minmax(0,1fr)}
+  .teacher-home-workflow>.card{position:static}
+}
+
 .teacher-overview{
   display:grid;grid-template-columns:minmax(0,1.4fr) minmax(220px,1fr);align-items:start;gap:22px;
   border-top:4px solid #6946ac;background:linear-gradient(130deg,#faf6ff,#fff 68%);
@@ -200,17 +209,20 @@ body.hub-mode{--hub-ink:#211636;--hub-muted:#514567;--hub-paper:#f7f5fc;--hub-ac
 .teacher-lesson-title{font-weight:730;overflow-wrap:anywhere}
 .teacher-overview .hub-action{font-size:14px;padding:8px 12px;min-height:38px}
 .teacher-sections{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:7px}
-.teacher-sections button{
+.teacher-sections :is(button,a){
   display:flex;align-items:flex-start;gap:10px;width:100%;border:1px solid var(--line);border-radius:9px;
-  background:#faf7ff;color:var(--ink);text-align:start;padding:9px 11px;
+  background:#faf7ff;color:var(--ink);text-align:start;text-decoration:none;padding:9px 11px;
 }
-.teacher-sections button:hover{background:#f0e7ff}
+.teacher-sections :is(button,a):hover{background:#f0e7ff}
 .teacher-sections small{display:block;color:var(--muted);margin-top:2px}
 @media(max-width:760px){.teacher-overview{grid-template-columns:1fr;gap:15px}}
 
-.teacher-plan-builder>summary{cursor:pointer;color:var(--ink)}
-.teacher-plan-builder>summary h2{display:inline;margin:0}
-.teacher-plan-builder>summary:focus-visible{outline:2px solid #5c35a4;outline-offset:5px;border-radius:4px}
+.teacher-plan-builder>details{margin-top:12px}
+.teacher-plan-builder summary{cursor:pointer;list-style:none}
+.teacher-plan-builder summary::-webkit-details-marker{display:none}
+.teacher-plan-builder summary:focus-visible{outline:2px solid #5c35a4;outline-offset:3px}
+.teacher-plan-builder details:not([open]) .plan-builder-close,
+.teacher-plan-builder details[open] .plan-builder-open{display:none}
 .teacher-plan-builder iframe{
   display:block;width:100%;height:clamp(420px,76vh,900px);border:1px solid var(--line);border-radius:10px;background:#fff;
 }
