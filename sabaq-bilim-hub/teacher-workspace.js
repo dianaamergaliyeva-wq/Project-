@@ -4,7 +4,7 @@ const teacherWorkspaceCopy={
   ru:{
     dynamics:"Динамика урока", indicators:"Анализ", chronology:"Приложение А. Хронология",
     material:"Приложение Б. Материалы", report:"Образец аналитического отчёта",
-    analyticalReport:"Аналитический отчёт", selectedReportSections:"Разделы выбранного урока",
+    analyticalReport:"Аналитический отчёт", selectedReportSections:"Разделы выбранного урока", reportContentsTitle:"Все пункты отчёта",
     reportContents:[
       ["Паспорт урока","Тема, класс и сведения об участниках."],
       ["Статистика","Сводные данные наблюдения."],
@@ -12,7 +12,9 @@ const teacherWorkspaceCopy={
       ["Методический анализ","Оценка по восьми направлениям."],
       ["Выводы и рекомендации ИИ","Практические шаги для развития."]
     ],
-    sections:"Разделы анализа", current:"Выбранный урок",
+    current:"Выбранный урок", uploadedLessons:"Загруженные уроки",
+    noUploadedLessons:"После загрузки ZIP с материалами здесь появится тема урока.",
+    overviewAnalysis:"Откройте отчёт и результаты наблюдения по выбранному уроку.", editObservations:"Редактировать наблюдения",
     planBuilder:"Конструктор КСП",
     planBuilderDescription:"Выберите этапы урока, добавьте задания и материалы, затем просмотрите готовый КСП.",
     planBuilderOpen:"Открыть конструктор", planBuilderClose:"Свернуть конструктор", planBuilderNewTab:"Открыть в новой вкладке",
@@ -22,20 +24,12 @@ const teacherWorkspaceCopy={
     openExample:"Открыть образец в новой вкладке", lessonAnalysis:"Анализ выбранного урока",
     savedReport:"Показать сохранённый отчёт",
     folderReport:"Аналитический отчёт урока", draftReport:"Черновик отчёта",
-    emptyAnalysis:"Добавьте наблюдения или подтвердите расшифровку и сформируйте рекомендации. Показатели появятся после сохранения данных.",
-    descriptions:[
-      "Тема, предмет, класс, дата и присутствие.",
-      "Этапы урока, время речи, формы работы и вопросы.",
-      "Восемь разделов оценки, наблюдения и результаты учащихся.",
-      "Сильные стороны, приоритеты развития и план следующего урока.",
-      "Ключевые события с отметками времени.",
-      "КСП, файлы урока, аудиозапись и расшифровка."
-    ]
+    emptyAnalysis:"Добавьте наблюдения или подтвердите расшифровку и сформируйте рекомендации. Показатели появятся после сохранения данных."
   },
   kk:{
     dynamics:"Сабақ барысы", indicators:"Талдау", chronology:"А қосымшасы. Хронология",
     material:"Б қосымшасы. Материалдар", report:"Талдамалық есеп үлгісі",
-    analyticalReport:"Талдамалық есеп", selectedReportSections:"Таңдалған сабақтың бөлімдері",
+    analyticalReport:"Талдамалық есеп", selectedReportSections:"Таңдалған сабақтың бөлімдері", reportContentsTitle:"Есептің барлық тармағы",
     reportContents:[
       ["Сабақ паспорты","Тақырып, сынып және қатысушылар туралы мәлімет."],
       ["Статистика","Бақылау деректерінің жиынтығы."],
@@ -43,7 +37,9 @@ const teacherWorkspaceCopy={
       ["Әдістемелік талдау","Сегіз бағыт бойынша бағалау."],
       ["ЖИ қорытындылары мен ұсынымдары","Дамуға арналған практикалық қадамдар."]
     ],
-    sections:"Талдау бөлімдері", current:"Таңдалған сабақ",
+    current:"Таңдалған сабақ", uploadedLessons:"Жүктелген сабақтар",
+    noUploadedLessons:"Материалдары бар ZIP файлын жүктеген соң, сабақ тақырыбы осы жерде көрсетіледі.",
+    overviewAnalysis:"Таңдалған сабақтың есебін және бақылау нәтижелерін ашыңыз.", editObservations:"Бақылау деректерін өңдеу",
     planBuilder:"ҚМЖ құрастырғышы",
     planBuilderDescription:"Сабақ кезеңдерін таңдаңыз, тапсырмалар мен материалдарды қосыңыз, содан кейін дайын ҚМЖ-ны қарап шығыңыз.",
     planBuilderOpen:"Құрастырғышты ашу", planBuilderClose:"Құрастырғышты жинау", planBuilderNewTab:"Жаңа қойындыда ашу",
@@ -53,19 +49,11 @@ const teacherWorkspaceCopy={
     openExample:"Үлгіні жаңа қойындыда ашу", lessonAnalysis:"Таңдалған сабақты талдау",
     savedReport:"Сақталған есепті көрсету",
     folderReport:"Сабақтың талдамалық есебі", draftReport:"Есеп нобайы",
-    emptyAnalysis:"Бақылауды қосыңыз немесе аудиомәтінді бекітіп, ұсынымдар дайындаңыз. Көрсеткіштер деректерді сақтағаннан кейін пайда болады.",
-    descriptions:[
-      "Тақырып, пән, сынып, күн және қатысу.",
-      "Сабақ кезеңдері, сөйлеу уақыты, жұмыс түрлері мен сұрақтар.",
-      "Бағалаудың сегіз бөлімі, бақылаулар мен оқушылардың нәтижелері.",
-      "Күшті тұстар, даму басымдықтары және келесі сабақтың жоспары.",
-      "Уақыты көрсетілген маңызды оқиғалар.",
-      "ҚМЖ, сабақ файлдары, аудиожазба және аудиомәтін."
-    ]
+    emptyAnalysis:"Бақылауды қосыңыз немесе аудиомәтінді бекітіп, ұсынымдар дайындаңыз. Көрсеткіштер деректерді сақтағаннан кейін пайда болады."
   }
 };
 const tw=()=>teacherWorkspaceCopy[state.lang];
-const observationViews=["passport","observation","indicators","chronology"];
+const observationViews=["passport","observation","observation-details","chronology"];
 
 function teacherReportSections(){
   const t=tw();
@@ -97,6 +85,7 @@ function currentLessonTitle(){
 }
 
 function observationHeading(){
+  if(state.view==="observation-details")return tw().editObservations;
   return teacherReportSections().find(([view])=>view===state.view)?.[2]??tw().dynamics;
 }
 
@@ -179,32 +168,47 @@ document.addEventListener("toggle",event=>{
   }
 },true);
 
-function teacherAnalysisSections(){
-  const w=tw();
-  return '<section class="card space-top"><h2>'+esc(w.sections)+'</h2><ol class="teacher-sections">'+
-    teacherReportSections().slice(0,3).map(([key,icon,label],i)=>{
-      const linkText='<span class="nav-icon" aria-hidden="true">'+icon+'</span>'+
-        '<span><strong>'+esc(label)+'</strong><small>'+esc(w.descriptions[i])+'</small></span>';
-      return '<li>'+(key==="indicators"?'<a href="#analysis-indicators">'+linkText+'</a>':
-        '<button type="button" data-action="navigate" data-view="'+key+'">'+linkText+'</button>')+'</li>';
-    }).join("")+'</ol></section>';
-}
-
 function teacherAnalysisReport(){
   const w=tw();
-  const anchors=["overview","overview","dynamics","section-1","assessment"];
+  const anchors=["report-passport","report-statistics","report-activity","section-1","assessment"];
   const icons=["▤","▥","↗","◉","✧"];
   const reportLinks=w.reportContents.map(([title,description],i)=>
     '<li><a href="'+reportExampleFile+'#'+anchors[i]+'" target="_blank" rel="noopener"><span class="nav-icon" aria-hidden="true">'+icons[i]+'</span>'+
     '<span><strong>'+esc(title)+'</strong><small>'+esc(description)+'</small></span></a></li>'
   ).join("");
-  const selectedLinks=teacherReportSections().slice(3).map(([view,,label])=>
+  const contents=[
+    ["overview",w.reportContents[0][0]],["dynamics",w.dynamics],
+    ...schoolRubric.map(({title},i)=>["section-"+(i+1),(i+1)+". "+school(title)]),
+    ["assessment",sr().conclusion],["chronology",w.chronology],["materials",w.material]
+  ];
+  const allLinks=contents.map(([id,label])=>
+    '<li><a href="'+reportExampleFile+'#'+id+'" target="_blank" rel="noopener">'+esc(label)+'</a></li>'
+  ).join("");
+  const selectedLinks=teacherReportSections().filter(([view])=>view!=="indicators").map(([view,,label])=>
     button(label,"navigate","secondary",'data-view="'+view+'"')
   ).join("");
   return '<section class="card space-top teacher-analysis-report" aria-labelledby="teacher-analysis-report-title">'+
     '<h2 id="teacher-analysis-report-title">'+esc(w.analyticalReport)+'</h2><p class="sub">'+esc(w.exampleNote)+'</p>'+
     '<div class="teacher-report-showcase"><ul class="teacher-sections">'+reportLinks+'</ul>'+reportExamplePreview(w.openExample)+
-    '</div><div class="teacher-report-selected"><h3>'+esc(w.selectedReportSections)+'</h3><div class="actions">'+selectedLinks+'</div></div></section>';
+    '</div><details class="teacher-report-contents"><summary>'+esc(w.reportContentsTitle)+'</summary><ul>'+allLinks+'</ul></details>'+
+    '<div class="teacher-report-selected"><h3>'+esc(w.selectedReportSections)+'</h3><div class="actions">'+selectedLinks+'</div></div></section>';
+}
+
+function teacherAnalysisPage(){
+  const w=tw(),folder=currentFolder(),d=record();
+  const observation=folder?.observation,report=obsSnapshot(observation),learners=observation?.learners??[];
+  const topic=currentLessonTitle();
+  return section(w.indicators,topic)+teacherAnalysisReport()+
+    (report||d.result||learners.length?'<section class="card space-top">'+
+      analyticsReport(topic,report,d.result?.rows,{learners,notes:observation?.schoolRatings})+'</section>':"");
+}
+
+function teacherUploadedLessons(){
+  const w=tw(),folders=[...lessonFolders.values()].filter(folder=>folder.zip).sort((a,b)=>a.id-b.id);
+  return '<div class="teacher-uploaded-lessons"><h3>'+esc(w.uploadedLessons)+'</h3>'+
+    (folders.length?'<ul class="file-list">'+folders.map(folder=>
+      '<li>'+button(folderName(folder.id,folder.topic),"openFolder","folder-link",'data-lesson="'+folder.id+'"')+'</li>'
+    ).join("")+'</ul>':'<p class="sub">'+esc(w.noUploadedLessons)+'</p>')+'</div>';
 }
 
 function teacherHome(){
@@ -212,7 +216,7 @@ function teacherHome(){
   return '<div class="teacher-home-layout"><div class="teacher-home-main">'+
     '<section class="card teacher-overview"><div><h1>'+esc(rt().teacherTitle)+'</h1>'+
     '<p class="teacher-lesson-label">'+esc(w.current)+'</p><p class="teacher-lesson-title">'+esc(currentLessonTitle())+'</p>'+
-    '<div class="actions">'+button(at().passport,"navigate","primary",'data-view="passport"')+reportExampleLink(w.report)+'</div></div>'+
+    teacherUploadedLessons()+'</div>'+
     '<div><h2>'+esc(t.checkpoints)+'</h2>'+pointButtons()+'</div></section>'+
     '<section class="card space-top teacher-plan-builder" aria-labelledby="teacher-plan-builder-title">'+
     '<h2 id="teacher-plan-builder-title">'+esc(w.planBuilder)+'</h2><p class="sub">'+esc(w.planBuilderDescription)+'</p>'+
@@ -222,5 +226,7 @@ function teacherHome(){
     '<iframe src="lesson-plan-builder.html" title="'+esc(w.planBuilder)+'" loading="lazy"></iframe></details></section>'+
     '<section class="card space-top"><div class="section-head"><div><h2>'+esc(z.audioTitle)+'</h2><p class="sub">'+esc(z.audioLocal)+'</p></div>'+
     newLessonButton()+'</div>'+audioControls()+'</section>'+
-    teacherFolderLibrary()+'</div><aside class="teacher-home-workflow">'+flow()+'</aside></div>';
+    teacherFolderLibrary()+'<section class="card space-top"><h2>'+esc(w.indicators)+'</h2><p class="sub">'+esc(w.overviewAnalysis)+'</p>'+
+    '<div class="actions">'+button(at().open,"navigate","primary",'data-view="indicators"')+'</div></section>'+
+    '</div><aside class="teacher-home-workflow">'+flow()+'</aside></div>';
 }

@@ -134,14 +134,14 @@ function obsIndicators(data){
 
 function obsView(){
   const t=ot(), draft=observationDraft();
-  const cards={passport:schoolPassportEditor, observation:obsDynamics, indicators:obsIndicators, chronology:analyticsEventEditor};
+  const cards={passport:schoolPassportEditor, observation:obsDynamics, "observation-details":obsIndicators, chronology:analyticsEventEditor};
   return section(observationHeading(),currentLessonTitle())+
     '<div class="actions">'+button(t.save,"obsSave")+
-    (state.view==="observation"?button(t.demo,"obsSample","secondary")+button(t.new,"obsNew","plain"):"")+
-    (state.view==="indicators"?"":button(at().open,"toAnalysis","plain"))+'</div>'+
+    (state.view==="observation"?button(t.demo,"obsSample","secondary")+button(t.new,"obsNew","plain")+
+      button(tw().editObservations,"navigate","plain",'data-view="observation-details"'):"")+
+    button(at().open,"navigate","plain",'data-view="indicators"')+'</div>'+
     '<p class="obs-state small" id="obs-state" role="status">'+esc((draft.data.sample?t.sample:t.manual)+(draft.dirty?" · "+t.change:""))+'</p>'+
-    (state.view==="indicators"?teacherAnalysisSections()+teacherAnalysisReport():"")+
-    '<div class="space-top"'+(state.view==="indicators"?' id="analysis-indicators"':"")+'>'+cards[state.view](draft.data)+'</div>';
+    '<div class="space-top">'+cards[state.view](draft.data)+'</div>';
 }
 function observeInput(element){
   if(!observationViews.includes(state.view)||loggedIn!=="teacher")return;
@@ -177,8 +177,8 @@ async function storeObservation(){
   if(data.events?.some(item=>eventSeconds(item.time)===null)){if(state.view!=="chronology")go("chronology");toast(at().eventError);return;}
   data.subject=(data.subject??"").trim();
   data.grade=(data.grade??"").trim();
-  if(readGrowthOutcome(data)===false){if(state.view!=="indicators")go("indicators");toast(gt().invalid);return;}
-  if(!validateReportLearners(data.learners??[])){if(state.view!=="indicators")go("indicators");toast(rvt().invalid);return;}
+  if(readGrowthOutcome(data)===false){if(state.view!=="observation-details")go("observation-details");toast(gt().invalid);return;}
+  if(!validateReportLearners(data.learners??[])){if(state.view!=="observation-details")go("observation-details");toast(rvt().invalid);return;}
   if(!schoolPassportValid(data)){if(state.view!=="passport")go("passport");toast(sr().classError);return;}
   const topicChanged=enteredTopic&&enteredTopic!==currentFolder()?.topic;
   if(!topicChanged&&!obsSnapshot(data)&&!data.learners?.length&&!data.note.trim()&&!data.adjustment.trim()&&!Object.values(data.schoolRatings??{}).some(item=>item.note?.trim())){toast(t.emptyError);return;}
