@@ -208,6 +208,13 @@ body.hub-mode{--hub-ink:#211636;--hub-muted:#514567;--hub-paper:#f7f5fc;--hub-ac
 .teacher-sections small{display:block;color:var(--muted);margin-top:2px}
 @media(max-width:760px){.teacher-overview{grid-template-columns:1fr;gap:15px}}
 
+.teacher-plan-builder>summary{cursor:pointer;color:var(--ink)}
+.teacher-plan-builder>summary h2{display:inline;margin:0}
+.teacher-plan-builder>summary:focus-visible{outline:2px solid #5c35a4;outline-offset:5px;border-radius:4px}
+.teacher-plan-builder iframe{
+  display:block;width:100%;height:clamp(420px,76vh,900px);border:1px solid var(--line);border-radius:10px;background:#fff;
+}
+
 .teacher-folder-library{margin-top:20px}
 .teacher-folder-library .section-head{align-items:center;flex-wrap:wrap}
 .teacher-lesson-folder,.teacher-folder-analysis{border:1px solid var(--line);border-radius:11px;background:#faf7ff}
