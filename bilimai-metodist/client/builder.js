@@ -17,7 +17,7 @@ const presets={
 'Лист оценивания':['Участник или команда','Критерии и баллы','Итоговая оценка'],
 'Диплом':['ФИО награждаемого','Место и номинация','Основание награждения'],
 'Материалы для публикации сборника':['Автор и организация','Название и аннотация','Ссылка на рукопись']}
-const mainKinds=['Сертификат','Справка','Протокол','Отчёт','Пресс-релиз']
+const mainKinds=['Сертификат','Справка','Протокол','Отчёт','Пресс-релиз','Положение']
 const kinds=[...mainKinds,...Object.keys(presets).filter(k=>!mainKinds.includes(k))]
 const key=()=>scopeKey('bilim-template-v1'),read=()=>JSON.parse(localStorage.getItem(key())||'{}')
 let docGroup,ev,kind,values,stored=true
@@ -80,8 +80,8 @@ let a=document.createElement('a');a.download=display(kind)+' '+values.date+'.doc
 function catalog(){
 app.innerHTML=`<div class="flow docCatalog"><div class=between><div><h1>Конструктор документов</h1><small>Выберите тип документа, чтобы открыть шаблон.</small></div><button class=primary onclick="orderStudio.upload()">Загрузить шаблон</button></div>
 <div class=box><label>Мероприятие из годового плана<select id=docSelect><option value=0>Заполнить вручную</option>${aiList().map(e=>`<option value="${e.id}">${esc(e.title)} · ${short(e.date)}</option>`).join('')}</select></label></div>
-<div id=userTemplates class=box></div><div class=typeGrid>${mainKinds.map((v,i)=>`<button class="box kindTile" onclick="orderStudio.create(${i})"><span class=ico style="background:${bg[i]};color:${colors[i]}">${icon([12,13,1,4,3][i])}</span><strong>${['Сертификаты','Справки','Протоколы','Отчёты','Пресс-релиз'][i]}</strong><small>${['Генератор PDF по списку','Выводы и рекомендации','Решения и поручения','По итогам мероприятия','Новость для публикации'][i]}</small></button>`).join('')}</div>
-<div class=box><h2>Другие шаблоны</h2><div class=moreDocs>${kinds.slice(5).map((v,i)=>button(icon(13)+v,'orderStudio.create('+(i+5)+')')).join('')}</div></div>
+<div id=userTemplates class=box></div><div class=typeGrid>${mainKinds.map((v,i)=>`<button class="box kindTile" onclick="orderStudio.create(${i})"><span class=ico style="background:${bg[i]||'#e1f4fc'};color:${colors[i]||'#067699'}">${icon([12,13,1,4,3,5][i])}</span><strong>${['Сертификаты','Справки','Протоколы','Отчёты','Пресс-релиз','Положение'][i]}</strong><small>${['Генератор PDF по списку','Выводы и рекомендации','Решения и поручения','По итогам мероприятия','Новость для публикации','Условия и критерии участия'][i]}</small></button>`).join('')}</div>
+<div class=box><h2>Другие шаблоны</h2><div class=moreDocs>${kinds.slice(mainKinds.length).map((v,i)=>button(icon(13)+v,'orderStudio.create('+(i+mainKinds.length)+')')).join('')}</div></div>
 <div id=docShelf class=box></div></div>`;shelf();uploads.library()
 }
 function create(i){if(i===0)return certificates.open(+document.getElementById('docSelect').value);open(+document.getElementById('docSelect').value,kinds[i])}
