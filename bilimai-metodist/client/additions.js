@@ -60,12 +60,12 @@ if(!doc)throw Error('Не найден текст документа Word.')
 return [...doc.getElementsByTagNameNS('*','p')].map(p=>[...p.getElementsByTagNameNS('*','t')].map(t=>t.textContent).join('')).join('\n')
 }
 async function extract(file){
-if(file.size>8*1024*1024)throw Error('Размер файла больше 8 МБ.')
+if(file.size>20*1024*1024)throw Error('Размер файла больше 20 МБ.')
 const ext=file.name.split('.').pop().toLowerCase()
 if(ext==='txt')return file.text()
 if(ext==='docx')return wordText(await file.arrayBuffer())
 if(ext!=='pdf')throw Error('Выберите DOCX, PDF или TXT.')
-const pdf=await import('./pdf-lib.js');pdf.GlobalWorkerOptions.workerSrc='/pdf-worker.js'
+const pdf=await import('./pdf-lib.js');pdf.GlobalWorkerOptions.workerSrc=new URL('./pdf-worker.js',document.baseURI).href
 const doc=await pdf.getDocument({data:await file.arrayBuffer(),isEvalSupported:false,disableFontFace:true}).promise
 try{if(doc.numPages>50)throw Error('Выберите PDF до 50 страниц.')
 let result=[]
@@ -78,10 +78,10 @@ if(!read().length)return
 root.innerHTML='<h2>Загруженные шаблоны</h2><div class=moreDocs></div>'
 for(let t of read()){
 let b=document.createElement('button');b.textContent=t.name+' · '+t.type;b.onclick=()=>orderStudio.useTemplate(t.id);root.lastChild.append(b)}}
-function upload(kinds){
+function upload(kinds,initial='Приказ'){
 const box=document.createElement('dialog');document.body.append(box)
-box.innerHTML=`<div class=between><h2>Загрузить шаблон</h2><button type=button>Закрыть</button></div><form class=uploadForm><label>Файл до 8 МБ<input required type=file accept=".docx,.txt,.pdf"></label><small>DOCX, текстовый PDF или TXT. Импортируется текст без оформления, изображений и структуры таблиц. Сканированные страницы не распознаются.</small>
-<label>Название шаблона<input required name=label maxlength=100></label><label>Тип документа<select name=category>${opts(kinds,'Приказ')}</select></label>
+box.innerHTML=`<div class=between><h2>Загрузить шаблон</h2><button type=button>Закрыть</button></div><form class=uploadForm><label>Файл до 20 МБ<input required type=file accept=".docx,.txt,.pdf"></label><small>DOCX, текстовый PDF или TXT. Импортируется текст без оформления, изображений и структуры таблиц. Сканированные страницы не распознаются.</small>
+<label>Название шаблона<input required name=label maxlength=100></label><label>Тип документа<select name=category>${opts(kinds,initial)}</select></label>
 <label>Текст шаблона<textarea required rows=8 maxlength=70000></textarea></label><small>Поставьте курсор в нужное место и выберите поле для автозаполнения.</small><div class="flex wrap"></div><div role=status></div><button class=primary>Сохранить шаблон</button></form>`
 box.querySelector('button').onclick=()=>box.close();box.onclose=()=>box.remove()
 const f=box.querySelector('form'),file=f.querySelector('[type=file]'),body=f.querySelector('textarea'),msg=f.querySelector('[role=status]'),save=f.querySelector('.primary')

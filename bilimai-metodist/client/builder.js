@@ -42,12 +42,14 @@ const pair=(a,b)=>'<div class=pairDoc>'+a+b+'</div>'
 dialog.innerHTML=`<div class=barDoc><h2>Конструктор документов</h2><button aria-label="Закрыть конструктор" class=plain>${icon(10)}</button></div>
 <div class=docColumns><form><label>Тип документа<select id=templateKind>${opts(kinds,kind)}${uploads.read().map(t=>`<option value="${esc(t.id)}" ${kind===t.id?'selected':''}>${esc(t.name)} · ${esc(t.type)}</option>`).join('')}</select></label>
 <label>Мероприятие из годового плана<select id=templateEvent><option value=0>Заполнить вручную</option>${aiList().map(x=>`<option value="${x.id}" ${ev===x.id?'selected':''}>${esc(x.title)} · ${short(x.date)}</option>`).join('')}</select></label>
+${kind==='Положение'||tpl?.type==='Положение'?'<div><button type=button class=attendBtn id=regUpload>Загрузить положение</button><small>DOCX, текстовый PDF или TXT · до 20 МБ</small></div>':''}
 ${field('org','Наименование организации')}${pair(field('date','Дата документа','date'),field('num','Номер документа'))}
 ${field('city','Населённый пункт')}${field('type','Вид мероприятия')}${field('title','Название мероприятия')}${pair(field('day','Дата проведения','date'),field('time','Время','time'))}${field('place','Место или ссылка')}${field('owner','Ответственный')}
 ${tpl?field('body','Текст шаблона','area'):presets[kind].map((v,i)=>field('abc'[i],v,i===1?'area':'text')).join('')}
 ${pair(field('post','Должность'),field('person','ФИО подписанта'))}</form>
 <div class=previewDoc><div class=eyebrowDoc>Предпросмотр · Учебный шаблон</div><article></article></div></div>
 <div class="barDoc bottomDoc"><span role=status>${saved?'Сохранено в этом браузере':'Новый документ'}</span><div class="flex wrap"><button id=printDoc>Печать</button><button id=wordDoc>Скачать Word</button><button class=primary id=saveDoc>Сохранить черновик</button></div></div>`
+if(q('#regUpload'))q('#regUpload').onclick=()=>{if(!stored)saveDoc();uploads.upload(kinds,'Положение')}
 q('form').onsubmit=e=>e.preventDefault()
 q('form').oninput=e=>{if(!e.target.name)return;values[e.target.name]=e.target.value;stored=false;q('[role=status]').textContent='Есть изменения';preview()}
 q('#templateKind').onchange=e=>{if(!stored)saveDoc();kind=e.target.value;loadDoc()}
