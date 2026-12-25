@@ -20,7 +20,17 @@ const pct=(a,b)=>b?fmtN(100*a/b)+'%':'—'
 const colors=['#355bea','#12a68b','#8656d8','#db9329','#398acd','#7586a7']
 const nav=()=>mode?'':`<div class=statTabs>${tabs.map((x,i)=>`<button aria-pressed="${tab===i}" onclick="schoolStats.open(${i})">${x}</button>`).join('')}</div>`
 const metrics=items=>`<div class=schoolMetrics>${items.map(([label,n,sub],i)=>`<div class=box style="--tone:${colors[i]}"><small>${label}</small><strong>${fmtN(n)}</strong><span>${sub||''}</span></div>`).join('')}</div>`
-const chart=(heading,items,den,foot='')=>`<div class="box schoolChart"><h2>${heading}</h2>${items.map(([name,n],i)=>`<div class=statBar><div><span>${esc(name)}</span><b>${fmtN(n)}${den!=null?' · '+pct(n,den):''}</b></div><div><i style="width:${100*n/(den??Math.max(...items.map(x=>x[1])))||0}%;background:${colors[i%6]}"></i></div></div>`).join('')}${foot?'<small>'+foot+'</small>':''}</div>`
+const chart=(heading,items,den,foot='')=>`<div class="box schoolChart"><h2>${heading}</h2>${items.map(([name,n],i)=>`<div class=schoolMeasure><div><span>${esc(name)}</span><b>${fmtN(n)}${den!=null?' · '+pct(n,den):''}</b></div><div><i style="width:${100*n/(den??Math.max(...items.map(x=>x[1])))||0}%;background:${colors[i%6]}"></i></div></div>`).join('')}${foot?'<small>'+foot+'</small>':''}</div>`
+function columns(title,items){
+const max=Math.max(1,...items.map(x=>x[1]))
+const unit=10**Math.floor(Math.log10(max/4))
+const step=Math.max(1,Math.ceil(max/4/unit)*unit)
+const top=4*step
+return `<div class="box schoolChart"><h2>${title}</h2><div class=schoolPlot role=group aria-label="${esc(title)}">
+<div class=schoolScale aria-hidden=true>${[4,3,2,1,0].map(n=>`<span>${fmtN(step*n)}</span>`).join('')}</div>
+<div class=schoolColumns>${items.map(([name,n],i)=>`<div class=schoolColumn title="${esc(name)} · ${fmtN(n)}"><div style="height:${n/top*100}%;background:${colors[i%colors.length]}"><b>${fmtN(n)}</b></div><span>${esc(name)}</span></div>`).join('')}</div>
+</div></div>`
+}
 function open(i){tab=i;insights.repaint()}
 function view(rows){source=rows
 const ds=data(),ids=ds.map((_,i)=>i).filter(i=>schoolId<0||schoolId===i)
@@ -31,7 +41,7 @@ const grid=(title,head,fn,note='')=>`<div class="box schoolTable"><h2>${title}</
 let body=''
 if(tab===1){
 body=metrics([['Ученики',a[0],ids.length+' шк.'],['Классы-комплекты',a[1],a[1]?fmtN(a[0]/a[1])+' уч. на класс':''],['Учебные кабинеты',a[2],'Включая лаборатории'],['Спортзалы',a[3],'Отдельно от кабинетов']])+
-`<div class=resultPair>${chart('Ученики по школам',by(d=>d[0][0]))}${chart('Оборудование и помещения',groups[0].slice(4).map((x,i)=>[x,a[i+4]]))}</div>`+
+`<div class=resultPair>${columns('Ученики по школам',by(d=>d[0][0]))}${columns('Оборудование и помещения',groups[0].slice(4).map((x,i)=>[x,a[i+4]]))}</div>`+
 grid('Контингент и помещения',groups[0].slice(0,4),d=>d[0].slice(0,4))+grid('Оснащение и медиаподдержка',[...groups[0].slice(4),'Мобилограф'],d=>[...d[0].slice(4),d[3]?'Есть':'Нет'])
 }
 if(tab===2){
