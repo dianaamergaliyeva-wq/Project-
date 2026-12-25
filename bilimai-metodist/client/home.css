@@ -78,3 +78,17 @@
 header:has(.extraCreate){height:auto;min-height:76px;flex-wrap:wrap;padding-block:10px}
 .extraCreate{white-space:nowrap}
 @media(max-width:720px){header .extraCreate{flex:1 0 100%;justify-content:center}#app .between:has(>button.primary){flex-wrap:wrap}}
+
+
+#writer .videoPicker[hidden],.videoPicker [hidden]{display:none!important}
+.videoPicker{background:#f5f8ff;border:1px solid #dce5fc;padding:13px;border-radius:11px;min-width:0;font-size:14px}
+.videoHead,.videoHead>div,.videoActions,.videoCreate{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+.videoHead{justify-content:space-between}
+.videoPicker button{padding:8px 11px;font-size:14px}
+.videoPicker [aria-pressed=true],.videoPicker [data-build]{color:#fff;background:#345aec;border-color:#345aec}
+.videoPicker [data-room]{display:grid;gap:10px;margin-top:12px}
+.videoPicker a,.joinRoom{font-weight:600;color:#254ac8;text-decoration:underline;text-underline-offset:3px}
+.videoPicker small{margin:0;line-height:1.4}
+.videoPicker [role=status]{color:#25478a;line-height:1.4}
+.videoPicker [role=status]:empty{display:none}
+.videoPicker button:disabled{opacity:.55;cursor:default}

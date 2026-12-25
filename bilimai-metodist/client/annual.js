@@ -24,7 +24,7 @@ const notices=()=>annual.flatMap(e=>e.messages.map(m=>({e,m}))).sort((a,b)=>b.m.
 const received=()=>notices().filter(({m})=>m.target==="area"?m.region===district&&m.to.includes(mailArea):!m.target&&m.to.includes(district))
 const newCount=()=>received().filter(({m})=>!m.read.includes(readIndex(m))).length
 const moveAI=i=>{aiPage=i;go(8)}
-const fullAI=e=>when(e)+(e.endTime?"–"+esc(e.endTime):"")+' · '+esc(e.place)
+const fullAI=e=>when(e)+(e.endTime?"–"+esc(e.endTime):"")+' · '+meetingPlace(e.place)
 const aiInfo=e=>`<strong>${esc(e.title)}</strong><small>${esc(e.type)} · ${fullAI(e)}</small>`
 function expert(){
 frame(0)
@@ -50,7 +50,7 @@ dialogAI(id?'Карточка мероприятия':'Создать мероп
 if(submitter?.id==='makeQR')queueMicrotask(()=>checkin.show(e.id))
 else if(e.qrKey)checkin.sync(e).catch(()=>alert('Изменения сохранены в плане. Откройте «QR и участники» для синхронизации.'))})
 planTools.hook(e);dlg.querySelector('.actions').insertAdjacentHTML('beforeend','<button type=submit id=makeQR>'+(e.qrKey?'Сохранить и открыть QR':'Сохранить и сгенерировать QR-код')+'</button>')
-mailControl(e);if(!learner)teacherSchedule(e)
+mailControl(e);if(!learner)teacherSchedule(e);conferencePicker()
 }
 function sendAI(id){let e=findAI(id)
 dialogAI('Уведомить методистов',`<p>${aiInfo(e)}</p>${postedDocs(e)}<label>Сообщение<textarea name=msg required>Приглашаем методистов отделов образования принять участие в мероприятии. ${esc(e.description)}</textarea></label><p><b>Методисты отделов образования РК</b></p><label class=checkAI><input type=checkbox onchange="this.form.querySelectorAll('[name=region]').forEach(b=>b.checked=this.checked)" id=everyAI>Вся Республика Казахстан</label><div class=regionAI>${regions.map((v,i)=>`<label class=checkAI><input type=checkbox name=region value="${i}" onchange="everyAI.checked=this.form.querySelectorAll('[name=region]:checked').length===20">${v}</label>`).join('')}</div><small>Деморассылка внутри браузера. Внешние сообщения не отправляются.</small><p role=alert id=alertAI></p>`,'Отправить уведомление',fd=>{let to=fd.getAll('region').map(Number);if(!to.length||!fd.get('msg').trim()){alertAI.textContent='Выберите регион и заполните сообщение.';return false}e.messages.push({id:Date.now(),docs:e.docs||[],to,read:[],msg:fd.get('msg'),snapshot:{title:e.title,type:e.type,date:e.date,time:e.time,endTime:e.endTime,place:e.place}});district=to[0];localStorage.bilimRegion=district;aiPage=2})}
@@ -73,4 +73,92 @@ ${subset.map(aiRow).join('')||'<p>В этой категории пока нет
 <div class=cal>${'Пн Вт Ср Чт Пт Сб Вс'.split(' ').map(s=>'<small>'+s+'</small>').join('')}${'<i></i>'.repeat((first.getDay()+6)%7)}${Array.from({length:days},(_,i)=>{let d=p+'-'+pad(i+1);return button(i+1,"focusDay='"+d+"';render()",'day '+(d===focusDay?'sel ':'')+(list.some(e=>e.date===d)?'dot':''))}).join('')}</div><hr><h3>${short(focusDay)}</h3>${chosen.map(e=>button('<b class=blue>'+e.time+'</b>'+esc(e.title),'editAI('+e.id+')','mini')).join('')||'<small>На этот день мероприятий нет</small>'}
 ${button(icon(6)+'Добавить на эту дату','editAI()','plain link addDay')}</div>
 <div class=box><div class=between><h3>Выполнение плана</h3><b class=blue>${percent}%</b></div><div class=bar><div style="width:${percent}%"></div></div><small>Проведено мероприятий — ${completed} из ${list.length}</small></div></div></div>`
+}
+
+function conferenceURL(value,provider=''){
+const input=String(value||'').trim()
+for(const match of input.matchAll(/https:\/\/[^\s<>"«»]+/gi)){
+try{
+let url=new URL(match[0].replace(/[.,;)\]]+$/,''))
+if(url.username||url.password||url.port)continue
+if(provider!=='zoom'&&url.hostname==='meet.google.com'&&/^\/[a-z]{3}-[a-z]{4}-[a-z]{3}\/?$/i.test(url.pathname))return url.origin+url.pathname.toLowerCase().replace(/\/$/,'')
+if(provider!=='meet'&&/(^|\.)zoom\.(us|com)$/.test(url.hostname)&&/^\/(?:j\/\d{9,11}|my\/[\w.-]+)\/?$/.test(url.pathname)){
+const pwd=url.searchParams.get('pwd')
+return url.origin+url.pathname+(pwd?'?'+new URLSearchParams({pwd}):'')
+}
+}catch{}
+}
+if(provider==='zoom'&&/^\d{9,11}$/.test(input.replace(/[\s-]/g,'')))return 'https://zoom.us/j/'+input.replace(/[\s-]/g,'')
+if(provider==='meet'&&/^[a-z]{3}-?[a-z]{4}-?[a-z]{3}$/i.test(input))return 'https://meet.google.com/'+input.toLowerCase().replaceAll('-','').replace(/^(.{3})(.{4})(.{3})$/,'$1-$2-$3')
+return ''
+}
+function meetingPlace(place){
+const url=conferenceURL(place)
+return url&&String(place).trim().startsWith('https://')?`<a class=joinRoom href="${esc(url)}" target="_blank" rel="noopener noreferrer">Подключиться · ${url.includes('meet.google.com/')?'Google Meet':'Zoom'}</a>`:esc(place)
+}
+function conferencePicker(){
+const form=dlg.querySelector('form'),{format,place}=form.elements
+let selected=conferenceURL(place.value).includes('meet.google.com')?'meet':'zoom'
+let venue=format.value==='Офлайн'?place.value:'',online=format.value==='Онлайн'?place.value:''
+place.maxLength=2048
+place.parentElement.insertAdjacentHTML('beforebegin',`<section class="wide videoPicker">
+<div class=videoHead><strong>Видеовстреча</strong><div><button type=button data-v="zoom">Zoom</button><button type=button data-v="meet">Google Meet</button></div></div>
+<div data-room hidden>
+<div class=videoCreate><a target="_blank" rel="noopener noreferrer"></a><small></small></div>
+<label><span></span><input autocomplete="off" maxlength="4096"></label>
+<div class=videoActions><button type=button data-build>Сформировать ссылку</button><button type=button data-copy>Копировать ссылку</button></div>
+<div role=status aria-live=polite></div>
+</div></section>`)
+const root=form.querySelector('.videoPicker'),q=s=>root.querySelector(s),box=q('[data-room]'),input=q('input'),status=q('[role=status]'),copy=q('[data-copy]')
+function refresh(){
+let url=conferenceURL(place.value,selected)
+copy.disabled=!url
+status.textContent=url?'Ссылка добавлена в приглашение. Сохраните мероприятие.':''
+}
+function draw(){
+const active=format.value==='Онлайн',zoom=selected==='zoom'
+box.hidden=!active
+root.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',active&&b.dataset.v===selected))
+q('a').href=zoom?'https://zoom.us/meeting/schedule':'https://meet.google.com/'
+q('a').textContent=zoom?'Создать встречу в Zoom ↗':'Создать встречу в Google Meet ↗'
+q('small').textContent=zoom?'Запланируйте встречу в Zoom и вставьте ссылку для участников. Если нужен пароль, используйте полную ссылку.':'В Google Meet выберите «Новая встреча» и создайте встречу на будущее. Вставьте полученную ссылку или код.'
+q('label span').textContent=zoom?'ID конференции или приглашение Zoom':'Код или ссылка Google Meet'
+input.placeholder=zoom?'Введите ID или вставьте ссылку':'abc-defg-hij'
+input.setCustomValidity('');input.value=conferenceURL(place.value,selected)
+place.parentElement.firstChild.textContent=active?'Ссылка для участников':'Место или ссылка'
+place.placeholder=active?'https://…':'Город, адрес или зал'
+refresh()
+}
+function change(){
+if(format.value==='Онлайн'){venue=place.value;place.value=online||conferenceURL(venue)||'';if(conferenceURL(place.value))selected=place.value.includes('meet.google.com')?'meet':'zoom'}
+else{online=place.value;place.value=venue}
+draw()
+}
+format.addEventListener('change',change)
+place.addEventListener('input',()=>{
+const url=conferenceURL(place.value)
+if(url){selected=url.includes('meet.google.com')?'meet':'zoom';format.value='Онлайн';place.value=url}
+draw()
+})
+root.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{
+const next=b.dataset.v
+if(format.value==='Офлайн'){format.value='Онлайн';format.dispatchEvent(new Event('change'))}
+if(conferenceURL(place.value)&&!conferenceURL(place.value,next)){
+if(!confirm('Заменить текущую ссылку в карточке? Сама встреча останется в сервисе.'))return
+place.value='';online=''
+}
+selected=next;draw();input.focus()
+})
+function apply(){
+const url=conferenceURL(input.value,selected)
+if(!url){status.textContent=selected==='zoom'?'Введите ID Zoom из 9–11 цифр или ссылку участника.':'Введите код Meet из 10 букв или ссылку meet.google.com.';return}
+online=place.value=url
+input.setCustomValidity('');input.value=url;refresh()
+if(selected==='zoom'&&!url.includes('pwd='))status.textContent='Ссылка добавлена. Если требуется код доступа, передайте его отдельно.'
+}
+q('[data-build]').onclick=apply
+input.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();apply()}}
+input.oninput=ev=>{input.setCustomValidity(input.value.trim()?'Нажмите «Сформировать ссылку» или очистите поле.':'');copy.disabled=true;status.textContent='Нажмите «Сформировать ссылку».';if(conferenceURL(input.value,selected)&&input.value.includes('https://')&&ev.inputType==='insertFromPaste')apply()}
+copy.onclick=async()=>{try{await navigator.clipboard.writeText(conferenceURL(place.value,selected));status.textContent='Ссылка скопирована.'}catch{place.select();status.textContent='Ссылка выделена. Скопируйте её вручную.'}}
+draw()
 }
