@@ -1,0 +1,45 @@
+.resultSummary{margin:18px 0 0;padding:20px}.national .resultSummary{margin:0}
+.resultSummary .between{flex-wrap:wrap;gap:8px}
+.resultPair{display:grid;grid-template-columns:1fr 1fr;gap:18px;min-width:0}
+.resultCompact,.resultPlot,.resultKPIs,.resultLegend span{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.resultCompact{border-top:1px solid var(--line);padding-top:14px;margin-top:12px;flex-wrap:wrap}
+.resultCompact h3{margin:0}.resultCompact small{font-size:14px}
+.resultPlot{justify-content:center;gap:8%;margin:22px auto}.resultPlot.miniPlot{margin:0;gap:16px;flex:1}
+.resultRing{display:grid;place-items:center;position:relative;flex:none;width:clamp(104px,11vw,155px);aspect-ratio:1;border-radius:50%;background:conic-gradient(#345aec var(--angle),var(--rest) 0)}
+.resultRing:before{content:'';position:absolute;inset:16%;border-radius:50%;background:white}.resultRing b{position:relative;font-size:25px;letter-spacing:-1px}
+.miniPlot .resultRing{width:88px}.miniPlot .resultRing b{font-size:18px}
+.resultLegend{display:grid;gap:8px;font-size:15px;min-width:145px}
+.resultLegend span{gap:8px;color:#465679}.resultLegend span:before{content:'';width:10px;height:10px;border-radius:3px;background:#dde4f3}.resultLegend span:nth-child(2):before{background:#345aec}.resultLegend span:nth-child(3):before{background:#ffd68b}.resultLegend b{margin-left:auto;color:#182747}
+.resultView{grid-template-columns:minmax(0,1fr)}.resultView .resultFilters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;align-items:end;gap:12px}
+.resultKPIs{padding-top:14px;border-top:1px solid var(--line);color:#4c6081;font-size:15px}.resultKPIs strong{display:block;color:#1b2743;font-size:26px}
+.resultView .resultHelp{font-size:14px;color:#435679;background:#eef3ff;padding:14px 18px}
+.resultView .scroll{overflow:auto}.resultView table{width:100%;text-align:left;border-collapse:collapse;font-size:14px}.resultView td,.resultView th{padding:12px 9px;border-bottom:1px solid var(--line)}
+#schoolValues{padding:12px;font:16px Arial;border:1px solid #cdd6eb;border-radius:8px}#resultError{color:#ac3434}
+@media(max-width:1060px){.resultView .resultFilters{grid-template-columns:1fr 1fr}.resultCompact{display:grid}.resultLegend{font-size:14px;min-width:125px}}
+@media(max-width:750px){.resultPair{grid-template-columns:minmax(0,1fr);gap:10px}.resultCompact{display:flex}.resultSummary{padding:12px}.resultView .resultPlot{gap:14px}.resultView .box{padding:14px}.resultSummary .link{padding-left:0}}
+.audienceText{color:#2549aa;background:#eff4ff;border-radius:9px;padding:12px;font-size:14px}
+.statTabs{display:flex;flex-wrap:wrap;gap:5px;padding:5px;background:#e8edfa;border-radius:13px}
+.statTabs button{flex:1 1 auto;background:transparent;border:0;color:#42587a;padding:11px 12px;font-weight:600}
+.statTabs button:hover{background:#f6f8ff}
+.statTabs button[aria-pressed=true]{background:white;color:#2851d7;box-shadow:0 2px 5px #354a861a}
+.resultView .schoolPick{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:15px 20px}
+.schoolPick label{min-width:190px;flex:1}.schoolPick small{flex:2;min-width:180px}
+.schoolMetrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.schoolMetrics .box{padding:19px;display:grid;align-content:start;gap:5px}
+.schoolMetrics small{display:flex;align-items:center;gap:8px;margin:0}
+.schoolMetrics small:before{content:'';width:9px;height:9px;background:var(--tone);border-radius:50%;flex:none}
+.schoolMetrics strong{font-size:28px;letter-spacing:-.6px}
+.schoolMetrics span{font-size:13px;color:#647391}
+.schoolChart,.schoolTable,.testPick{min-width:0}
+.schoolTable table{margin-top:12px}.schoolTable th{background:#f6f8fc;color:#455a7e}
+.schoolTable :is(td,th):first-child{min-width:138px;text-align:left}
+.schoolTable :is(td,th){text-align:right}
+.statBar{margin:15px 0;font-size:14px}
+.statBar div:first-child{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.statBar div:last-child{height:9px;background:#eef1f8;border-radius:8px;overflow:hidden}
+.statBar i{display:block;height:100%;border-radius:8px}
+.schoolEdit{margin-top:14px}.schoolEdit summary{font-weight:bold;color:#2851d7;cursor:pointer;padding:8px 0}
+.schoolEdit [role=alert]{color:#b53827}
+.schoolEdit input{width:100%}.schoolEdit .fields{margin:8px 0}.resultView>.box{min-width:0}
+@media(max-width:950px){.schoolMetrics{grid-template-columns:repeat(2,minmax(0,1fr))}.statTabs button{font-size:14px;padding:9px}}
+@media(max-width:520px){.schoolMetrics{gap:8px}.schoolMetrics strong{font-size:23px}.schoolMetrics .box{padding:12px}.schoolPick label,.schoolPick button{width:100%}.schoolTable td,.schoolTable th{font-size:13px}}

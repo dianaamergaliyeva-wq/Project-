@@ -1,0 +1,62 @@
+nav .entry{margin-top:14px;border-top:1px solid var(--line);padding-top:14px}
+nav .entry button{line-height:1.35;font-size:14px}
+.badge{background:#345aec;color:white;padding:3px 7px;border-radius:20px;font-size:12px}
+.flow{display:grid;gap:18px;line-height:1.45}
+.flow button{justify-content:center}
+.flow .box{padding:22px}
+.flow h1{line-height:1.15}
+.flow .between,.flow .flex{flex-wrap:wrap}
+.flow select,.flow input,.flow textarea{max-width:100%}
+.flow label{font-weight:600}
+.flow label>*{font-weight:400}
+.flow .org{display:flex;align-items:center;gap:9px;font-weight:400;padding:11px;background:#f5f7fc;border-radius:9px}
+.flow input[type=checkbox]{width:17px;height:17px;accent-color:var(--blue)}
+.flow .steps{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:19px}
+.steps button{display:grid;gap:6px;justify-items:center;align-content:start;background:#f4f6fc;color:#53607c;border:1px solid transparent;padding:12px 3px}
+.steps button:hover,.steps button.here{background:#edf2ff;color:#284fdc;border-color:#b4c5ff}
+.steps span{background:white;border-radius:50%;width:26px;line-height:26px;font-weight:bold}
+.steps .here span{background:var(--blue);color:white}
+.flow .item{padding:15px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.flow .item:first-child{border:0}
+.flow .item:last-child{padding-bottom:0}
+.flow .info{background:#eef4ff;color:#284c93;border-radius:10px;padding:13px 16px;font-size:14px;white-space:pre-line;overflow-wrap:anywhere}
+.flow h2{margin-bottom:10px}
+.flow .tag{background:#ecf2ff;color:#284c93;white-space:normal}
+.flow .good{background:#ddf8ef;color:#11664f}
+.flow .warn{background:#fff4db;color:#915911}
+.flow .danger{color:#ad2938}
+.flow .evtitle{font-size:18px;font-weight:600;padding:10px 34px 10px 11px}
+.flow .chip{font-size:13px;color:#345aec;background:#edf2ff}
+.flow summary{cursor:pointer;font-weight:bold;color:#314977}
+.flow textarea{width:100%;margin:8px 0}
+.flow .muted{margin-bottom:12px}
+.flow .num{display:inline-block;font-size:26px;font-weight:bold}
+#dlg svg.ticket{width:210px;height:210px;display:block;margin:15px auto}
+@media(max-width:780px){.flow .steps{grid-template-columns:repeat(3,1fr)}.flow .box{padding:15px}.flow .evtitle{font-size:15px;width:100%}header{padding:0 10px}.roleSwap{font-size:13px;padding:9px}.flow .item>*{max-width:100%}}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}
+.stats div{padding:12px;background:#f5f7fc;border-radius:12px;font-size:14px;color:#4e607a}
+.stats b{display:block;font-size:24px;color:#203254}
+.stats div:last-child{background:#e4f7f2;color:#176453}
+.flow .steps button.ready span{color:#10775c;background:#d6f5e9}
+.flow .steps button.blocked{color:#758295;background:#fafbfe}
+.flow .panel{padding:15px 18px;border:1px solid var(--line);border-radius:12px;margin:12px 0}
+.flow .panel summary{font-weight:600}
+.flow .barrow{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap;margin:15px 0}
+.flow .paper{background:#f8fafc;padding:15px;white-space:pre-line;overflow-wrap:anywhere;margin:10px 0}
+.flow .minihead{font-size:13px;font-weight:bold;letter-spacing:.04em;color:#546993}
+.flow .fieldrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin:12px 0}
+.flow input[type=file]{width:100%}
+.flow .scroll{overflow:auto}
+.flow table{border-collapse:collapse;width:100%;font-size:14px}
+.flow td,.flow th{padding:10px;text-align:left;border-bottom:1px solid #e6eaf2}
+.flow th{background:#f7f9fc}
+.flow .evtitle{max-width:min(100%,630px)}
+.flow .actions{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.flow .info{margin-bottom:12px}
+#dlg video{width:100%;max-height:360px}
+.flow .paper h2{color:#2b4fb8}
+@media(max-width:750px){.stats{grid-template-columns:1fr 1fr}.flow .panel{padding:12px}.flow .box{min-width:0}.flow .evtitle{max-width:100%}}
+.award{padding:32px!important;border:5px double #365798;text-align:center;background:white!important;line-height:2;color:#1b3355}
+.award h2{font-size:30px;margin:20px 0;color:#345aec}
+.award h3{font-size:24px}
+@media print{body>*:not(#printed){display:none!important}#printed{display:block;white-space:pre-line;overflow-wrap:anywhere}body{background:white}}
