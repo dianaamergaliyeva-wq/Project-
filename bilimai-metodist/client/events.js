@@ -150,7 +150,7 @@ function geoControls(){
  const pick=(j,list,empty)=>select(geoNames[j],[[-1,empty],...list],geo[j],'geo'+j)
  const school=choices.length?select('Школа',choices,org,'org'):'<label>Школа<select disabled><option>Нет школ в демо</option></select></label>'
  return '<div class="mdFilters mdGeo">'+pick(0,regionOptions,'Все области и города')+pick(1,districtOptions,'Все районы')+pick(2,cityOptions,cityOptions.length?'Все города':'Нет городов в районе')+school+'</div>'+
- '<div class="between wrap mdGeoNote"><small>'+(geo[2]===kok?'Кокшетау · '+kokSchools.length+' школа · Справочный список': 'Справочник РК · 17 областей и 3 города республиканского значения · 195 районов · 90 городов')+'</small>'+button('Школы Кокшетау','methodDash.change(\'geo2\','+kok+')','attendBtn')+button('Сбросить','methodDash.change(\'geo0\',-1)','plain')+'</div>'
+ '<div class="between wrap mdGeoNote"><small>'+(geo[2]===kok?'Кокшетау · '+kokSchools.length+' школа · Справочный список': 'Справочник РК · 17 областей и 3 города республиканского значения · 195 районов · 90 городов')+'</small>'+button('Сбросить','methodDash.change(\'geo0\',-1)','plain')+'</div>'
 }
 const kok=towns.findIndex(t=>t.name==='Кокшетау')
 function filterGeo(j,v){
@@ -178,7 +178,7 @@ else go(12)
 function show(){
 if(lastMode!==mode){geo.fill(-1);lastMode=mode;org=run=domain=0;compare=-1}
 if(!mode&&org===-1){
-app.innerHTML='<div class=mdash><h1>Дашборд</h1>'+geoControls()+box('Школы не добавлены','Для этой территории в демоверсии пока нет списка школ. Выберите другой город или откройте школы Кокшетау.')+'</div>'
+app.innerHTML='<div class=mdash><h1>Дашборд</h1>'+geoControls()+box('Школы не добавлены','Для этой территории в демоверсии пока нет списка школ. Выберите другой город или сбросьте фильтры.')+'</div>'
 return
 }
 records=readRuns(org)
