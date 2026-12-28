@@ -105,4 +105,10 @@ header:has(.extraCreate){height:auto;min-height:76px;flex-wrap:wrap;padding-bloc
 #planInsights{min-width:0;padding:18px;border-radius:16px;background:#ecf1fc}
 .resultSummary:has([aria-expanded=true]) .resultPair{display:none}
 @media(max-width:760px){.aiSections .choices{grid-template-columns:1fr}.aiDiagnostic header .brand{display:none}.aiBack{font-size:13px}#planInsights{padding:9px}header:has(.aiBack){height:auto;min-height:72px;flex-wrap:wrap;padding-block:10px}}
+.scopeTabs .gardenSoon:disabled{opacity:1;cursor:not-allowed;background:#f2f4fa;color:#56647c;flex:0 0 auto;display:flex;gap:10px;align-items:center;margin-left:4px}
+.gardenSoon span{font-size:12px;font-weight:600;color:#895507;background:#ffedc4;border-radius:24px;padding:4px 9px;white-space:nowrap}
+.audienceSelect{display:grid;gap:6px;margin:12px 0 16px;min-width:0}
+.audienceSelect span{font-size:12px;color:#62728b;font-weight:600;text-transform:uppercase;letter-spacing:.45px}
+.audienceSelect select{width:100%;min-width:0;padding:9px;font-size:14px;background:#f5f7ff}
+@media(max-width:550px){.scopeTabs{flex-wrap:wrap;gap:4px}.scopeTabs .gardenSoon:disabled{flex-basis:100%;margin:0}}
 

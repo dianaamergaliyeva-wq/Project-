@@ -48,7 +48,7 @@ head.innerHTML='<div class=brand>'+brandMark+'</div>'+menuLink+backBtn
 insights.show(true);return
 }
 if(aiPage===4)guidelines()
-side.innerHTML='<div class=brand>'+brandMark+'</div><nav><div class=label>'+scopeLabel()+'</div>'+[0,1,4].map(i=>button(icon([1,13,11,4,5,4][i])+aiTabs[i],'moveAI('+i+')',(i===aiPage||i===0&&[2,3].includes(aiPage))?'active':'')).join('')+'</nav><div class=foot><b>Деморежим</b><small>Данные сохраняются в этом браузере</small></div>'
+side.innerHTML='<div class=brand>'+brandMark+'</div><nav>'+audienceSelect()+[0,1,4].map(i=>button(icon([1,13,11,4,5,4][i])+aiTabs[i],'moveAI('+i+')',(i===aiPage||i===0&&[2,3].includes(aiPage))?'active':'')).join('')+'</nav><div class=foot><b>Деморежим</b><small>Данные сохраняются в этом браузере</small></div>'
 head.innerHTML='<div class=flex><button class=plain id=menu aria-label="Меню" onclick="side.classList.toggle(\'open\')">'+icon(9)+'</button></div>'+menuLink+backBtn
 if([1,4].includes(aiPage))createShortcut(true)
 if(aiPage===4){app.querySelector('h1').insertAdjacentHTML('afterend','<div class="flex wrap">'+['Семинары','Конкурсы','Конференции'].map((v,i)=>button(v,'groupIndex='+i+';render()',groupIndex===i?'primary':'')).join('')+'</div>');return}
