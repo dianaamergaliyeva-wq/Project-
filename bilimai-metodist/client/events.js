@@ -26,14 +26,14 @@ let a=rows.map(r=>r[i]),bins=Array(10).fill(0)
 a.forEach(n=>bins[Math.min(9,Math.floor(n/10))]++)
 return [mean(a),...tally(a),bins]})}
 }
-const sample={title:'Первичная диагностика',date:'2026-12-10',total:45,n:45,demo:true,
+const sample={completedAt:'2026-12-10T11:08:54+05:00',title:'Первичная диагностика',date:'2026-12-10',total:45,n:45,demo:true,
 sets:[[72,25,10],[75,26,9],[68,18,12]].map(([score,h,l])=>({score,levels:[h,l],parts:topics.map(([,v,a,b],i)=>{
 let bins=[0,0,0,0,0,0,0,0,0,0],m=45-a-b
 for(let j=0;j<b;j++)bins[[2,4,5,3,5][j%5]]++
 bins[6]=Math.ceil(m/2);bins[7]=Math.floor(m/2);bins[8]=Math.ceil(a*.65);bins[9]=a-bins[8]
 return [v,a,b,i?bins:[2,0,7,0,7,0,8,0,16,5]]})}))}
 let org=0,domain=0,run=0,focus=0,compare=-1,expanded=false,lastMode,records,active,set,subset,good,weak
-const key=()=>'bilimDash1-'+mode+'-'+org
+const key=(i=org)=>'bilimDash1-'+mode+'-'+i
 const heading=()=>mode?'колледжа':'школы'
 const select=(label,list,value,action)=>`<label>${label}<select onchange="methodDash.change('${action}',+this.value)">${list.map(([v,t])=>`<option value="${v}" ${v===value?'selected':''}>${esc(t)}</option>`).join('')}</select></label>`
 const items=a=>a.map((x,i)=>[i,x])
@@ -67,11 +67,39 @@ return select('Сравнить с проведением',[[-1,'Выберит�
 let now=i==null?set.score:set.parts[i][0],then=i==null?previous.score:previous.parts[i][0],delta=now-then
 return `<div class=mdRow>${t}<b>${then}% → ${now}% · ${delta>0?'+':''}${delta} п. п.</b></div>`}).join(''):'<p>Выберите другое завершённое проведение по этой организации. После повторной диагностики здесь появится динамика.</p>')
 }
+let schoolFilter=-1,statusFilter=0,historyPage=0,historyMode
+function readRuns(i){
+const list=JSON.parse(localStorage.getItem(key(i))||'[]')
+if(!i)list.push(sample)
+return list.sort((a,b)=>b.date.localeCompare(a.date))
+}
+const endTime=r=>r.completedAt?new Date(r.completedAt).toLocaleString('ru-RU',{timeZone:'Asia/Almaty',dateStyle:'short',timeStyle:'medium'}):r.n?'Не зафиксировано':'—'
+function historyView(){
+if(historyMode!==mode){schoolFilter=-1;statusFilter=historyPage=0;historyMode=mode}
+const schools=orgs(),status=['Все статусы','Запланировано','Завершено']
+const rows=schools.flatMap((_,i)=>schoolFilter!==-1&&schoolFilter!==i?[]:readRuns(i).map((r,j)=>({r,i,j}))).filter(({r})=>!statusFilter||statusFilter===(r.n?2:1)).sort((a,b)=>b.r.date.localeCompare(a.r.date))
+const pages=Math.max(1,Math.ceil(rows.length/10))
+historyPage=Math.min(historyPage,pages-1)
+const body=rows.slice(historyPage*10,historyPage*10+10).map(({r,i,j})=>`<tr>
+<td><b>${esc(r.title)}</b><small>${esc(r.date.split('-').reverse().join('.'))}${r.demo?' · Демо':''}</small></td>
+<td>${esc(schools[i])}</td><td><span class="mdTag md${r.n?2:1}">${status[r.n?2:1]}</span></td>
+<td>${r.n} из ${r.total}</td><td>${endTime(r)}</td><td><button class="plain" onclick="methodDash.openRun(${i},${j})">Открыть ${icon(8)}</button></td></tr>`).join('')
+app.innerHTML=`<div class="mdash runHistory"><div class="between wrap"><div><h1>История диагностик</h1><small>${mode?'Колледжи':'Школы'} · Данные этого браузера · Время Астаны</small></div>${button(icon(6)+'Создать проведение','methodDash.create(true)','primary')}</div>
+<div class="runFilters">${select(mode?'Колледж':'Школа',[[-1,mode?'Все колледжи':'Все школы'],...items(schools)],schoolFilter,'schoolFilter')}${select('Статус',items(status),statusFilter,'statusFilter')}</div>
+<section class=box><h2>Проведения диагностики</h2>
+<div class=runScroll><table><thead><tr><th>Название и дата</th><th>${mode?'Колледж':'Школа'}</th><th>Статус</th><th>Участие</th><th>Окончание</th><th>Действие</th></tr></thead><tbody>${body||'<tr><td colspan="6">Нет проведений по выбранным условиям.</td></tr>'}</tbody></table></div>
+<div class="between wrap"><span>Всего · ${rows.length}</span><div class=flex><button aria-label="Предыдущая страница" ${historyPage?'':'disabled'} onclick="methodDash.turn(-1)">←</button><span>${historyPage+1} из ${pages}</span><button aria-label="Следующая страница" ${historyPage+1<pages?'':'disabled'} onclick="methodDash.turn(1)">→</button></div></div></section></div>`
+}
+function turn(n){historyPage=Math.max(0,historyPage+n);historyView()}
+function openRun(i,j){
+lastMode=mode;org=i;run=j;domain=focus=0;compare=-1;expanded=false
+if(page===8)location.hash='ai-diagnostics'
+else go(12)
+}
+
 function show(){
 if(lastMode!==mode){lastMode=mode;org=run=domain=0;compare=-1}
-records=JSON.parse(localStorage.getItem(key())||'[]')
-if(!org)records.push(sample)
-records.sort((a,b)=>b.date.localeCompare(a.date))
+records=readRuns(org)
 active=records[run]
 subset=domain===1?ids.slice(0,8):domain===2?ids.slice(8):ids
 if(!subset.includes(focus))focus=subset[0]
@@ -96,15 +124,16 @@ dlg.innerHTML='<div class="between wrap"><h2>'+title+'</h2>'+button('Закры�
 if(!dlg.open)dlg.showModal()
 }
 function detail(i){dialog(code(i)+' · '+topics[i][0],'<h2>Результат · '+set.parts[i][0]+'%</h2>'+bar(set.parts[i].slice(1),true)+distribution(i)+'<p>'+topics[i][4]+'</p><h2>План развития</h2>'+topics[i][5])}
-function save(r){
+function save(r,fromHistory=false){
 records.sort((a,b)=>b.date.localeCompare(a.date))
 localStorage.setItem(key(),JSON.stringify(records.filter(x=>!x.demo)))
 run=records.indexOf(r)
-compare=-1;dlg.close();show()
+compare=-1;dlg.close()
+if(fromHistory){schoolFilter=org;statusFilter=historyPage=0;historyView()}else show()
 }
-function create(){
-dialog('Создать проведение',`<form class=mdash><b>${esc(orgs()[org])} · ${domains[0]}</b><small>14 компонентов по двум разделам. Проведение сохраняется в этом браузере.</small><label>Название<input name="title" required maxlength="80" pattern=".*\\S.*" value="Диагностика педагогов"></label><label>Дата<input type=date name=date required value="${todayAI}"></label><label>Количество педагогов<input type=number min=1 max=5000 required name=total value="45"></label><button class=primary>Создать проведение</button></form>`)
-dlg.querySelector('form').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target),r={title:f.get('title').trim(),date:f.get('date'),total:+f.get('total'),n:0};records.unshift(r);save(r)}
+function create(fromHistory=false){
+dialog('Создать проведение',`<form class=mdash>${fromHistory?'<label>'+(mode?'Колледж':'Школа')+'<select name="org">'+orgs().map((t,i)=>'<option value="'+i+'" '+(i===Math.max(0,schoolFilter)?'selected':'')+'>'+esc(t)+'</option>').join('')+'</select>':'<b>'+esc(orgs()[org])+'</b>'}<b>${domains[0]}</b><small>14 компонентов по двум разделам. Проведение сохраняется в этом браузере.</small><label>Название<input name="title" required maxlength="80" pattern=".*\\S.*" value="Диагностика педагогов"></label><label>Дата<input type=date name=date required value="${todayAI}"></label><label>Количество педагогов<input type=number min=1 max=5000 required name=total value="45"></label><button class=primary>Создать проведение</button></form>`)
+dlg.querySelector('form').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target),r={title:f.get('title').trim(),date:f.get('date'),total:+f.get('total'),n:0};if(fromHistory){lastMode=mode;org=+f.get('org');records=readRuns(org)}records.unshift(r);save(r,fromHistory)}
 }
 function enter(){
 dialog('Внести результаты',`<form class=mdash><p>Вставьте из Excel 14 столбцов C01–C14 без заголовков и имён. Одна строка на педагога, целые баллы от 0 до 100. Сохраняются только сводные показатели.</p><details><summary>Порядок компонентов</summary>${topics.map((t,i)=>code(i)+' · '+t[0]).join('<br>')}</details><textarea required rows=7 placeholder="75 80 60 90 75 80 65 70 85 90 80 60 75 85"></textarea><span role=alert></span><button class=primary>Сохранить результаты</button></form>`)
@@ -112,7 +141,7 @@ dlg.querySelector('form').onsubmit=e=>{
 e.preventDefault()
 let rows=e.target.querySelector('textarea').value.trim().split(/\r?\n/).map(l=>l.trim().split(/\t|;|,| +/)),bad=rows.findIndex(r=>r.length!==14||r.some(x=>!/^\d{1,3}$/.test(x)||+x>100))
 if(bad>=0||rows.length>active.total){e.target.querySelector('[role=alert]').textContent=bad>=0?'Проверьте строку '+(bad+1)+'. Нужно 14 целых баллов от 0 до 100.':'Участников больше, чем запланировано.';return}
-rows=rows.map(r=>r.map(Number));active.n=rows.length;const full=summarize(rows)
+rows=rows.map(r=>r.map(Number));active.completedAt=new Date().toISOString();active.n=rows.length;const full=summarize(rows)
 active.sets=[full,...[ids.slice(0,8),ids.slice(8)].map(ii=>{
 const scores=rows.map(r=>mean(ii.map(i=>r[i])))
 return {parts:full.parts,score:mean(scores),levels:tally(scores)}
@@ -126,12 +155,13 @@ a.push([],['Раздел','Результат','Уровень'],...sections().m
 fileOut('Дашборд-'+active.date+'.csv',a.map(r=>r.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(';')).join('\r\n'))
 }
 function change(k,v){
+if(k==='schoolFilter'||k==='statusFilter'){if(k==='schoolFilter')schoolFilter=v;else statusFilter=v;historyPage=0;historyView();return}
 if(k==='focus')focus=v
 else if(k==='compare')compare=v
 else{if(k==='org'){org=v;run=0}else if(k==='domain')domain=v;else run=v;compare=-1;expanded=false}
 show()
 }
-return {show,change,detail,create,enter,download,toggle(){expanded=!expanded;show()}}
+return {show,historyView,turn,openRun,change,detail,create,enter,download,toggle(){expanded=!expanded;show()}}
 })()
 document.head.insertAdjacentHTML('beforeend',`<style>
 .mdash,.mdGrid>div{display:grid;gap:18px;min-width:0;grid-template-columns:minmax(0,1fr);align-content:start;font-size:14px;line-height:1.55}
@@ -148,6 +178,8 @@ dialog .mdash{margin-top:18px}.mdash h1,.mdash h2,.mdash p,.mdash small{margin:0
 @media(max-width:990px){.mdGrid{grid-template-columns:100%}}
 @media(max-width:780px){.mdCard{grid-template-columns:100%;gap:9px}.mdCard strong{display:none}}
 @media(max-width:650px){.mdFilters,.mdCard,.mdStats{grid-template-columns:100%;gap:9px}.mdCard strong{display:none}.mdStats>div+div{border:0;padding:0}.mdComponent{grid-template-columns:1fr auto;gap:2px}.mdLink{grid-column:1/-1}.mdash .box{padding:13px}.mdRow{flex-wrap:wrap}.mdHist span{transform:rotate(-60deg);top:110%}.mdHist{margin-bottom:66px}}
+.runFilters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:16px;max-width:720px}
+.runScroll{overflow:auto;margin:16px 0}.runHistory table{border-collapse:collapse;width:100%;min-width:760px}.runHistory th,.runHistory td{text-align:left;padding:16px 10px;border-bottom:1px solid #e3e9f2;white-space:normal;font-size:14px}.runHistory th{color:#50627e;font-size:13px}.runHistory td:first-child{width:28%;overflow-wrap:anywhere}.runHistory td small{display:block;margin-top:4px}.runHistory td button{color:#244eca;font-weight:600}.runHistory button:disabled{opacity:.45;cursor:default}.runHistory tbody tr:hover{background:#f8faff}
 </style>`)
 
 const tracks=[
@@ -197,6 +229,8 @@ nav.insertAdjacentHTML('afterbegin',button(icon(13)+'От AI-методолог�
 head.querySelector('b').textContent=roles[1]
 nav.querySelector('.entry').insertAdjacentHTML('beforebegin',button(icon(4)+'Аналитика','go(11)',page===11?'active':''))
 nav.querySelector('button[onclick="go(11)"]').insertAdjacentHTML('beforebegin',button(icon(0)+'Дашборд','go(12)',page===12?'active':''))
+nav.querySelector('button[onclick="go(12)"]').insertAdjacentHTML('afterend',button(icon(11)+'История диагностик','go(13)',page===13?'active':''))
+if(page===13){methodDash.historyView();return true}
 if(page===12){methodDash.show();return true}
 if([3,4,5,10,11].includes(page))createShortcut(false)
 if(page===11){insights.show(false);return true}
