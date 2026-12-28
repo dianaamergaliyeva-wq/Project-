@@ -41,7 +41,7 @@ if(mode||page!==11)return ''
 const anchor=side.querySelector('button[onclick="go(11)"]')
 if(!anchor)return ''
 side.querySelector('.analysisMenu')?.remove()
-anchor.insertAdjacentHTML('afterend','<div class="analysisMenu diagMenu">'+tabs.map((t,i)=>i===4?'<button disabled><span>'+t+'<small>В разработке</small></span></button>':button(t,'schoolStats.open('+i+')',tab===i?'active':'')).join('')+'</div>')
+anchor.insertAdjacentHTML('afterend','<div class="analysisMenu diagMenu">'+button(tabs[0],'schoolStats.open(0)','active')+'</div>')
 return ''
 }
 const metrics=items=>`<div class=schoolMetrics>${items.map(([label,n,sub],i)=>`<div class=box style="--tone:${colors[i]}"><small>${label}</small><strong>${fmtN(n)}</strong><span>${sub||''}</span></div>`).join('')}</div>`
