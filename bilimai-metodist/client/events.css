@@ -60,3 +60,21 @@ nav .entry button{line-height:1.35;font-size:14px}
 .award h2{font-size:30px;margin:20px 0;color:#345aec}
 .award h3{font-size:24px}
 @media print{body>*:not(#printed){display:none!important}#printed{display:block;white-space:pre-line;overflow-wrap:anywhere}body{background:white}}
+
+.bcScreen{position:relative;container-type:inline-size;overflow:hidden;border:1px solid #dae5ea;border-radius:14px;background:#f7fafb}
+.bcScreen img{display:block;width:100%;height:auto;pointer-events:none}
+.bcInvite{position:absolute;left:14.2%;right:12.2%;top:63%;bottom:2%;display:flex;align-items:center;justify-content:space-between;gap:2cqw;padding:1.5cqw 2cqw;background:#fff;border:1px solid #dceae4;border-left:4px solid #1da56a;border-radius:10px;box-shadow:0 3px 12px #1c443512;color:#244239}
+.bcInvite>div{min-width:0;display:grid;gap:.3cqw}
+.bcInvite strong{font-size:clamp(15px,1.45cqw,23px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bcInvite small,.bcInvite span{margin:0;color:#456159;font-size:clamp(12px,1.1cqw,16px)}
+.bcInvite small{color:#087950;font-weight:600}
+.bcInvite button{background:#08794f;color:white;border:0;font-weight:600;min-height:44px;font-size:clamp(13px,1.14cqw,18px);flex:none;padding:1cqw 1.4cqw}
+.bcInvite button:hover{background:#065d3d;color:#fff}
+.bcInvite button:disabled{background:#65736e;cursor:default}
+.bcForm{margin-top:18px}.bcForm .info{margin-top:10px;background:#eaf7f1;color:#165a42;padding:12px;border-radius:8px}
+.bcForm label{min-width:0}.bcForm .fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+.bcForm input,.bcForm select,.bcForm textarea{width:100%;min-width:0}
+.bcForm .actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+@container(max-width:850px){.bcScreen img{aspect-ratio:2047/444;object-fit:cover;object-position:top}.bcInvite{position:relative;inset:auto;flex-wrap:wrap;gap:12px;padding:16px;border-radius:0}.bcInvite button{padding:10px 16px}.bcInvite strong{white-space:normal;overflow-wrap:anywhere}}
+@container(max-width:520px){.bcInvite button{width:100%}}
+@media(max-width:600px){.bcForm .fields{grid-template-columns:100%}}

@@ -25,7 +25,7 @@ const notices=()=>annual.flatMap(e=>e.messages.map(m=>({e,m}))).sort((a,b)=>b.m.
 const received=()=>notices().filter(({m})=>m.target==="area"?m.region===district&&m.to.includes(mailArea):!m.target&&m.to.includes(district))
 const newCount=()=>received().filter(({m})=>!m.read.includes(readIndex(m))).length
 const moveAI=i=>{
-const path=({0:'#ai-plan',1:'#ai-documents',4:'#ai-procedures'})[i]
+const path=({0:'#ai-plan',1:'#ai-documents',4:'#ai-procedures'})[i]?.replace(/^#ai/,isMethodCabinet()?'#methodist':'#ai')
 if(path&&location.hash!==path)history.pushState(null,'',path)
 aiPage=i;go(8)
 }
@@ -40,11 +40,12 @@ const fullAI=e=>when(e)+(e.endTime?"–"+esc(e.endTime):"")+' · '+meetingPlace(
 const aiInfo=e=>`<strong>${esc(e.title)}</strong><small>${esc(e.type)} · ${fullAI(e)}</small>`
 const diagnosticRoutes={'ai-history':-2,'ai-diagnostics':-1,'ai-dashboard':-1,'ai-facilities':1,'ai-staff':2,'ai-knowledge':3,'ai-college-events':0}
 function diagnosticPage(){
-const n=diagnosticRoutes[location.hash.slice(1)]??-1
+const n=diagnosticRoutes[location.hash.slice(1).replace(/^methodist-/,'ai-')]??-1
 if(n===-2)return n
 return mode?(n===0?0:-1):(n===0?-1:n)
 }
 function aiMenu(){
+ const method=isMethodCabinet(),role=roles[method?1:0]
  const diagnosis=aiPage===5
  const current=diagnosis?diagnosticPage():[2,3].includes(aiPage)?0:aiPage
  const diagnostics=[
@@ -57,14 +58,15 @@ function aiMenu(){
  book:'M12 6Q7 3 2 5V20Q7 18 12 21Q17 18 22 20V5Q17 3 12 6V21'
  }
  const glyph=i=>'<span class="navSymbol" aria-hidden="true">'+(shapes[i]?icon(0).replace(paths[0],shapes[i]):icon(i))+'</span>'
- const links=(list,selected)=>list.map(([id,path,title,img])=>`<a href="#${path}" ${selected&&current===id?'aria-current="page"':''}>${glyph(img)}<span>${title}</span></a>`).join('')
+ const links=(list,selected)=>list.map(([id,path,title,img])=>`<a href="#${cabinetPath(path)}" ${selected&&current===id?'aria-current="page"':''}>${glyph(img)}<span>${title}</span></a>`).join('')
  const pending=mode?'':`<button type="button" disabled>${glyph(4)}<span>Мониторинг обучающихся<small>В разработке</small></span></button>`
  side.innerHTML=`<div class="between aiBrand"><div class=brand>${brandMark}</div><button class=plain id=aiHide aria-label="Закрыть меню">${glyph(10)}</button></div>
- <nav class="diagMenu aiNav" aria-label="Разделы AI-методолога">
+ <nav class="diagMenu aiNav" aria-label="Разделы кабинета">
  <div role=group aria-labelledby="diagnosticLabel"><div class=label id=diagnosticLabel>Диагностика · ${mode?'ТиПО':'ОШ'}</div>${links(diagnostics,diagnosis)}${pending}</div>
  <div role=group aria-labelledby="planningLabel"><div class=label id=planningLabel>Планирование и документация</div>${links(planning,!diagnosis)}</div>
+ ${method?'<div role=group aria-label="Работа с организациями"><div class=label>Работа с организациями</div><a href="#methodist-apps">'+glyph(3)+'<span>Мероприятия и заявки</span></a><a href="#methodist-work">'+glyph(5)+'<span>Рабочая область</span></a></div>':''}
  </nav><div class=foot>Деморежим<small>Данные сохраняются в этом браузере</small></div>`
- head.innerHTML=`<button class=plain id=menu aria-expanded="false" aria-controls="side">${glyph(9)} Меню</button><strong class=aiRole>AI-методолог</strong>${diagnosis?'':audienceSelect()}${backBtn}`
+ head.innerHTML=`<button class=plain id=menu aria-expanded="false" aria-controls="side">${glyph(9)} Меню</button><strong class=aiRole>${role}</strong>${diagnosis?'':audienceSelect()}${backBtn}`
  const toggle=head.querySelector('#menu')
  const panel=on=>{
   side.classList.toggle('open',on)
@@ -79,11 +81,11 @@ function aiMenu(){
   if(side.classList.contains('open'))panel(false)
   if(a.hash===location.hash){e.preventDefault();routeHome()}
  })
- document.title=(diagnosis?diagnostics:planning).find(x=>x[0]===current)[2]+' · AI-методолог · BilimAI'
+ document.title=(diagnosis?diagnostics:planning).find(x=>x[0]===current)[2]+' · '+role+' · BilimAI'
 }
 function expert(){
 document.body.classList.toggle('aiDiagnostic',aiPage===5)
-frame(0)
+frame(isMethodCabinet()?1:0)
 aiMenu()
 if(aiPage===5){
 const current=diagnosticPage()
@@ -106,7 +108,7 @@ function dialogAI(title,html,action,submit){
 dlg.innerHTML=`<div class=between><h2>${title}</h2>${button('Закрыть','dlg.close()')}</div><form class=national>${html}<div class=actions><button class=primary>${action}</button></div></form>`
 dlg.querySelector('form').onsubmit=ev=>{ev.preventDefault();if(submit(new FormData(ev.target),ev.submitter)===false)return;saveAI();dlg.close();render()};dlg.showModal();dlg.scrollTop=0}
 function editAI(id){
-let e=findAI(id)||{id:Date.now(),date:focusDay,time:'10:00',owner:'AI-методолог',level:'Республиканский',messages:[],type:learner?allowedTypes()[0]:'Семинар'}
+let e=findAI(id)||{id:Date.now(),date:focusDay,time:'10:00',owner:roles[isMethodCabinet()?1:0],level:'Республиканский',messages:[],type:learner?allowedTypes()[0]:'Семинар'}
 dialogAI(id?'Карточка мероприятия':'Создать мероприятие',`<div class=fields>${audienceField(id?e.type:null)}<label class=wide>Название<input name=title required pattern=".*\\S.*" maxlength=180 value="${esc(e.title)}"></label><label>Тип<select name=type>${opts(allowedTypes(id?e.type:null),e.type)}</select></label><label>Уровень<select name=level>${opts(['Республиканский','Областной','Региональный','Городской','Районный','Международный'],e.level)}</select></label><label>Дата<input name=date type=date min=2026-09-01 max=2027-08-31 required value="${e.date}"></label>${fieldBox('Время','time',e.time,'time')}${planTools.fields(e)}${fieldBox('Место или ссылка','place',e.place)}${fieldBox('Ответственный','owner',e.owner)}<label class=wide>Программа или описание<textarea name=description>${esc(e.description)}</textarea></label></div>${e.messages.length?'<p>Об изменениях можно сообщить повторной рассылкой.</p>':''}`,id?'Сохранить в плане':'Создать мероприятие',(fd,submitter)=>{Object.assign(e,Object.fromEntries(fd));if(!id)annual.push(e);focusDay=e.date;aiPage=0;planFilter=0
 if(submitter?.id==='makeQR')queueMicrotask(()=>checkin.show(e.id))
 else if(e.qrKey)checkin.sync(e).catch(()=>alert('Изменения сохранены в плане. Откройте «QR и участники» для синхронизации.'))})

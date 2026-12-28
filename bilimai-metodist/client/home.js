@@ -1,16 +1,21 @@
 const roles=['AI-методолог','Методист отдела образования','Заместитель директора школы']
-const desc=['Проводите диагностику, ведите годовой план и готовьте документы.','Планируйте мероприятия, приглашайте школы и рассматривайте заявки.','Получайте приглашения, подавайте заявки от школы и скачивайте документы.']
+const desc=['Проводите диагностику, ведите годовой план и готовьте документы.','Проводите диагностику, ведите годовой план и рассматривайте заявки.','Получайте приглашения, подавайте заявки от школы и скачивайте документы.']
 const links=['ai','methodist','organization']
 const backBtn=buttonHome()
 function buttonHome(){return '<button class=returnHome onclick="location.hash=\'home\';if(page!==9)go(9)">'+icon(7)+'На главную</button>'}
 function frame(i){document.body.classList.remove('start');portal.hidden=true;document.title=roles[i]+' · BilimAI'}
+function isMethodCabinet(){return /^#methodist(?:-|$)/.test(location.hash)}
+function cabinetPath(path){return isMethodCabinet()?path.replace(/^ai(?=-|$)/,'methodist'):path}
 function routeHome(){if(dlg.open)dlg.close();hint='';aiPage=0;let h=location.hash.slice(1);document.body.classList.remove('aiDiagnostic')
+if(h==='methodist-work'){go(0);return}
+if(h==='methodist-apps'){openFlow(0,2);return}
+h=h.replace(/^methodist(?=-|$)/,'ai')
 if(Object.hasOwn(diagnosticRoutes,h)){aiPage=5;go(8);return}
 if(['ai','ai-plan','ai-documents','ai-procedures'].includes(h)){
  aiPage=({'ai':5,'ai-plan':0,'ai-documents':1,'ai-procedures':4})[h]
  go(8);return
 }
-if(h==='methodist-dashboard'){go(12);return}
+
 if(h==='events')openFlow(0);else if(h==='organization'){orgView()}else go(h==='ai'?8:h==='methodist'?0:9)}
 function art(i){
 let motifs=[
@@ -46,7 +51,7 @@ dlg.showModal()
 }
 function createFromHome(i){
 dlg.close()
-history.pushState(null,'#',i?'#methodist':'#ai-plan')
+history.pushState(null,'#',i?'#methodist-work':'#ai-plan')
 routeHome()
 if(i)edit(undefined,false);else editAI()
 }

@@ -78,7 +78,7 @@ function packet(id,group,download){
  <label>Мероприятие из годового плана<select id=packEvent ${fixed||!list.length?'disabled':''}>${list.map(e=>`<option value="${e.id}" ${e.id===chosen?'selected':''}>${esc(e.title)} · ${short(e.date)}</option>`).join('')||'<option>Нет мероприятий этой группы</option>'}</select></label>
  <div id=packList></div>`
  if(!list.length){
- pk('#packList').innerHTML='<p>Сначала добавьте мероприятие этой группы в годовой план.</p>'+button('Открыть годовой план',"this.closest('dialog').close();location.hash='ai-plan'",'primary')
+ pk('#packList').innerHTML='<p>Сначала добавьте мероприятие этой группы в годовой план.</p>'+button('Открыть годовой план',"this.closest('dialog').close();location.hash=cabinetPath('ai-plan')",'primary')
  }else{
  pk('#packEvent').onchange=()=>{
  const e=findAI(+pk('#packEvent').value)

@@ -171,7 +171,7 @@ function openRun(i,j){
 geo.fill(-1)
 if(!mode){geo[2]=towns.findIndex(t=>t.name===schoolCities[i]);geo[0]=towns[geo[2]].r;geo[1]=districts.findIndex(d=>d.r===geo[0]&&d.name===towns[geo[2]].parent)}
 lastMode=mode;org=i;run=j;domain=focus=0;compare=-1;expanded=false
-if(page===8)location.hash='ai-diagnostics'
+if(page===8)location.hash=cabinetPath('ai-diagnostics')
 else go(12)
 }
 
@@ -312,6 +312,7 @@ side.querySelector('nav').insertAdjacentHTML('afterbegin',audienceSelect())
 if(org)head.querySelector('.switch').hidden=true
 if(!org){
 nav.insertAdjacentHTML('afterbegin',button(icon(13)+'От AI-методолога '+(newCount()?'<span class=badge>'+newCount()+'</span>':''),'go(10)',page===10?'active':''))
+nav.insertAdjacentHTML('afterbegin',button(icon(0)+'Кабинет методиста',"location.hash='methodist';if(page!==8)routeHome()"))
 head.querySelector('b').textContent=roles[1]
 nav.querySelector('.entry').insertAdjacentHTML('beforebegin',button(icon(4)+'Аналитика','go(11)',page===11?'active':''))
 nav.querySelector('button[onclick="go(11)"]').insertAdjacentHTML('beforebegin',button(icon(0)+'Дашборд','go(12)',page===12?'active':''))
@@ -358,15 +359,69 @@ school=ids[0];save();redraw('Приглашение доставлено в ка
 }
 const statuses=['На рассмотрении','Подтверждена','На исправлении']
 function statusOf(a){return labelTag(a.arrived?'Участие отмечено':statuses[a.status],a.status===1?'good':'warn')}
+function bcChoices(){
+ const available=msgs().filter(x=>!done(x)&&!x.flow.stage&&x.flow.invites.find(i=>i.org===school).deadline>='2026-12-23')
+ const incoming=[]
+ for(const {e,m} of schoolMail()){
+  if(!m.snapshot||m.snapshot.date<'2026-12-23'||route(m.snapshot)==null||e.statusAI==='Проведено')continue
+  const key='notice-'+m.id+'-'+school
+  if(eligible().some(x=>x.bcKey===key))continue
+  incoming.push(makeSchoolEvent(m.snapshot,key,m.msg))
+ }
+ if(available.length||incoming.length)return [...available,...incoming]
+ if(eligible().some(x=>x.bcKey==='example-'+school))return []
+ return [makeSchoolEvent({title:learner?'Исследовательские проекты школьников':'Практики цифрового обучения',type:'Конференция',date:'2027-01-15',time:'10:00',place:'Методический центр'},'example-'+school,'Демонстрационное приглашение для проверки подачи заявки.')]
+}
+function makeSchoolEvent(info,key,message){
+ const x={...info,id:Date.now(),bcKey:key,source:sources[0],owner:'Методист отдела образования',level:levels[0],s:1,num:'',goal:message,result:''}
+ const f=init(x),g=route(x)
+ f.place=x.place||'Место уточняется';f.prepared=true
+ f.docs=Object.fromEntries(tracks[g][1].map(k=>[k,[k,x.title,when(x),message].join('\n')]))
+ if(g===1){f.jury=['Председатель жюри'];f.criteria=['Содержание','Практическая ценность']}
+ f.invites=[{org:school,read:true,stamp:Date.now(),message,deadline:f.deadline,place:f.place,docs:{...f.docs}}]
+ return x
+}
+function bcScreen(){
+ const x=bcChoices()[0]
+ return `<div class="bcScreen"><img alt="Экран расписания BilimClass, демонстрационный фон" src="bilimclass-schedule.webp" width="2047" height="727">
+ <div class="bcInvite"><div><small>${x?.bcKey?.startsWith('example-')?'Демопример · ':''}Приглашение от методиста</small><strong>${x?esc(x.title):'Нет открытых мероприятий'}</strong>${x?'<span>'+esc(x.type)+' · '+when(x)+'</span>':''}</div><button type="button" ${x?'':'disabled'} onclick="bcApply()">Подать заявку на участие</button></div></div>`
+}
+function bcApply(){
+ const choices=bcChoices()
+ if(!choices.length)return
+ correcting=''
+ dlg.innerHTML=`<div class="between"><h2>Заявка на участие</h2>${button('Закрыть','dlg.close()')}</div>
+ <form class="bcForm"><label>Мероприятие<select id=bcEvent>${choices.map((x,i)=>`<option value="${i}">${esc(x.title)} · ${short(x.date)}</option>`).join('')}</select></label>
+ <div class=info id=bcDetails></div><div class=fields></div><div id=err role=alert class=danger></div>
+ <small>Деморежим. Используйте тестовые данные. Заявка появится у методиста в этом браузере.</small>
+ <div class=actions>${button('Отмена','dlg.close()')}<button class=primary>Подать заявку</button></div></form>`
+ const form=dlg.querySelector('form'),select=form.querySelector('#bcEvent')
+ let x
+ select.onchange=()=>{
+  const old=new FormData(form)
+  x=choices[+select.value]
+  const f=x.flow,i=f.invites.find(a=>a.org===school)
+  form.querySelector('#bcDetails').textContent=x.type+' · '+when(x)+' · '+i.place+' · Заявки до '+fmt(i.deadline)
+  form.querySelector('.fields').innerHTML=orgFields(x,f,route(x))
+  for(const k of ['person','job','email'])if(old.has(k))form.elements[k].value=old.get(k)
+  form.querySelector('#err').textContent=''
+ }
+ select.onchange()
+ form.onsubmit=ev=>applyOrg(ev,x)
+ dlg.showModal();dlg.scrollTop=0
+}
+
 function organization(){
 let list=msgs(),x=list.find(x=>x.id===opened)
 let top=`<div class=between><div><h1>Кабинет заместителя директора</h1><small>Демонстрационные данные · 23 декабря 2026 г.</small></div><select aria-label="Организация" onchange="orgView(+this.value)">${opts(orgs(),orgs()[school])}</select></div><div class=flex>${button('Уведомления ('+unread()+')','orgView()',!inboxTab?'primary':'')}${button('Мои заявки','inboxTab=1;opened=0;render()',inboxTab===1?'primary':'')}${button('Мои документы','inboxTab=2;opened=0;render()',inboxTab===2?'primary':'')}</div>${hint?`<div class=info role=status>${esc(hint)}</div>`:''}`
+if(!mode&&!inboxTab&&!x)top+=bcScreen()
 if(inboxTab===2)return top+myDocs(list)
 if(!x){
 let cards=list.map(x=>{let f=x.flow,i=f.invites.find(b=>b.org===school),a=f.apps.filter(b=>b.org===school)
 if(inboxTab&&!a.length)return ''
 return `<div class=box><div class=between>${labelTag(x.type)}${!i.read?labelTag('Новое','good'):''}</div><h2 style="margin:12px 0 4px">${esc(x.title)}</h2><p class=muted>${when(x)} · ${esc(i.place)}</p>${inboxTab?'':`<div class=info>${lines(i.message)}</div>`}${a.map(b=>`<div class="between item">${esc(b.person)} ${statusOf(b)}</div>`).join('')}<div class=between style="margin-top:16px"><small>Заявки до ${fmt(i.deadline)}</small>${button(inboxTab?'Посмотреть заявку':'Открыть приглашение',`readMsg(${x.id})`,'primary')}</div></div>`}).join('')
 if(!inboxTab)cards=schoolMail().map(({m})=>mailItem(m)).join("")+cards
+if(!mode&&!inboxTab&&!cards)return top
 return top+(cards||`<div class=box><h2>${inboxTab?'Пока нет заявок':'Пока нет приглашений'}</h2><p class=muted>${inboxTab?'Откройте приглашение в уведомлениях и заполните форму.':'В демо можно отправить приглашение этой организации от имени методиста.'}</p>${button(inboxTab?'К уведомлениям':'Перейти к приглашениям',inboxTab?'orgView()':'openFlow(flowId,1)')}</div>`)
 }
 let f=x.flow,g=route(x),i=f.invites.find(b=>b.org===school),a=f.apps.filter(b=>b.org===school)
@@ -480,18 +535,24 @@ ${g===1?fieldBox(x.type==='Хакатон'?'Название команды':'Н
 ${(f.questions||[f.extra].filter(Boolean)).map((v,i)=>fieldBox(esc(v),'question'+i,a['question'+i])).join('')}
 ${a.code?'<div class="wide info">При повторной подаче ранее загруженные файлы сохраняются, если не выбраны новые.</div>':''}`
 }
-async function applyOrg(e){
-e.preventDefault();let el=e.target,fd=new FormData(el),x=current(),f=x.flow,org=school,a=Object.fromEntries([...fd].filter(([k,v])=>typeof v==='string').map(([k,v])=>[k,v.trim()]))
+async function applyOrg(e,selected){
+e.preventDefault();let el=e.target,fd=new FormData(el),x=selected||current(),f=x.flow,org=school,a=Object.fromEntries([...fd].filter(([k,v])=>typeof v==='string').map(([k,v])=>[k,v.trim()]))
 if([...el.querySelectorAll('[required]')].some(q=>!q.value.trim())||a.part==='Докладчик'&&!a.topic)return errorMsg('Заполните обязательные поля. Для докладчика укажите тему.')
 if(f.apps.some(b=>b.org===org&&b.email.toLowerCase()===a.email.toLowerCase()&&b.status!==2))return errorMsg('Заявка с такой почтой уже подана.')
 let old=f.apps.find(b=>b.code===a.previous&&b.org===org&&b.status===2)
 e.submitter.disabled=true
-try{let files=await keepFiles(fd);if(!el.isConnected)return
+try{let files=await keepFiles(fd);if(!el.isConnected||selected&&!dlg.open)return
 files.push(...(old?.files||[]).filter(b=>!files.some(k=>k.kind===b.kind)))
 let rec={...a,status:0,org,code:old?.code||crypto.randomUUID().slice(0,8).toUpperCase(),arrived:false,files}
 if(old)Object.assign(old,rec,{note:'Повторная подача'});else f.apps.push(rec)
-save();correcting='';inboxTab=1;opened=0;redraw('Заявка отправлена методисту. После подтверждения появится QR-билет.');window.scrollTo(0,0)
-}catch{errorMsg('Не удалось сохранить заявку. Проверьте свободное место в браузере.');el.querySelector('button').disabled=false}
+const added=selected&&!data[mode].includes(x)
+if(added){x.id=Date.now();x.num=Math.max(0,...data[mode].map(i=>+i.num||0))+1;data[mode].push(x)}
+const inv=f.invites.find(i=>i.org===org),wasRead=inv?.read
+if(inv)inv.read=true
+try{save()}catch(error){if(added)data[mode].pop();if(!old)f.apps.pop();if(inv)inv.read=wasRead;throw error}
+if(selected){dlg.close();flowId=x.id}
+correcting='';inboxTab=1;opened=0;redraw('Заявка отправлена методисту. После подтверждения появится QR-билет.');window.scrollTo(0,0)
+}catch{errorMsg('Не удалось сохранить заявку. Проверьте свободное место в браузере.');e.submitter.disabled=false}
 }
 function detail(a,f){
 return `<small>${[a.job,a.email,a.part,a.topic,a.protocol,a.team,a.mentor,a.project,a.answer,...(f.options||[]).map(i=>formFields[i]+': '+(a['field'+i]||'—')),...(f.questions||[]).map((t,i)=>t+': '+(a['question'+i]||'—'))].filter(Boolean).map(esc).join(' · ')}</small><div class=actions>${filesOf(a.files)}</div>`
