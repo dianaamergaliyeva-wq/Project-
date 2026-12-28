@@ -1,10 +1,15 @@
 const roles=['АИ-методолог','Методист отдела образования','Заместитель директора школы']
-const desc=['Ведите годовой план, уведомляйте методистов по РК и готовьте отчёты.','Планируйте мероприятия, приглашайте школы и рассматривайте заявки.','Получайте приглашения, подавайте заявки от школы и скачивайте документы.']
+const desc=['Выберите диагностику или перейдите к годовому плану и документам.','Планируйте мероприятия, приглашайте школы и рассматривайте заявки.','Получайте приглашения, подавайте заявки от школы и скачивайте документы.']
 const links=['ai','methodist','organization']
 const backBtn=buttonHome()
 function buttonHome(){return '<button class=returnHome onclick="location.hash=\'home\';if(page!==9)go(9)">'+icon(7)+'На главную</button>'}
 function frame(i){document.body.classList.remove('start');portal.hidden=true;document.title=roles[i]+' · BilimAI'}
-function routeHome(){if(dlg.open)dlg.close();hint='';aiPage=0;let h=location.hash.slice(1);if(h==='events')openFlow(0);else if(h==='organization'){orgView()}else go(h==='ai'?8:h==='methodist'?0:9)}
+function routeHome(){if(dlg.open)dlg.close();hint='';aiPage=0;let h=location.hash.slice(1);document.body.classList.remove('aiDiagnostic')
+if(['ai','ai-plan','ai-diagnostics','ai-documents','ai-procedures'].includes(h)){
+ aiPage=({'ai':-1,'ai-plan':0,'ai-diagnostics':5,'ai-documents':1,'ai-procedures':4})[h]
+ go(8);return
+}
+if(h==='events')openFlow(0);else if(h==='organization'){orgView()}else go(h==='ai'?8:h==='methodist'?0:9)}
 function art(i){
 let motifs=[
 '<g transform="rotate(-10 140 80)"><rect x="100" y="30" width="88" height="108" rx="10" fill="url(#g0)"/><rect x="91" y="21" width="88" height="107" rx="10" fill="white" stroke="#c8baff"/><path d="M108 47h48m-48 15h33m-33 15h47m-47 15h23" stroke="#b5a1fa" stroke-width="6" stroke-linecap="round"/></g><path d="M178 53Q182 91 219 96Q183 100 178 139Q172 101 137 96Q172 91 178 53" fill="url(#g0)"/><path d="M209 32l4 11 11 4-11 4-4 11-4-11-11-4 11-4z" fill="#9c7bfc"/>',
@@ -41,10 +46,22 @@ dlg.showModal()
 }
 function createFromHome(i){
 dlg.close()
-history.pushState(null,'','#'+links[i])
+history.pushState(null,'#',i?'#methodist':'#ai-plan')
 routeHome()
 if(i)edit(undefined,false);else editAI()
 }
 function createShortcut(ai){
 head.insertAdjacentHTML('beforeend',button(icon(6)+'Создать мероприятие',ai?'editAI()':'edit(undefined,false)','primary extraCreate'))
 }
+function aiSections(){
+document.body.classList.add('start');portal.hidden=false
+document.title='АИ-методолог · BilimAI'
+const cards=[
+ ['ai-diagnostics','Диагностика',mode?'Оцените участие студентов и преподавателей в мероприятиях и результаты по колледжам.':'Сравните оснащение школ, состав педагогов, результаты мониторинга и активность учителей.','#118263','#e6f8f2'],
+ ['ai-plan','Планирование и документация','Откройте годовой план, конструктор документов и процедуры проведения мероприятий.','#345aec','#eaf0ff']]
+const bars='<svg viewBox="0 0 280 164" aria-hidden="true"><ellipse fill="#c5eee3" cx="140" cy="140" rx="88" ry="8"/><rect x="69" y="21" width="142" height="116" rx="16" fill="white" stroke="#beeadc" stroke-width="2"/><path d="M87 118h105" stroke="#c4ded9" stroke-width="2"/><rect x="93" y="86" width="22" height="31" rx="4" fill="#89e2c5"/><rect x="129" y="72" width="22" height="45" rx="4" fill="#4bc4a7"/><rect x="165" y="54" width="22" height="63" rx="4" fill="#119c82"/><path d="m92 69 28-19 21 5 39-24m-16 0h16v15" stroke="#197866" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>'
+portal.innerHTML=`<div class=topbar><div class=inner><div class=brand>${brandMark}</div>${backBtn}</div></div>
+<div class="inner aiSections"><div class=intro><h1>АИ-методолог</h1><p>${scopeLabel()} · 2026/2027 учебный год</p></div>
+<div class=choices>${cards.map(([path,title,text,tone,tint],i)=>`<a class=choice href="#${path}" style="--tone:${tone};--tint:${tint}"><div class=art>${i?art(1):bars}</div><div class=words><strong>${title}</strong><p>${text}</p><span class=enter>Открыть раздел ${icon(8)}</span></div></a>`).join('')}</div></div>`
+}
+

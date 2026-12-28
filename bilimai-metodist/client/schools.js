@@ -18,7 +18,7 @@ const total=a=>a.reduce((s,x)=>s+x,0)
 const fmtN=x=>typeof x==='number'?x.toLocaleString('ru-RU',{maximumFractionDigits:1}):x
 const pct=(a,b)=>b?fmtN(100*a/b)+'%':'—'
 const colors=['#355bea','#12a68b','#8656d8','#db9329','#398acd','#7586a7']
-const nav=()=>mode?'':`<div class=statTabs>${tabs.map((x,i)=>`<button aria-pressed="${tab===i}" onclick="schoolStats.open(${i})">${x}</button>`).join('')}</div>`
+const nav=()=>mode?'':`<div class=statTabs>${tabs.map((x,i)=>page===8&&aiPage===5&&!i?'':`<button aria-pressed="${tab===i}" onclick="schoolStats.open(${i})">${x}</button>`).join('')}</div>`
 const metrics=items=>`<div class=schoolMetrics>${items.map(([label,n,sub],i)=>`<div class=box style="--tone:${colors[i]}"><small>${label}</small><strong>${fmtN(n)}</strong><span>${sub||''}</span></div>`).join('')}</div>`
 const chart=(heading,items,den,foot='')=>`<div class="box schoolChart"><h2>${heading}</h2>${items.map(([name,n],i)=>`<div class=schoolMeasure><div><span>${esc(name)}</span><b>${fmtN(n)}${den!=null?' · '+pct(n,den):''}</b></div><div><i style="width:${100*n/(den??Math.max(...items.map(x=>x[1])))||0}%;background:${colors[i%6]}"></i></div></div>`).join('')}${foot?'<small>'+foot+'</small>':''}</div>`
 function columns(title,items){
@@ -64,7 +64,7 @@ grid('Членство по школам',['Мастерские','Ассоци�
 const details=rows.filter(r=>r.i===1).flatMap(r=>r.rows.filter(v=>ids.some(i=>names()[i].toLowerCase()===v.org.trim().toLowerCase())).map(v=>[v.org,r.e.title,fmt(r.e.date),v.count]))
 body+='<div class="box schoolTable"><h2>Участия по данным кабинета</h2><small>Отдельно от годовой сводки. Здесь учитываются записи мероприятий для учителей с указанием школы.</small>'+(details.length?tableOf(['Школа','Мероприятие','Дата','Участия'],details):'<p>Для выбранных школ нет записей. Добавьте разбивку по школам во вкладке «Мероприятия».</p>')+'</div>'
 }
-app.innerHTML=`<div class="flow resultView"><div class=between><div><h1>Аналитика школ</h1><small>ОШ · 2026/2027 учебный год</small></div>${button('Скачать CSV','schoolStats.csv()','primary')}</div>${nav()}<div class="box schoolPick"><label>Школа<select onchange="schoolStats.choose(+this.value)"><option value="-1">Все школы</option>${names().map((x,i)=>`<option value="${i}" ${schoolId===i?'selected':''}>${x}</option>`).join('')}</select></label><small>Демонстрационные данные · Изменения сохраняются в этом браузере</small>${button('Изменить данные','schoolStats.edit()','attendBtn')}</div>${body}</div>`
+app.innerHTML=`<div class="flow resultView"><div class=between><div><h1>${page===8&&aiPage===5?'Диагностика школ':'Аналитика школ'}</h1><small>ОШ · 2026/2027 учебный год</small></div>${button('Скачать CSV','schoolStats.csv()','primary')}</div>${nav()}<div class="box schoolPick"><label>Школа<select onchange="schoolStats.choose(+this.value)"><option value="-1">Все школы</option>${names().map((x,i)=>`<option value="${i}" ${schoolId===i?'selected':''}>${x}</option>`).join('')}</select></label><small>Демонстрационные данные · Изменения сохраняются в этом браузере</small>${button('Изменить данные','schoolStats.edit()','attendBtn')}</div>${body}</div>`
 }
 function edit(i=schoolId<0?0:schoolId){
 const d=data()[i]
@@ -88,5 +88,5 @@ app.querySelectorAll('.schoolMetrics .box').forEach(b=>rows.push([...b.children]
 app.querySelectorAll('.schoolTable').forEach(b=>{rows.push([],[b.querySelector('h2').textContent]);b.querySelectorAll('tr').forEach(r=>rows.push([...r.cells].map(c=>c.textContent)))})
 fileOut(tabs[tab]+'.csv',rows.map(r=>r.map(v=>'"'+String(v).replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"').join(';')).join('\r\n'))
 }
-return {nav,view,open,edit,csv,active:()=>!mode&&tab!==0,choose:i=>{schoolId=i;insights.repaint()},test:i=>{test=i;insights.repaint()},reset:()=>{tab=0;schoolId=-1}}
+return {nav,view,open,edit,csv,active:()=>!mode&&tab!==0,choose:i=>{schoolId=i;insights.repaint()},test:i=>{test=i;insights.repaint()},reset:diagnostic=>{tab=diagnostic&&!mode?1:0;schoolId=-1}}
 })()

@@ -23,20 +23,39 @@ const aiList=()=>annual.slice().sort((x,y)=>(x.date+x.time).localeCompare(y.date
 const notices=()=>annual.flatMap(e=>e.messages.map(m=>({e,m}))).sort((a,b)=>b.m.id-a.m.id)
 const received=()=>notices().filter(({m})=>m.target==="area"?m.region===district&&m.to.includes(mailArea):!m.target&&m.to.includes(district))
 const newCount=()=>received().filter(({m})=>!m.read.includes(readIndex(m))).length
-const moveAI=i=>{aiPage=i;go(8)}
+const moveAI=i=>{
+const path=({0:'#ai-plan',1:'#ai-documents',4:'#ai-procedures'})[i]
+if(path&&location.hash!==path)history.pushState(null,'',path)
+aiPage=i;go(8)
+}
+function inlineStats(b){
+ const target=document.getElementById('planInsights')
+ target.hidden=!target.hidden
+ b.setAttribute('aria-expanded',String(!target.hidden))
+ b.textContent=target.hidden?'Подробнее':'Свернуть'
+ if(!target.hidden)insights.show(true)
+}
 const fullAI=e=>when(e)+(e.endTime?"–"+esc(e.endTime):"")+' · '+meetingPlace(e.place)
 const aiInfo=e=>`<strong>${esc(e.title)}</strong><small>${esc(e.type)} · ${fullAI(e)}</small>`
 function expert(){
+document.body.classList.toggle('aiDiagnostic',aiPage===5)
+if(aiPage===-1){aiSections();return}
 frame(0)
+const menuLink='<a class="aiBack" href="#ai">'+icon(7)+'Меню АИ-методолога</a>'
+if(aiPage===5){
+side.innerHTML=''
+head.innerHTML='<div class=brand>'+brandMark+'</div>'+menuLink+backBtn
+insights.show(true);return
+}
 if(aiPage===4)guidelines()
-side.innerHTML='<div class=brand>'+brandMark+'</div><nav><div class=label>'+scopeLabel()+'</div>'+aiTabs.map((v,i)=>button(icon([1,13,11,4,5,4][i])+v,'moveAI('+i+')',i===aiPage?'active':'')).join('')+'</nav><div class=foot><b>Деморежим</b><small>Данные сохраняются в этом браузере</small></div>'
-head.innerHTML='<div class=flex><button class=plain id=menu aria-label="Меню" onclick="side.classList.toggle(\'open\')">'+icon(9)+'</button><strong>АИ-методолог</strong></div>'+backBtn
-if([1,4,5].includes(aiPage))createShortcut(true)
+side.innerHTML='<div class=brand>'+brandMark+'</div><nav><div class=label>'+scopeLabel()+'</div>'+[0,1,4].map(i=>button(icon([1,13,11,4,5,4][i])+aiTabs[i],'moveAI('+i+')',(i===aiPage||i===0&&[2,3].includes(aiPage))?'active':'')).join('')+'</nav><div class=foot><b>Деморежим</b><small>Данные сохраняются в этом браузере</small></div>'
+head.innerHTML='<div class=flex><button class=plain id=menu aria-label="Меню" onclick="side.classList.toggle(\'open\')">'+icon(9)+'</button></div>'+menuLink+backBtn
+if([1,4].includes(aiPage))createShortcut(true)
 if(aiPage===4){app.querySelector('h1').insertAdjacentHTML('afterend','<div class="flex wrap">'+['Семинары','Конкурсы','Конференции'].map((v,i)=>button(v,'groupIndex='+i+';render()',groupIndex===i?'primary':'')).join('')+'</div>');return}
-if(aiPage===5){insights.show(true);return}
+
 if(aiPage===1){orderStudio.catalog();return}
 let list=aiList()
-app.innerHTML=`<div class="flow national"><div class=between><div><h1>${aiTabs[aiPage]}</h1><small>2026/2027 учебный год · ${scopeLabel()} · Республика Казахстан</small></div>${button(icon(6)+'Создать мероприятие','editAI()','primary')}</div>
+app.innerHTML=`<div class="flow national"><div class=between><div>${[2,3].includes(aiPage)?button('← К годовому плану','moveAI(0)','plain link'):''}<h1>${aiTabs[aiPage]}</h1><small>2026/2027 учебный год · ${scopeLabel()} · Республика Казахстан</small></div>${button(icon(6)+'Создать мероприятие','editAI()','primary')}</div>
 ${aiPage===0?planDashboard(list):aiPage===2?historyAI():`<div class=box><h2>Отчёт о мероприятии</h2>${list.map(aiRow).join('')}</div>`}</div>`
 }
 function aiRow(e){return `<div class="between itemAI"><div class=grow>${aiInfo(e)}<small>${esc(e.owner)} · ${esc(e.level)} · ${planTools.format(e)} · ${planTools.bucket(e)===4?'Уточнить статус':planTools.status(e)}${e.report?' · Отчёт готов':e.messages.length?' · Уведомление отправлено':''}</small></div><div class=flex>${aiPage===3?'':button('Карточка','editAI('+e.id+')')+button('Копировать приглашение','planTools.copy(findAI('+e.id+'),this)')+button('QR и участники','checkin.show('+e.id+')','attendBtn')+(e.qrKey?button('Скачать список','checkin.exportList('+e.id+')'):'')+(!e.report?button('Уведомить','sendAI('+e.id+')'):'')}${button(e.report?'Открыть отчёт':aiPage===3?'Создать отчёт':'Отчёт','reportAI('+e.id+')',aiPage===3?'primary':'')}</div></div>`}
@@ -66,7 +85,7 @@ const completed=list.filter(e=>planTools.bucket(e)===3).length,percent=Math.roun
 if(planFilter===4&&!list.some(e=>planTools.bucket(e)===4))planFilter=0
 const subset=list.filter(e=>planFilter===0||(planFilter===2?e.date===todayAI:planTools.bucket(e)===planFilter))
 let p=focusDay.slice(0,7),first=date(p+'-01'),days=new Date(first.getFullYear(),first.getMonth()+1,0).getDate(),chosen=list.filter(e=>e.date===focusDay)
-return `${planTools.analytics(list)}${insights.summary(true)}
+return `${planTools.analytics(list)}${insights.summary(true)}<section id=planInsights hidden></section>
 <div class="grid aiGrid"><div class=box><h2>Мероприятия</h2><div class="tabs flex">${['Все','Предстоящие','Сегодня','Проведено',...(list.some(e=>planTools.bucket(e)===4)?['Уточнить статус']:[])].map((v,i)=>button(v,'planFilter='+i+';render()',i===planFilter?'current':'')).join('')}</div>
 ${subset.map(aiRow).join('')||'<p>В этой категории пока нет мероприятий.</p>'}</div>
 <div class=flow><div class=box><h2>Календарь</h2><div class=between><h3 style="text-transform:capitalize">${fmt(focusDay,{month:'long',year:'numeric'})}</h3><div class=flex>${[-1,1].map(n=>`<button class=plain aria-label="${n<0?'Предыдущий':'Следующий'} месяц" onclick="slideAI(${n})" ${(n<0?p==='2026-09':p==='2027-08')?'disabled':''}>${icon(n<0?7:8)}</button>`).join('')}</div></div>

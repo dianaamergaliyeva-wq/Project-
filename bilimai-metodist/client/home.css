@@ -92,3 +92,17 @@ header:has(.extraCreate){height:auto;min-height:76px;flex-wrap:wrap;padding-bloc
 .videoPicker [role=status]{color:#25478a;line-height:1.4}
 .videoPicker [role=status]:empty{display:none}
 .videoPicker button:disabled{opacity:.55;cursor:default}
+.aiSections{max-width:930px;padding-bottom:44px}
+.aiSections .choices{grid-template-columns:repeat(2,minmax(0,1fr))}
+.aiSections .words strong{min-height:0}
+.aiSections .enter svg,.aiBack svg{height:19px;width:19px}
+.aiBack{display:inline-flex;align-items:center;gap:6px;font-size:15px;color:#2d51bd;font-weight:600;text-decoration:none;margin-right:auto}
+.aiBack:hover{text-decoration:underline}
+.aiDiagnostic>aside{display:none}
+.aiDiagnostic>main{margin-left:0}
+.aiDiagnostic header .brand{margin:0 18px 0 0}
+.aiDiagnostic #app{max-width:1560px;margin:auto}
+#planInsights{min-width:0;padding:18px;border-radius:16px;background:#ecf1fc}
+.resultSummary:has([aria-expanded=true]) .resultPair{display:none}
+@media(max-width:760px){.aiSections .choices{grid-template-columns:1fr}.aiDiagnostic header .brand{display:none}.aiBack{font-size:13px}#planInsights{padding:9px}header:has(.aiBack){height:auto;min-height:72px;flex-wrap:wrap;padding-block:10px}}
+

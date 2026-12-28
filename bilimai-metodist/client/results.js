@@ -40,18 +40,19 @@ let medals=a.flatMap(x=>x.rows).filter(r=>r.known)
 return {people:known.length?count:'—',coverage:known.length,prizes:medals.length?medals.reduce((s,r)=>s+r.awards.reduce((v,w)=>v+w,0),0):'—'}}
 function summary(national,planned=false){
 const list=collect(national,planned)
-return `<div class="box resultSummary"><div class=between><h2>${planned?'Выполнение плана':'Выполнение мероприятий'} · ${scope()}</h2>${button('Аналитика мероприятий '+icon(8),national?'moveAI(5)':'go(11)','plain link')}</div><div class=resultPair>${labels().map((label,i)=>{let a=list.filter(x=>x.i===i);return `<div class=resultCompact><div><h3>${label}</h3><small>Выполнено · ${a.filter(x=>x.complete).length} из ${a.length}</small></div>${donut(a,true)}</div>`}).join('')}</div></div>`}
+return `<div class="box resultSummary"><div class=between><h2>${planned?'Выполнение плана':'Выполнение мероприятий'} · ${scope()}</h2>${national?'<button class="plain link" aria-expanded="false" aria-controls="planInsights" onclick="inlineStats(this)">Подробнее</button>':button('Аналитика мероприятий '+icon(8),'go(11)','plain link')}</div><div class=resultPair>${labels().map((label,i)=>{let a=list.filter(x=>x.i===i);return `<div class=resultCompact><div><h3>${label}</h3><small>Выполнено · ${a.filter(x=>x.complete).length} из ${a.length}</small></div>${donut(a,true)}</div>`}).join('')}</div></div>`}
 function selectF(k,label,values){return `<label>${label}<select onchange="insights.set('${k}',this.value)"><option value="">Все</option>${values.map(([v,t])=>`<option value="${esc(v)}" ${filter[k]===String(v)?'selected':''}>${esc(t)}</option>`).join('')}</select></label>`}
 function show(national){
-schoolStats.reset();ai=national;filter={};qr.clear();const token=++request;paint()
+schoolStats.reset(national&&aiPage===5);ai=national;filter={};qr.clear();const token=++request;paint()
 if(ai){
+const host=document.getElementById('planInsights')||app
 const list=collect(true).filter(r=>r.e.qrKey)
 if(!list.length)return
 Promise.allSettled(list.map(async r=>{
 let response=await fetch('/attendance/list',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:r.e.qrKey})})
 if(!response.ok)throw Error()
 let data=await response.json();if(token===request)qr.set(r.e.qrKey,data.rows)
-})).then(result=>{if(token===request&&page===8&&aiPage===5){paint();if(document.getElementById("resultNote")&&result.some(r=>r.status==='rejected'))document.getElementById('resultNote').textContent+=' Часть QR-списков недоступна.'}})
+})).then(result=>{if(token===request&&page===8&&host.isConnected&&(aiPage===5||aiPage===0&&host!==app)){paint();if(document.getElementById("resultNote")&&result.some(r=>r.status==='rejected'))document.getElementById('resultNote').textContent+=' Часть QR-списков недоступна.'}})
 }}
 function paint(){
 const allRows=collect(ai)
@@ -72,8 +73,10 @@ const orgHead=[orgLabel(),'Группа','Мероприятия','Участи�
 const headers=['Мероприятие','Дата','Группа','Статус','Участия','Призовые места','Источник']
 const rows=list.map(x=>[x.e.title,fmt(x.e.date),labels()[x.i],x.complete?'Выполнено':'Осталось',x.total??'—',stats([x]).prizes,x.source||'Нет данных'])
 exportRows=[headers,...rows,[],orgHead,...orgRows]
-app.innerHTML=`<div class="flow resultView"><div class=between><div><h1>Аналитика мероприятий</h1><small>${scope()} · ${ai?'АИ-методолог':'Методист отдела образования'} · 2026/2027</small></div>${button('Скачать CSV','insights.csv()','primary')}</div>
-${schoolStats.nav()}<div class="box resultFilters">${selectF('month','Месяц',months)}${selectF('level','Уровень',unique('level'))}${selectF('type','Вид мероприятия',unique('type'))}${selectF('status','Выполнение',[['yes','Выполнено'],['no','Осталось']])}${button('Сбросить','insights.reset()')}</div>
+const inline=ai&&aiPage===0&&document.getElementById('planInsights')
+const target=inline||app
+target.innerHTML=`<div class="flow resultView"><div class=between><div>${inline?'<h2>Результаты мероприятий</h2>':ai?'<h1>Диагностика · ТиПО</h1>':'<h1>Аналитика мероприятий</h1>'}<small>${scope()} · ${ai?'АИ-методолог':'Методист отдела образования'} · 2026/2027</small></div>${button('Скачать CSV','insights.csv()','primary')}</div>
+${inline?'':schoolStats.nav()}<div class="box resultFilters">${selectF('month','Месяц',months)}${selectF('level','Уровень',unique('level'))}${selectF('type','Вид мероприятия',unique('type'))}${selectF('status','Выполнение',[['yes','Выполнено'],['no','Осталось']])}${button('Сбросить','insights.reset()')}</div>
 <div class=resultPair>${labels().map((t,i)=>{let a=list.filter(x=>x.i===i),s=stats(a);return `<div class=box><h2>${t}</h2>${donut(a)}<div class=resultKPIs><span>Участия<strong>${s.people}</strong></span><span>Призовые места<strong>${s.prizes}</strong></span></div><small>Данные об участии есть для ${s.coverage} из ${a.length} мероприятий.</small></div>`}).join('')}</div>
 <div class="box resultHelp" id=resultNote>Выполнено — ${ai?'мероприятия со статусом «Проведено»':'мероприятия со статусом «Завершено»'}. Осталось — все остальные, включая записи на проверке. Участие в двух мероприятиях считается дважды. Прочерк означает, что данных нет.</div>
 <div class=box><div class=between><h2>Результаты по ${orgsTitle()}</h2>${button('Добавить результаты','insights.input(0)','attendBtn')}</div><small>Призовые места по конкурсам, олимпиадам и другим состязаниям учитываются по утверждённым результатам или сводке организатора.</small>${orgRows.length?tableOf(orgHead,orgRows):'<p>Нет разбивки по организациям. Она появится после регистрации участников или добавления результатов.</p>'}</div>
