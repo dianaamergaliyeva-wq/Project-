@@ -122,3 +122,12 @@ body.orgWide #app,body.orgWide #head{padding-inline:clamp(12px,1.6vw,32px);max-w
 body.orgWide #app>.flow{grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
 body.orgWide #app>.flow>.flex{flex-wrap:wrap}
 body.orgWide .bcScreen{width:100%;min-width:0}
+
+.requestRow{display:grid;align-items:center;grid-template-columns:minmax(150px,1fr) minmax(150px,1.2fr) auto auto;gap:18px;padding:18px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.requestRow:last-child{border:0;padding-bottom:0}
+.requestRow small,.requestView small{display:block;margin:0 0 5px;color:#53647c}
+.requestRow .actions,.requestView+.actions{display:flex;flex-wrap:wrap;margin:0;gap:8px}
+.requestView{padding:18px 0;overflow-wrap:anywhere}
+.requestView strong{display:block;margin-bottom:14px}
+@media(max-width:1320px){.requestRow{grid-template-columns:1fr 1fr auto}.requestRow .actions{grid-column:1/-1}}
+@media(max-width:680px){.requestRow{grid-template-columns:100%;gap:10px;justify-items:start}.requestRow button{width:100%}}

@@ -289,16 +289,16 @@ const labelTag=(s,c='')=>`<span class="tag ${c}">${esc(s)}</span>`
 const stages=['Документы','Приглашения','Заявки','Регистрация QR','Проведение','Итоги']
 const msgs=()=>eligible().filter(x=>x.flow?.invites.some(i=>i.org===school)).sort((a,b)=>b.flow.invites.find(i=>i.org===school).stamp-a.flow.invites.find(i=>i.org===school).stamp)
 const unread=()=>schoolMail().filter(({m})=>!m.read.includes(school)).length+msgs().filter(x=>!x.flow.invites.find(i=>i.org===school).read).length
-function openFlow(id,k=0){flowId=id||eligible().find(x=>x.flow?.apps.some(a=>!a.status))?.id||0;step=k;go(6)}
+let requestsOnly=false
+function openFlow(id,k=0){requestsOnly=k===2;flowId=id||eligible().find(x=>x.flow?.apps.some(a=>!a.status))?.id||(requestsOnly?eligible().find(x=>x.flow?.apps.length)?.id:0)||0;step=k;go(6)}
 function orgView(n=school){journalDay='';correcting='';school=n;opened=0;inboxTab=0;go(7)}
 function redraw(t=''){hint=t;render()}
 function eventNav(){
 let org=page===7;frame(org?2:1)
 if(school>=orgs().length)school=0
-let n=unread(),counter=n?`<span class=badge>${n}</span>`:''
 let pending=eligible().reduce((v,x)=>v+(x.flow?.apps.filter(a=>a.status===0).length||0),0)
 let nav=side.querySelector('nav')
-let navBtn=`<div class=entry>${button(icon(2)+'Заявки'+(pending?`<span class=badge>${pending}</span>`:''),'openFlow(0,2)',page===6?'active':'')}${button(icon(13)+'Кабинет организации'+counter,'orgView()')}</div>`
+let navBtn=`<div class=entry>${button(icon(2)+'Заявки'+(pending?`<span class=badge>${pending}</span>`:''),'openFlow(0,2)',page===6?'active':'')}</div>`
 if(org){
 side.replaceChildren()
 head.querySelector('#menu').remove()
@@ -334,11 +334,11 @@ let top=`<div class=between><div><h1>Заявки</h1><small>Кабинет ме
 if(!x)return top+'<div class="box">Создайте семинар, конкурс или конференцию.</div>'
 flowId=x.id
 let f=init(x),g=route(x),a=f.apps
-return top+`<div class=box><div class=between><select class=evtitle aria-label="Мероприятие" onchange="openFlow(+this.value)">${list.map(y=>`<option value="${y.id}" ${y===x?'selected':''}>${y.type} · ${esc(y.title)} · ${fmt(y.date)}</option>`).join('')}</select>${button('Карточка','edit(flowId)')}</div>
+return top+`<div class=box><div class=between><select class=evtitle aria-label="Мероприятие" onchange="openFlow(+this.value,requestsOnly?2:0)">${list.map(y=>`<option value="${y.id}" ${y===x?'selected':''}>${y.type} · ${esc(y.title)} · ${fmt(y.date)}</option>`).join('')}</select>${button('Карточка','edit(flowId)')}</div>
 <small>${x.type} · ${when(x)} · ${esc(x.owner)}</small>
-${note(g)?`<div class=info><b>Рекомендация AI-методолога</b><br>${lines(note(g))}</div>`:""}${dash(f)}<div class=steps>${stages.map((v,i)=>button(`<span>${i+1}</span>${v}${i===2?' ('+a.length+')':''}`,`step=${i};render()`,i===step?'here':lock(x,f,i)?'blocked':i===0&&reviewed(x,f)||i===1&&f.invites.length||i===2&&accepted(f).length||i===3&&present(f).length||i===4&&f.approved?'ready':'')).join('')}</div></div>
+${note(g)?`<div class=info><b>Рекомендация AI-методолога</b><br>${lines(note(g))}</div>`:""}${dash(f)}${requestsOnly?'':`<div class=steps>${stages.map((v,i)=>button(`<span>${i+1}</span>${v}${i===2?' ('+a.length+')':''}`,`step=${i};render()`,i===step?'here':lock(x,f,i)?'blocked':i===0&&reviewed(x,f)||i===1&&f.invites.length||i===2&&accepted(f).length||i===3&&present(f).length||i===4&&f.approved?'ready':'')).join('')}</div>`}</div>
 ${hint?`<div role=status class=info>${esc(hint)}</div>`:''}
-<div class=box>${stageBody(x,f,g)}</div>`
+<div class=box>${requestsOnly?requestList(x,f):stageBody(x,f,g)}</div>`
 }
 function fileOut(name,t){let link=document.createElement('a');link.href=URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/plain;charset=utf-8'}));link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1500)}
 function invitePanel(x,f,g){
@@ -355,7 +355,7 @@ e.preventDefault();let fd=new FormData(e.target),x=current(),f=x.flow,ids=fd.get
 if(!reviewed(x,f)||f.stage||done(x))return errorMsg('Проверьте документы и статус мероприятия.');if(!ids.length||!p||!m||d>x.date||d<'2026-12-23'||x.date<'2026-12-23')return document.getElementById('err').textContent='Выберите получателей и укажите сообщение, место и срок от 23.12.2026 до даты мероприятия.'
 if(!f.invites.length){f.questions=fd.get('questions').split('\n').map(v=>v.trim()).filter(Boolean);f.options=fd.getAll('opt').map(Number)}f.message=m
 for(let org of ids){let i=f.invites.find(a=>a.org===org);if(!i){i={org};f.invites.push(i)}Object.assign(i,{read:false,stamp:Date.now(),message:m,place:p,deadline:d,docs:{...f.docs}})}
-school=ids[0];save();redraw('Приглашение доставлено в кабинеты организаций • '+ids.length+'. Откройте «Кабинет организации», чтобы подать заявку.');window.scrollTo(0,0)
+school=ids[0];save();redraw('Приглашение доставлено в кабинеты организаций • '+ids.length+'. Для подачи заявки войдите с главной страницы как заместитель директора.');window.scrollTo(0,0)
 }
 const statuses=['На рассмотрении','Подтверждена','На исправлении']
 function statusOf(a){return labelTag(a.arrived?'Участие отмечено':statuses[a.status],a.status===1?'good':'warn')}
@@ -575,13 +575,13 @@ let l=document.createElement('a');l.href=URL.createObjectURL(b);l.download=b.nam
 const filesOf=(a=[])=>a.map(o=>button(esc(o.kind+' · '+o.name),`fetchFile('${o.key}')`,'plain link')).join('')
 const upload=(name,multi=false)=>`<label>${name}<input type=file name="${name}" ${multi?'multiple accept="image/*,video/*"':''}></label>`
 let correcting=''
-function orgFields(x,f,g){
-let a=f.apps.find(a=>a.code===correcting&&a.org===school&&a.status===2)||{}
-return `<input type=hidden name=previous value="${a.code||''}"><label>Организация<input readonly value="${orgs()[school]}"></label>${fieldBox('ФИО участника','person',a.person)}${fieldBox('Должность','job',a.job)}${fieldBox('Электронная почта','email',a.email,'email')}
+function orgFields(x,f,g,record){
+let a=record||f.apps.find(a=>a.code===correcting&&a.org===school&&a.status===2)||{}
+return `<input type=hidden name=previous value="${a.code||''}"><label>Организация<input readonly value="${esc(orgs()[record?.org??school])}"></label>${fieldBox('ФИО участника','person',a.person)}${fieldBox('Должность','job',a.job)}${fieldBox('Электронная почта','email',a.email,'email')}
 ${(f.options||[]).map(i=>fieldBox(formFields[i],'field'+i,a['field'+i])).join('')}
 ${g===1?fieldBox(x.type==='Хакатон'?'Название команды':'Номинация','part',a.part)+(x.type==='Хакатон'?textarea('Состав команды','team',a.team)+fieldBox('Наставник','mentor',a.mentor,'text',false)+textarea('Описание проекта','project',a.project):'')+fieldBox('Реквизиты решения (при наличии)','protocol',a.protocol,'text',false)+upload('Протокольное решение')+upload('Конкурсная работа'):g===2?`<label>Роль<select name=part>${opts(['Слушатель','Докладчик','Модератор'],a.part)}</select></label>`+fieldBox('Тема для докладчика','topic',a.topic,'text',false)+upload('Статья')+upload('Презентация'):''}
 ${(f.questions||[f.extra].filter(Boolean)).map((v,i)=>fieldBox(esc(v),'question'+i,a['question'+i])).join('')}
-${a.code?'<div class="wide info">При повторной подаче ранее загруженные файлы сохраняются, если не выбраны новые.</div>':''}`
+${a.code?'<div class="wide info">Ранее загруженные файлы сохранятся, если не выбрать новые.</div>':''}`
 }
 async function applyOrg(e,selected){
 e.preventDefault();let el=e.target,fd=new FormData(el),x=selected||current(),f=x.flow,org=school,a=Object.fromEntries([...fd].filter(([k,v])=>typeof v==='string').map(([k,v])=>[k,v.trim()]))
@@ -605,6 +605,52 @@ correcting='';inboxTab=1;opened=0;redraw('Заявка отправлена ме
 function detail(a,f){
 return `<small>${[a.job,a.email,a.part,a.topic,a.protocol,a.team,a.mentor,a.project,a.answer,...(f.options||[]).map(i=>formFields[i]+': '+(a['field'+i]||'—')),...(f.questions||[]).map((t,i)=>t+': '+(a['question'+i]||'—'))].filter(Boolean).map(esc).join(' · ')}</small><div class=actions>${filesOf(a.files)}</div>`
 }
+function requestList(x,f){
+ const rows=f.apps.map((a,i)=>`<div class=requestRow>
+ <div><small>Организация</small><strong>${esc(orgs()[a.org])}</strong></div>
+ <div><small>Участник</small>${esc(a.person)}</div>
+ ${statusOf(a)}
+ <div class=actions>${button('Просмотреть заявку','reviewRequest('+i+')','primary')}${button('Редактировать заявку','reviewRequest('+i+',true)')}</div>
+ </div>`).join('')
+ return '<h2>Заявки организаций · '+f.apps.length+'</h2>'+(rows||'<p class=muted>По этому мероприятию пока нет заявок.</p>')
+}
+function reviewRequest(i,editing=false){
+ const x=current(),f=x.flow,a=f.apps[i]
+ if(!a)return
+ const content=editing?orgFields(x,f,route(x),a):''
+ const decisions=!a.status&&!f.stage?button('Подтвердить','dlg.close();decide('+i+',1)','primary')+button('Вернуть на исправление','dlg.close();decide('+i+',2)'):''
+ dlg.innerHTML=`<div class=between><h2>${editing?'Редактировать заявку':'Заявка на участие'}</h2>${button('Закрыть','dlg.close()')}</div>
+ <p>${esc(x.title)} · ${esc(when(x))}</p>${statusOf(a)}
+ ${editing?`<form class=bcForm><div class=fields>${content}</div>${filesOf(a.files)}
+ <div id=err role=alert class=danger></div><div class=actions>${button('Отмена','dlg.close()')}<button type=submit class=primary>Сохранить изменения</button></div></form>`:
+ `<div class=requestView><small>Организация</small><strong>${esc(orgs()[a.org])}</strong>
+ <small>ФИО участника</small><strong>${esc(a.person)}</strong>
+ ${detail(a,f)}<p>${esc(a.note)}</p></div>
+ <div class=actions>${decisions}${a.status===1?button('QR-билет',"dlg.close();ticket('"+a.code+"')"):''}${button('Редактировать заявку','reviewRequest('+i+',true)')}</div>`}`
+ if(editing)dlg.querySelector('form').onsubmit=e=>saveRequest(e,x,i)
+ if(!dlg.open)dlg.showModal()
+ dlg.scrollTop=0
+}
+async function saveRequest(e,x,i){
+ e.preventDefault()
+ const form=e.target,fd=new FormData(form),f=x.flow,a=f.apps[i]
+ const values=Object.fromEntries([...fd].filter(([k,v])=>typeof v==='string'&&k!=='previous').map(([k,v])=>[k,v.trim()]))
+ if([...form.querySelectorAll('[required]')].some(q=>!q.value.trim())||values.part==='Докладчик'&&!values.topic)return errorMsg('Заполните обязательные поля. Для докладчика укажите тему.')
+ if(f.apps.some(b=>b!==a&&b.org===a.org&&b.status!==2&&b.email.toLowerCase()===values.email.toLowerCase()))return errorMsg('Заявка с такой почтой уже подана.')
+ const submit=form.querySelector('button[type=submit]')||e.submitter
+ submit.disabled=true
+ try{
+  const files=await keepFiles(fd)
+  if(!form.isConnected||!dlg.open)return
+  if(current()!==x||f.apps[i]!==a)return errorMsg('Данные обновились. Откройте заявку заново.')
+  files.push(...(a.files||[]).filter(b=>!files.some(k=>k.kind===b.kind)))
+  f.apps[i]={...a,...values,files}
+  try{save()}catch(err){f.apps[i]=a;throw err}
+  dlg.close();redraw('Изменения в заявке сохранены.')
+ }catch{errorMsg('Не удалось сохранить изменения. Проверьте свободное место в браузере.')}
+ finally{submit.disabled=false}
+}
+
 function applications(x,f){
 return `<div class=between><h2>Заявки организаций</h2>${nextBtn(3,'К регистрации')}</div>`+(f.apps.map((a,i)=>`<div class=item><div class=between><b>${esc(a.person)} · ${orgs()[a.org]}</b>${statusOf(a)}</div>${detail(a,f)}<small>${esc(a.note)}</small><div class=actions>${!a.status&&!f.stage?button('Подтвердить',`decide(${i},1)`,'primary')+button('Вернуть на исправление',`decide(${i},2)`):''}${a.status===1?button('QR-билет',`ticket('${a.code}')`):''}${button('Открыть кабинет',`orgView(${a.org})`)}</div></div>`).join('')||'<div class=info>Заявок пока нет. Переключитесь в кабинет приглашённой организации.</div>')
 }
