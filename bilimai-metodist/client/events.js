@@ -76,7 +76,7 @@ return list.sort((a,b)=>b.date.localeCompare(a.date))
 const endTime=r=>r.completedAt?new Date(r.completedAt).toLocaleString('ru-RU',{timeZone:'Asia/Almaty',dateStyle:'short',timeStyle:'medium'}):r.n?'Не зафиксировано':'—'
 function historyView(){
 if(historyMode!==mode){schoolFilter=-1;statusFilter=historyPage=0;historyMode=mode}
-const schools=orgs(),status=['Все статусы','Запланировано','Завершено']
+const schools=namesWithCity(),status=['Все статусы','Запланировано','Завершено']
 const rows=schools.flatMap((_,i)=>schoolFilter!==-1&&schoolFilter!==i?[]:readRuns(i).map((r,j)=>({r,i,j}))).filter(({r})=>!statusFilter||statusFilter===(r.n?2:1)).sort((a,b)=>b.r.date.localeCompare(a.r.date))
 const pages=Math.max(1,Math.ceil(rows.length/10))
 historyPage=Math.min(historyPage,pages-1)
@@ -91,40 +91,85 @@ app.innerHTML=`<div class="mdash runHistory"><div class="between wrap"><div><h1>
 <div class="between wrap"><span>Всего · ${rows.length}</span><div class=flex><button aria-label="Предыдущая страница" ${historyPage?'':'disabled'} onclick="methodDash.turn(-1)">←</button><span>${historyPage+1} из ${pages}</span><button aria-label="Следующая страница" ${historyPage+1<pages?'':'disabled'} onclick="methodDash.turn(1)">→</button></div></div></section></div>`
 }
 function turn(n){historyPage=Math.max(0,historyPage+n);historyView()}
-// Demonstration locations, indexed by existing school ID.
-const locations=[
- ['Северо-Казахстанская область','Город областного значения','Петропавловск'],
- ['Северо-Казахстанская область','Тайыншинский район','Тайынша'],
- ['Акмолинская область','Бурабайский район','Щучинск'],
- ['Акмолинская область','Атбасарский район','Атбасар']]
-const geoNames=['Область','Район','Город'],geoAll=['Все области','Все районы','Все города']
+// Regions with regional districts and cities [name, parent district, city districts].
+// Administrative counts: https://stat.gov.kz/ru/industries/social-tatistics/demography/publications/335821/
+const directory=[["Область Абай",["Абайский район","Аксуатский район","Аягозский район","Бескарагайский район","Бородулихинский район","Жанасемейский район","Жарминский район","Кокпектинский район","Маканчинский район","Урджарский район"],[["Семей",null,[]],["Курчатов",null,[]],["Аягоз","Аягозский район",[]],["Шар","Жарминский район",[]]]],
+["Акмолинская область",["Аккольский район","Аршалынский район","Астраханский район","Атбасарский район","Район Биржан сал","Буландынский район","Бурабайский район","Егиндыкольский район","Ерейментауский район","Есильский район","Жаксынский район","Жаркаинский район","Зерендинский район","Коргалжынский район","Сандыктауский район","Целиноградский район","Шортандинский район"],[["Кокшетау",null,[]],["Косшы",null,[]],["Степногорск",null,[]],["Акколь","Аккольский район",[]],["Атбасар","Атбасарский район",[]],["Степняк","Район Биржан сал",[]],["Макинск","Буландынский район",[]],["Щучинск","Бурабайский район",[]],["Ерейментау","Ерейментауский район",[]],["Есиль","Есильский район",[]],["Державинск","Жаркаинский район",[]]]],
+["Актюбинская область",["Айтекебийский район","Алгинский район","Байганинский район","Иргизский район","Каргалинский район","Мартукский район","Мугалжарский район","Темирский район","Уилский район","Хобдинский район","Хромтауский район","Шалкарский район"],[["Актобе",null,["Район Астана","Район Алматы"]],["Алга","Алгинский район",[]],["Кандыагаш","Мугалжарский район",[]],["Жем","Мугалжарский район",[]],["Эмба","Мугалжарский район",[]],["Темир","Темирский район",[]],["Хромтау","Хромтауский район",[]],["Шалкар","Шалкарский район",[]]]],
+["Алматинская область",["Балхашский район","Енбекшиказахский район","Жамбылский район","Илийский район","Карасайский район","Кегенский район","Райымбекский район","Талгарский район","Уйгурский район"],[["Конаев",null,[]],["Алатау",null,[]],["Есик","Енбекшиказахский район",[]],["Каскелен","Карасайский район",[]],["Талгар","Талгарский район",[]]]],
+["Атырауская область",["Жылыойский район","Индерский район","Исатайский район","Кзылкогинский район","Курмангазинский район","Макатский район","Махамбетский район"],[["Атырау",null,[]],["Кульсары","Жылыойский район",[]]]],
+["Восточно-Казахстанская область",["Алтайский район","Глубоковский район","Зайсанский район","Катон-Карагайский район","Курчумский район","Маркакольский район","Самарский район","Тарбагатайский район","Уланский район","Район Үлкен Нарын","Шемонаихинский район"],[["Усть-Каменогорск",null,[]],["Риддер",null,[]],["Алтай","Алтайский район",[]],["Серебрянск","Алтайский район",[]],["Зайсан","Зайсанский район",[]],["Шемонаиха","Шемонаихинский район",[]]]],
+["Жамбылская область",["Байзакский район","Жамбылский район","Жуалынский район","Кордайский район","Меркенский район","Мойынкумский район","Район имени Турара Рыскулова","Сарысуский район","Таласский район","Шуский район"],[["Тараз",null,["Район Әулиеата","Район Жібек жолы"]],["Жанатас","Сарысуский район",[]],["Каратау","Таласский район",[]],["Шу","Шуский район",[]]]],
+["Область Жетісу",["Аксуский район","Алакольский район","Ескельдинский район","Каратальский район","Кербулакский район","Коксуский район","Панфиловский район","Саркандский район"],[["Талдыкорган",null,[]],["Текели",null,[]],["Ушарал","Алакольский район",[]],["Уштобе","Каратальский район",[]],["Жаркент","Панфиловский район",[]],["Саркан","Саркандский район",[]]]],
+["Западно-Казахстанская область",["Акжаикский район","Район Бәйтерек","Бокейординский район","Бурлинский район","Жангалинский район","Жанибекский район","Казталовский район","Каратобинский район","Сырымский район","Таскалинский район","Теректинский район","Чингирлауский район"],[["Уральск",null,[]],["Аксай","Бурлинский район",[]]]],
+["Карагандинская область",["Абайский район","Актогайский район","Бухар-Жырауский район","Каркаралинский район","Нуринский район","Осакаровский район","Шетский район"],[["Караганда",null,["Район имени Казыбек би","Район имени Алихана Бокейхана"]],["Балхаш",null,[]],["Приозерск",null,[]],["Сарань",null,[]],["Темиртау",null,[]],["Шахтинск",null,[]],["Абай","Абайский район",[]],["Каркаралинск","Каркаралинский район",[]]]],
+["Костанайская область",["Алтынсаринский район","Амангельдинский район","Аулиекольский район","район Беимбета Майлина","Денисовский район","Джангельдинский район","Житикаринский район","Камыстинский район","Карабалыкский район","Карасуский район","Костанайский район","Мендыкаринский район","Наурзумский район","Сарыкольский район","Узункольский район","Фёдоровский район"],[["Костанай",null,[]],["Аркалык",null,[]],["Лисаковск",null,[]],["Рудный",null,[]],["Житикара","Житикаринский район",[]],["Тобыл","Костанайский район",[]]]],
+["Кызылординская область",["Аральский район","Жалагашский район","Жанакорганский район","Казалинский район","Кармакшинский район","Сырдарьинский район","Шиелийский район"],[["Кызылорда",null,[]],["Байконур",null,[]],["Аральск","Аральский район",[]],["Казалинск","Казалинский район",[]]]],
+["Мангистауская область",["Бейнеуский район","Каракиянский район","Мангистауский район","Мунайлинский район","Тупкараганский район"],[["Актау",null,[]],["Жанаозен",null,[]],["Форт-Шевченко","Тупкараганский район",[]]]],
+["Павлодарская область",["Актогайский район","Баянаульский район","Железинский район","Иртышский район","Район Тереңкөл","Район Аққулы","Майский район","Павлодарский район","Успенский район","Щербактинский район"],[["Павлодар",null,[]],["Аксу",null,[]],["Экибастуз",null,[]]]],
+["Северо-Казахстанская область",["Айыртауский район","Акжарский район","Аккайынский район","Есильский район","Жамбылский район","Район Магжана Жумабаева","Кызылжарский район","Мамлютский район","Район имени Габита Мусрепова","Тайыншинский район","Тимирязевский район","Уалихановский район","Район Шал акына"],[["Петропавловск",null,[]],["Булаево","Район Магжана Жумабаева",[]],["Мамлютка","Мамлютский район",[]],["Тайынша","Тайыншинский район",[]],["Сергеевка","Район Шал акына",[]]]],
+["Туркестанская область",["Байдибекский район","Жетысайский район","Казыгуртский район","Келесский район","Мактааральский район","Ордабасинский район","Отырарский район","Сайрамский район","Сарыагашский район","Сауранский район","Сузакский район","Толебийский район","Тюлькубасский район","Шардаринский район"],[["Туркестан",null,[]],["Арыс",null,[]],["Кентау",null,[]],["Жетысай","Жетысайский район",[]],["Сарыагаш","Сарыагашский район",[]],["Ленгер","Толебийский район",[]],["Шардара","Шардаринский район",[]]]],
+["Область Ұлытау",["Жанааркинский район","Улытауский район"],[["Жезказган",null,[]],["Сатпаев",null,[]],["Каражал",null,[]]]],
+["г. Астана",[],[["Астана",null,["Район Алматы","Район Байқоңыр","Район Есіл","Район Нұра","Район Сарайшық","Район Сарыарқа"]]]],
+["г. Алматы",[],[["Алматы",null,["Алатауский район","Алмалинский район","Ауэзовский район","Бостандыкский район","Жетысуский район","Медеуский район","Наурызбайский район","Турксибский район"]]]],
+["г. Шымкент",[],[["Шымкент",null,["Абайский район","Аль-Фарабийский район","Енбекшинский район","Каратауский район","Туранский район"]]]]]
+const kokSchools=[
+'Школа-гимназия № 1','Школа-лицей № 2','Школа-гимназия № 3 им. Малика Габдуллина','Общеобразовательная школа № 4','Многопрофильная гимназия № 5 «Таңдау»','Школа-лицей № 6','Общеобразовательная школа № 7 (Станционный)','Общеобразовательная школа № 8','Общеобразовательная школа № 9','Общеобразовательная школа № 10','Школа-гимназия № 11','Общеобразовательная школа № 12','Школа-гимназия № 13 «ЭКОС»','Общеобразовательная школа № 14','Основная средняя школа № 15 (Чайкино)','Общеобразовательная школа № 16','Школа-гимназия № 17','Школа-лицей № 18 им. Сакена Жунусова','Общеобразовательная школа № 19','Школа-гимназия № 20','Школа-лицей № 21','Общеобразовательная школа № 22',
+'Техническая школа-лицей','IT-школа-лицей им. аль-Фараби','Кокшетауский гуманитарно-технический лицей-школа','Назарбаев Интеллектуальная школа ФМН','Лицей-интернат «Білім-инновация»','Областная специализированная школа-интернат № 3 им. Абая','Специальная школа-интернат № 1','Специальная школа-интернат № 4','Advanced Junior School']
+// Retain the four original indices for diagnostics already stored in this browser.
+const schoolCities=['Петропавловск','Тайынша','Щучинск','Атбасар',...kokSchools.map(()=>'Кокшетау')]
+const schoolDirectory=()=>mode?orgs():[...orgs(),...kokSchools]
+const namesWithCity=()=>schoolDirectory().map((t,i)=>mode?t:schoolCities[i]+' · '+t)
+const towns=[],districts=[]
+directory.forEach(([region,areas,cities],r)=>{
+ for(const name of areas)districts.push({name,r,city:null})
+ for(const [name,parent,parts] of cities){
+  towns.push({name,r,parent})
+  for(const part of parts)districts.push({name:part,r,city:name})
+ }
+})
+const locations=schoolCities.map(c=>{const t=towns.find(x=>x.name===c);return [directory[t.r][0],t.parent||'Город областного значения',c]})
+const geoNames=['Область','Район','Город']
 let geo=[-1,-1,-1]
-function matching(depth){
- return items(orgs()).filter(([i])=>geo.slice(0,depth).every((v,j)=>v===-1||locations[i][j]===locations[v][j]))
+const sorted=a=>a.sort((a,b)=>a[1].localeCompare(b[1],'ru',{numeric:true}))
+const belongs=(t,d)=>t.r===d.r&&(d.city?d.city===t.name:t.parent===d.name)
+function matches(t){
+ return (geo[0]<0||geo[0]===t.r)&&(geo[1]<0||belongs(t,districts[geo[1]]))
+}
+function schoolOptions(){
+ return items(schoolDirectory()).filter(([i])=>{
+ const t=towns.find(x=>x.name===schoolCities[i])
+ return matches(t)&&(geo[2]<0||t===towns[geo[2]])
+ }).map(([i,t])=>[i,geo[2]<0?schoolCities[i]+' · '+t:t])
 }
 function geoControls(){
- const fields=geoNames.map((label,j)=>{
-  const choices=[[-1,geoAll[j]]]
-  for(const [i] of matching(j)){
-   const text=locations[i][j]
-   if(!choices.some(pair=>pair[1]===text))choices.push([i,text])
-  }
-  return select(label,choices,geo[j],'geo'+j)
- })
- return '<div class="mdFilters mdGeo">'+fields.join('')+select('Школа',matching(3),org,'org')+'</div><small class="mdGeoNote">Демонстрационная привязка школ к территориям · '+locations[org].join(' · ')+'</small>'
+ const regionOptions=directory.map(([name],i)=>[i,name])
+ const districtOptions=sorted(districts.flatMap((d,i)=>geo[0]>=0&&d.r!==geo[0]?[]:[[i,d.name+(d.city?' · '+d.city:geo[0]<0?' · '+directory[d.r][0]:'')]]))
+ const cityOptions=sorted(towns.flatMap((t,i)=>matches(t)?[[i,t.name]]:[]))
+ const choices=schoolOptions()
+ const pick=(j,list,empty)=>select(geoNames[j],[[-1,empty],...list],geo[j],'geo'+j)
+ const school=choices.length?select('Школа',choices,org,'org'):'<label>Школа<select disabled><option>Нет школ в демо</option></select></label>'
+ return '<div class="mdFilters mdGeo">'+pick(0,regionOptions,'Все области и города')+pick(1,districtOptions,'Все районы')+pick(2,cityOptions,cityOptions.length?'Все города':'Нет городов в районе')+school+'</div>'+
+ '<div class="between wrap mdGeoNote"><small>'+(geo[2]===kok?'Кокшетау · '+kokSchools.length+' школа · Справочный список': 'Справочник РК · 17 областей и 3 города республиканского значения · 195 районов · 90 городов')+'</small>'+button('Школы Кокшетау','methodDash.change(\'geo2\','+kok+')','attendBtn')+button('Сбросить','methodDash.change(\'geo0\',-1)','plain')+'</div>'
 }
+const kok=towns.findIndex(t=>t.name==='Кокшетау')
 function filterGeo(j,v){
- geo[j]=v
- geo.fill(-1,j+1)
- const options=matching(3)
- if(!options.some(([i])=>i===org)){
-  org=options[0][0];run=focus=0;compare=-1;expanded=false
+ geo[j]=v;geo.fill(-1,j+1)
+ if(j===1&&v>=0){
+  const d=districts[v];geo[0]=d.r
+  if(d.city)geo[2]=towns.findIndex(t=>t.name===d.city)
  }
+ if(j===2&&v>=0){
+  const t=towns[v];geo[0]=t.r
+  if(!districts[geo[1]]||!belongs(t,districts[geo[1]]))geo[1]=districts.findIndex(d=>d.r===t.r&&d.name===t.parent)
+ }
+ const options=schoolOptions()
+ if(!options.some(([i])=>i===org)){org=options[0]?.[0]??-1;run=focus=0;compare=-1;expanded=false}
  show()
 }
-
 function openRun(i,j){
 geo.fill(-1)
+if(!mode){geo[2]=towns.findIndex(t=>t.name===schoolCities[i]);geo[0]=towns[geo[2]].r;geo[1]=districts.findIndex(d=>d.r===geo[0]&&d.name===towns[geo[2]].parent)}
 lastMode=mode;org=i;run=j;domain=focus=0;compare=-1;expanded=false
 if(page===8)location.hash='ai-diagnostics'
 else go(12)
@@ -132,6 +177,10 @@ else go(12)
 
 function show(){
 if(lastMode!==mode){geo.fill(-1);lastMode=mode;org=run=domain=0;compare=-1}
+if(!mode&&org===-1){
+app.innerHTML='<div class=mdash><h1>Дашборд</h1>'+geoControls()+box('Школы не добавлены','Для этой территории в демоверсии пока нет списка школ. Выберите другой город или откройте школы Кокшетау.')+'</div>'
+return
+}
 records=readRuns(org)
 active=records[run]
 subset=domain===1?ids.slice(0,8):domain===2?ids.slice(8):ids
@@ -139,7 +188,7 @@ if(!subset.includes(focus))focus=subset[0]
 let top=`<div class="between wrap"><div><h1>Дашборд</h1><small>Результаты ${heading()} и направления развития по выбранному домену</small></div>${button(icon(6)+'Создать проведение','methodDash.create()','primary')}</div>
 <h2>${!active?'Диагностика':!active.n?'Запланированное проведение':run===records.findIndex(r=>r.n)?'Результаты последнего проведения':'Результаты проведения'}</h2>
 ${mode?'':geoControls()}
-<div class="mdFilters ${mode?'':'mdPeriod'}">${mode?select('Колледж',items(orgs()),org,'org'):''}${select('Домен',items(domains),domain,'domain')}${active?select('Проведение',items(records.map(r=>runName(r)+(r.n?'':' · ожидает результатов'))),run,'run'):''}${active?.n?button('↓ Скачать отчёт','methodDash.download()'):''}</div>`
+<div class="mdFilters ${mode?'':'mdPeriod'}">${mode?select('Колледж',items(namesWithCity()),org,'org'):''}${select('Домен',items(domains),domain,'domain')}${active?select('Проведение',items(records.map(r=>runName(r)+(r.n?'':' · ожидает результатов'))),run,'run'):''}${active?.n?button('↓ Скачать отчёт','methodDash.download()'):''}</div>`
 const paint=s=>app.innerHTML='<div class=mdash>'+top+s+'</div>'
 if(!active)return paint(box('Нет проведений','Создайте первое проведение для выбранной организации.'))
 if(!active.n)return paint(box(esc(active.title),'<p>Планируемое число участников · '+active.total+'</p>'+button('Внести результаты','methodDash.enter()','primary')))
@@ -166,7 +215,7 @@ compare=-1;dlg.close()
 if(fromHistory){schoolFilter=org;statusFilter=historyPage=0;historyView()}else show()
 }
 function create(fromHistory=false){
-dialog('Создать проведение',`<form class=mdash>${fromHistory?'<label>'+(mode?'Колледж':'Школа')+'<select name="org">'+orgs().map((t,i)=>'<option value="'+i+'" '+(i===Math.max(0,schoolFilter)?'selected':'')+'>'+esc(t)+'</option>').join('')+'</select>':'<b>'+esc(orgs()[org])+'</b>'}<b>${domains[0]}</b><small>14 компонентов по двум разделам. Проведение сохраняется в этом браузере.</small><label>Название<input name="title" required maxlength="80" pattern=".*\\S.*" value="Диагностика педагогов"></label><label>Дата<input type=date name=date required value="${todayAI}"></label><label>Количество педагогов<input type=number min=1 max=5000 required name=total value="45"></label><button class=primary>Создать проведение</button></form>`)
+dialog('Создать проведение',`<form class=mdash>${fromHistory?'<label>'+(mode?'Колледж':'Школа')+'<select name="org">'+namesWithCity().map((t,i)=>'<option value="'+i+'" '+(i===Math.max(0,schoolFilter)?'selected':'')+'>'+esc(t)+'</option>').join('')+'</select>':'<b>'+esc(namesWithCity()[org])+'</b>'}<b>${domains[0]}</b><small>14 компонентов по двум разделам. Проведение сохраняется в этом браузере.</small><label>Название<input name="title" required maxlength="80" pattern=".*\\S.*" value="Диагностика педагогов"></label><label>Дата<input type=date name=date required value="${todayAI}"></label><label>Количество педагогов<input type=number min=1 max=5000 required name=total value="45"></label><button class=primary>Создать проведение</button></form>`)
 dlg.querySelector('form').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target),r={title:f.get('title').trim(),date:f.get('date'),total:+f.get('total'),n:0};if(fromHistory){geo.fill(-1);lastMode=mode;org=+f.get('org');records=readRuns(org)}records.unshift(r);save(r,fromHistory)}
 }
 function enter(){
@@ -183,7 +232,7 @@ return {parts:full.parts,score:mean(scores),levels:tally(scores)}
 }
 }
 function download(){
-let a=[...(mode?[]:geoNames.map((label,i)=>[label,locations[org][i]])),['Организация',orgs()[org]],['Домен',domains[domain]],[active.demo?'Демонстрационные данные':'Проведение',runName(active)],['Средний результат',set.score+'%'],['Участие',active.n,active.total],['Код','Компонент','Результат',...labels,'Приоритет','Рекомендация','План развития',...ids.slice(0,10).map(i=>i*10+'–'+(i+1)*10+'%')]]
+let a=[...(mode?[]:geoNames.map((label,i)=>[label,locations[org][i]])),['Организация',schoolDirectory()[org]],['Домен',domains[domain]],[active.demo?'Демонстрационные данные':'Проведение',runName(active)],['Средний результат',set.score+'%'],['Участие',active.n,active.total],['Код','Компонент','Результат',...labels,'Приоритет','Рекомендация','План развития',...ids.slice(0,10).map(i=>i*10+'–'+(i+1)*10+'%')]]
 subset.forEach(i=>{let [v,h,l,b]=set.parts[i];a.push([code(i),topics[i][0],v+'%',h,active.n-h-l,l,good.includes(i)?'Сильная сторона':weak.includes(i)?'Требует внимания':'',...topics[i].slice(4),...b])})
 a.push([],['Раздел','Результат','Уровень'],...sections().map(([t,v])=>[t,v+'%',level(v)]))
 fileOut('Дашборд-'+active.date+'.csv',a.map(r=>r.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(';')).join('\r\n'))
@@ -209,7 +258,7 @@ dialog .mdash{margin-top:18px}.mdash h1,.mdash h2,.mdash p,.mdash small{margin:0
 .mdCard{width:100%;grid-template-columns:minmax(0,32fr) minmax(0,63fr) auto;overflow-wrap:anywhere;text-align:left;align-items:start;background:#fff2f0;border:none;border-left:3px solid #be5247;border-radius:0;padding:16px;margin-bottom:10px;line-height:1.55}.mdCard>*{min-width:0}.mdCard b span{display:block;color:#b12832;font-size:13px}.mdCard.positive{background:#edf7f3;border-color:#098666}.mdCard.positive b span{color:#007758}.mdCard:hover{box-shadow:inset 0 0 0 1px #90a8ef}
 .mdComponent{grid-template-columns:42% 1fr 48px}.mdComponent b{text-align:right}.mdComponent,.mdRow,.mdash details{padding:12px 0;border-top:1px solid var(--line)}.mdRow{display:flex;justify-content:space-between;gap:10px}.mdRow>:last-child{white-space:nowrap}.mdLink{padding:0;border:0;background:none;display:inline-flex;text-align:left;text-decoration:underline;text-underline-offset:3px;line-height:1.5}
 .mdGrid{grid-template-columns:1.45fr 1fr;align-items:start}.mdash summary{cursor:pointer;font-weight:bold}.mdash details p{margin-top:12px}.mdRadar{width:100%;height:auto;max-height:350px;display:block}.mdHist{height:185px;display:flex;background:repeating-linear-gradient(0deg,#e6eaf1 0 1px,transparent 1px 25%);margin:18px 0 52px}.mdHist>div{position:relative;width:10%;display:flex;align-items:center;justify-content:flex-end;flex-direction:column}.mdHist i{width:60%;background:#859abd;border-radius:4px 4px 0 0}.mdHist span{position:absolute;top:105%;font-size:10px;transform:rotate(-35deg);white-space:nowrap}
-.mdGeo{grid-template-columns:1.35fr 1.27fr 1fr 1fr}.mdash .mdGeoNote{margin-top:-10px}.mdPeriod{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}
+.mdGeo{grid-template-columns:1.18fr 1.1fr .86fr 1.35fr}.mdGeoNote small{flex:1 1 250px}.mdGeoNote button{font-size:13px;padding:8px 11px}.mdash .mdGeoNote{margin-top:-10px}.mdPeriod{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}
 @media(max-width:1240px){.mdStats,.mdFilters{grid-template-columns:1fr 1fr}.mdStats>div:nth-child(3){border:0;padding:0}}
 @media(max-width:990px){.mdGrid{grid-template-columns:100%}}
 @media(min-width:651px) and (max-width:1240px){.mdPeriod button{justify-self:start}}
