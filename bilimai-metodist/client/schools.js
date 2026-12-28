@@ -1,5 +1,5 @@
 const schoolStats=(()=>{
-const tabs=['Мероприятия','Оснащение школ','Педсостав','Карта педагогических знаний','Мониторинг обучающихся']
+const tabs=['Мероприятия','Оснащение школ','Состав работников школ','Карта педагогических знаний','Мониторинг обучающихся']
 const groups=[
 ['Учебные кабинеты','Спортзалы','Компьютеры','Интерактивные панели','STEM-кабинеты','Лаборатории'],
 ['Педагог','Педагог-модератор','Педагог-эксперт','Педагог-исследователь','Педагог-мастер','Без категории / другие'],
@@ -19,6 +19,20 @@ const examples=[
 [1,2,500,32,1,140,32,25,18,10,3,2,8,5,3,2]]
 const areas=['Предметные знания','Методика преподавания','Оценивание','Цифровые инструменты']
 const assessed=[[40,36,32,28,34],[55,50,47,43,49],[32,28,26,22,25],[26,21,19,17,20]]
+const staffTabs=['Качественный состав педагогов','Квалификационные категории','Активность учителей']
+const profiles=[
+ ['Образование',['Техническое и профессиональное','Высшее','Послевузовское']],
+ ['Педагогический стаж',['Менее 3 лет','3–5 лет','6–10 лет','11–20 лет','21 год и более']]
+]
+const profileExamples=[
+ [[5,48,11],[7,9,13,21,14]],
+ [[4,60,20],[6,12,17,28,21]],
+ [[6,40,8],[8,6,11,17,12]],
+ [[7,30,5],[5,7,9,11,10]]
+]
+const advanced=d=>total(d[1].slice(2,5))
+const higher=d=>total(d[7][0].slice(1))
+const countShare=(v,n)=>fmtN(v)+' · '+pct(v,n)
 let room=0,staffView=0
 const key='bilimSchoolProfiles26'
 let tab=0,schoolId=-1,test=0,source=[]
@@ -28,6 +42,7 @@ return ds.map((d,i)=>{
 if(d[0].length===8)d[0]=d[0].slice(2)
 d[5]??=examples[i].slice()
 d[6]??=assessed[i][0]<=total(d[1])?assessed[i].slice():[0,0,0,0,0]
+d[7]??=d[1].every((n,j)=>n===seed[i][1][j])?structuredClone(profileExamples[i]):profiles.map(([,labels])=>labels.map(()=>0))
 return d
 })
 }
@@ -81,8 +96,27 @@ grid('Оснащение спортзалов',extras.slice(8,12),d=>d[5].slice(
 if(room===3)body+=pairs(columns('Медиатехника по всем помещениям',[['Экраны',x[12]],['Микрофоны',x[13]],['Камеры',x[14]],['Петлички',x[15]]]),columns('Интерактивные панели по школам',by(d=>d[0][3])))+
 grid('Оборудование и медиаподдержка',['Экраны','Интерактивные панели','Микрофоны без петличек','Камеры','Петлички','Мобилограф'],d=>[d[5][12],d[0][3],...d[5].slice(13),d[3]?'Есть':'Нет'],'Итоги по школе. Экраны и панели учитываются отдельно, петлички не входят в число остальных микрофонов.')
 }
-if(tab===2)body=subTabs(['Категории педагогов','Активность учителей'],staffView)
+if(tab===2)body=subTabs(staffTabs,staffView)
 if(tab===2&&staffView===0){
+ const summary=(label,value)=>[label,pct(value,staff),fmtN(value)+' из '+fmtN(staff)+' педагогов']
+ const breakdown=profiles.map(([title,labels],k)=>{
+  const values=labels.map((label,j)=>[label,sum(d=>d[7][k][j])])
+  const missing=staff-total(values.map(row=>row[1]))
+  if(missing)values.push(['Нет данных',missing])
+  return chart(title,values,staff)
+ })
+ body+=metrics([['Педагоги',staff,'Школ в выборке — '+ids.length],
+  summary('Высшее и послевузовское образование',sum(higher)),
+  summary('Эксперты, исследователи и мастера',sum(advanced)),
+  summary('Стаж менее 3 лет',sum(d=>d[7][1][0]))])+
+ pairs(...breakdown)+
+ grid('Качественный состав по школам',['Педагоги','Высшее и послевузовское образование','Эксперты, исследователи и мастера','Стаж менее 3 лет','Стаж от 21 года'],d=>{
+  const n=total(d[1])
+  return [n,...[higher(d),advanced(d),d[7][1][0],d[7][1][4]].map(v=>countShare(v,n))]
+ },'В каждой строке указаны число педагогов и их доля от всех педагогов школы. Один человек может входить в несколько столбцов.')+
+ profiles.map(([title,labels],k)=>'<details class="box"><summary>'+title+' по школам</summary>'+grid(title,labels.concat('Нет данных'),d=>[...d[7][k],total(d[1])-total(d[7][k])])+'</details>').join('')
+}
+if(tab===2&&staffView===1){
 body+=metrics([['Учителя',staff,'Всего в штате'],['Модераторы',b[1],pct(b[1],staff)+' от состава'],['Исследователи и мастера',b[3]+b[4],pct(b[3]+b[4],staff)+' от состава'],['Есть мобилограф',mob+' из '+ids.length,'По школам']])+
 `<div class=resultPair>${chart('Квалификационные категории',groups[1].map((x,i)=>[x,b[i]]),staff)}${chart('Учителя по школам',by(d=>total(d[1])))}</div>`+
 grid('Состав по школам',['Учителя','Педагог','Модераторы','Эксперты','Исследователи','Мастера','Прочие','Мобилограф'],d=>[total(d[1]),...d[1],d[3]?'Есть':'Нет'])
@@ -98,7 +132,7 @@ metrics([['Исследование',name,year],['Школы с данными',
 grid(desc,['Год','Участники','Средний результат · '+unit],d=>[year,...(d[4][test]||['—','—'])],'Среднее взвешено по числу участников. Прочерк означает отсутствие данных. Шкалы исследований различаются.')+
 '<div class="box resultHelp">Демонстрация формата отчёта. Условные баллы не отражают официальные результаты школ и не предназначены для рейтинга.</div></details>'
 }
-if(tab===2&&staffView===1){
+if(tab===2&&staffView===2){
 body+=metrics([['Учителя',staff,'Всего в штате'],['Участвовали',c[0],pct(c[0],staff)+' учителей'],['Участия',c[1],c[0]?fmtN(c[1]/c[0])+' на участника':''],['В сообществах',c[2],pct(c[2],staff)+' учителей']])+
 `<div class=resultPair>${chart('Профессиональные сообщества',groups[2].slice(3).map((x,i)=>[x,c[i+3]]),staff,'Учитель может состоять в нескольких сообществах.')}${chart('Участники мероприятий по школам',by(d=>d[2][0]),null,'В каждой школе педагог учитывается один раз независимо от числа мероприятий.')}</div>`+
 grid('Участие учителей за учебный год',['Учителя','Участники','Охват','Участия','Не участвовали','В сообществах'],d=>[total(d[1]),d[2][0],pct(d[2][0],total(d[1])),d[2][1],total(d[1])-d[2][0],d[2][2]])+
@@ -112,13 +146,21 @@ function edit(i=schoolId<0?0:schoolId){
 const d=data()[i]
 const field=(name,label,v,max=999999,step=1,req=true)=>`<label>${label}<input type=number min=0 max=${max} step=${step} ${req?'required':''} name="${name}" value="${v??''}"></label>`
 dlg.innerHTML=`<div class=between><h2>Данные школы</h2>${button('Закрыть','dlg.close()')}</div><form class="flow schoolEdit"><label>Школа<select onchange="schoolStats.edit(this.selectedIndex)">${opts(names(),names()[i])}</select></label>${roomTabs.map((title,r)=>`<details ${tab===1&&room===r?'open':''}><summary>${title}</summary><div class=fields>${[[0,2,3,4,5],[],[1],[]][r].map(j=>field('0_'+j,groups[0][j],d[0][j])).join('')}${[[0,1,2,3],[4,5],[6,7,8,9,10,11],[12,13,14,15]][r].map(j=>field('extra'+j,extras[j],d[5][j])).join('')}${r===3?'<label>Мобилограф<select name=mob>'+opts(['Есть','Нет'],d[3]?'Есть':'Нет')+'</select></label>':''}</div></details>`).join('')}
-${[1,2].map(k=>`<details ${tab===2&&staffView===k-1?'open':''}><summary>${k===1?'Педсостав · Категории':'Педсостав · Активность учителей'}</summary><div class=fields>${groups[k].map((x,j)=>field(k+'_'+j,x,d[k][j])).join('')}${k===1?'<small class=wide>Общее число учителей считается по сумме категорий.</small>':''}</div></details>`).join('')}
+<details data-profile ${tab===2&&staffView===0?'open':''}><summary>Качественный состав педагогов</summary><small>Укажите каждого педагога один раз по наивысшему уровню образования и один раз по стажу в полных годах. Разница с численностью по категориям попадёт в «Нет данных».</small>
+${profiles.map(([title,labels],k)=>`<h3>${title}</h3><div class=fields>${labels.map((label,j)=>field('profile'+k+'_'+j,label,d[7][k][j])).join('')}</div>`).join('')}</details>
+${[1,2].map(k=>`<details ${tab===2&&staffView===k?'open':''}><summary>${staffTabs[k]}</summary><div class=fields>${groups[k].map((x,j)=>field(k+'_'+j,x,d[k][j])).join('')}${k===1?'<small class=wide>Общее число учителей считается по сумме категорий.</small>':''}</div></details>`).join('')}
 <details ${tab===3?'open':''}><summary>Карта педагогических знаний</summary><small>Укажите число прошедших диагностику, затем число достигших целевого уровня в каждом направлении.</small><div class=fields>${['Прошли диагностику',...areas].map((v,j)=>field('map'+j,v,d[6][j])).join('')}</div></details>
 <details><summary>Архив исследований</summary><small>Если данных нет, оставьте оба поля пустыми.</small>${tests.map(([x,y,z,u],j)=>`<p>${x} · ${z} · ${y}</p><div class=fields>${field('n'+j,'Участники',d[4][j]?.[0],999999,1,false)}${field('v'+j,u,d[4][j]?.[1],j===1||j===2?100:1000,0.1,false)}</div>`).join('')}</details><div role=alert></div><button class=primary>Сохранить данные</button></form>`
 const f=dlg.querySelector('form')
 f.addEventListener('invalid',ev=>{let p=ev.target.closest('details');if(p)p.open=true},true)
 f.onsubmit=ev=>{ev.preventDefault();let fd=new FormData(f),err=t=>f.querySelector('[role=alert]').textContent=t
 const out=groups.map((g,k)=>g.map((_,j)=>+fd.get(k+'_'+j))),c=out[2],n=total(out[1])
+const profile=profiles.map(([,labels],k)=>labels.map((_,j)=>+fd.get('profile'+k+'_'+j)))
+const over=profile.findIndex(row=>total(row)>n)
+if(over>=0){
+ f.querySelector('[data-profile]').open=true
+ return err('В разделе «'+profiles[over][0]+'» указано '+total(profile[over])+' чел. По категориям педагогов всего '+n+'. Проверьте данные.')
+}
 if(c[0]>n||c[2]>n||c[1]<c[0]||(!c[0]&&c[1]))return err('Проверьте число участников, участий и численность педагогов.')
 if(c.slice(3).some(v=>v>c[2])||total(c.slice(3))<c[2])return err('Проверьте число педагогов в сообществах и разбивку по группам.')
 const extra=extras.map((_,j)=>+fd.get('extra'+j)),ped=d[6].map((_,j)=>+fd.get('map'+j))
@@ -128,13 +170,13 @@ if(!extra[4]&&extra[5])return err('Добавьте актовый зал или
 if(!out[0][1]&&(extra[6]||extra[7]))return err('Укажите количество спортзалов или обнулите их вместимость и загрузку.')
 let scores=[]
 for(let j=0;j<tests.length;j++){let a=fd.get('n'+j),b=fd.get('v'+j);if(a===''&&b===''){scores.push(null);continue}if(+a<1||b==='')return err('Укажите число участников и результат для '+tests[j][0]+', либо очистите оба поля.');scores.push([+a,+b])}
-let ds=data();ds[i]=[...out,fd.get('mob')==='Есть',scores,extra,ped];localStorage.setItem(key,JSON.stringify(ds));dlg.close();schoolId=i;insights.repaint()}
+let ds=data();ds[i]=[...out,fd.get('mob')==='Есть',scores,extra,ped,profile];localStorage.setItem(key,JSON.stringify(ds));dlg.close();schoolId=i;insights.repaint()}
 if(!dlg.open)dlg.showModal();dlg.scrollTop=0
 }
 function csv(){
 const rows=[['Демонстрационные данные',tabs[tab],schoolId<0?'Все школы':names()[schoolId],'2026/2027']]
 if(tab===1)rows.push([roomTabs[room]])
-if(tab===2)rows.push([staffView?'Активность учителей':'Категории педагогов'])
+if(tab===2)rows.push([staffTabs[staffView]])
 app.querySelectorAll('.schoolMetrics .box').forEach(b=>{if(!b.closest('.scoreArchive'))rows.push([...b.children].map(x=>x.textContent))})
 app.querySelectorAll('.schoolTable').forEach(b=>{if(b.closest('.scoreArchive')){if(!b.closest('details').open)return;rows.push(tests[test])}rows.push([],[b.querySelector('h2').textContent]);b.querySelectorAll('tr').forEach(r=>rows.push([...r.cells].map(c=>c.textContent)))})
 fileOut(tabs[tab]+'.csv',rows.map(r=>r.map(v=>'"'+String(v).replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"').join(';')).join('\r\n'))

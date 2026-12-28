@@ -50,7 +50,7 @@ function aiMenu(){
  const current=diagnosis?diagnosticPage():[2,3].includes(aiPage)?0:aiPage
  const diagnostics=[
   [-1,'ai-diagnostics','Дашборд',0],[-2,'ai-history','История диагностик',11],
-  ...(mode?[[0,'ai-college-events','Мероприятия',2]]:[[1,'ai-facilities','Оснащение школ','school'],[2,'ai-staff','Педсостав','people'],[3,'ai-knowledge','Карта педагогических знаний','book']])]
+  ...(mode?[[0,'ai-college-events','Мероприятия',2]]:[[1,'ai-facilities','Оснащение школ','school'],[2,'ai-staff','Состав работников школ','people'],[3,'ai-knowledge','Карта педагогических знаний','book']])]
  const planning=[[0,'ai-plan','Годовой план',2],[1,'ai-documents','Конструктор документов',13],[4,'ai-procedures','Процедуры',3]]
  const shapes={
  school:'M2 9 12 3l10 6M4 8v13h16V8M10 21v-6h4v6M7 11h1m8 0h1M12 8v2',
