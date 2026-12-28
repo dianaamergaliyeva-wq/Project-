@@ -1,3 +1,154 @@
+const methodDash=(()=>{
+const topics=[
+['Цель урока и ожидаемые результаты',60,21,16,'Сформулируйте результат через действие ученика, которое можно проверить к концу урока.','Предложите коллегам переписать три цели урока и подобрать к каждой проверочное задание.'],
+['Структура и этапы урока',82,22,1,'Свяжите каждый этап урока с ожидаемым результатом.','Разберите КСП на заседании методического объединения. Отметьте, где ученик пробует новый способ самостоятельно.'],
+['Цель урока, задания и проверка результата',69,30,12,'Проверьте, измеряет ли итоговое задание заявленное умение.','Сопоставьте цель, задание и критерий на примере двух ученических работ.'],
+['Выбор метода под цель и класс',75,23,11,'Подбирайте метод с учётом подготовки класса.','Сравните два способа изучения одной темы и обсудите, кому подходит каждый.'],
+['Объяснение, показ и практика',84,29,2,'При показе образца проговаривайте ход рассуждения. Во время практики постепенно сокращайте помощь.','Проведите открытый фрагмент урока с показом образца и самостоятельной практикой.'],
+['Вопросы и организация обсуждения',73,19,7,'Дайте классу время на обдумывание ответа.','Подготовьте три открытых вопроса и обсудите ответы учеников в парах.'],
+['Совместная работа учеников',76,32,9,'Заранее распределите роли и договоритесь об общем результате.','Проверьте вклад каждого участника группы с помощью индивидуального задания.'],
+['Дифференциация: адаптация заданий и помощи',82,23,1,'Адаптируйте помощь к конкретному затруднению ученика, сохраняя общую цель урока.','Подготовьте к одному заданию три варианта подсказок и опробуйте их в классе.'],
+['Правила и порядок работы',67,13,8,'Договоритесь с классом о нескольких понятных правилах.','Отработайте короткую инструкцию для перехода к групповой работе.'],
+['Время и темп урока',64,12,12,'Оставьте время на самостоятельную работу и проверку результата.','Проведите хронометраж урока и скорректируйте длительность этапов.'],
+['Наблюдение за работой класса',78,25,4,'Фиксируйте, на каком шаге ученики испытывают трудности.','Используйте лист наблюдения и обсудите с коллегой подходящие подсказки.'],
+['Поддерживающее общение с учениками',72,24,13,'Сохраняйте уважительный тон и помогайте ученику самостоятельно сделать следующий шаг.','Разыграйте ситуации обратной связи после ошибки и сравните формулировки.'],
+['Реакция на нарушения поведения',53,7,17,'Соотносите меру с ситуацией. При единичном нарушении напомните правило. Если кто-то в опасности, сначала остановите действие.','На встрече с коллегами разберите три ситуации и составьте последовательность действий педагога.'],
+['Безопасные отношения между учениками',76,23,7,'Обсудите с классом границы допустимого общения.','Проведите разбор ситуации исключения из группы и отработайте обращение за помощью.']]
+const domains=['Планирование и организация урока','Планирование и методы обучения','Организация работы класса']
+const groups=[['1. '+domains[1],0,8,75],['1.1. Цель и структура урока',0,3,70],['1.2. Методы и приёмы обучения',3,8,78],['2. '+domains[2],8,14,68],['2.1. Правила, время и ход урока',8,11,70],['2.2. Поддерживающая и безопасная среда',11,14,67]]
+const ids=topics.map((_,i)=>i),code=i=>'C'+String(i+1).padStart(2,'0'),mean=a=>Math.round(a.reduce((s,n)=>s+n,0)/a.length)
+const level=n=>n>=80?'Высокий':n>=60?'Средний':'Низкий'
+const tally=a=>[a.filter(n=>n>=80).length,a.filter(n=>n<60).length]
+function summarize(rows){
+let s=rows.map(mean)
+return {score:mean(s),levels:tally(s),parts:ids.map(i=>{
+let a=rows.map(r=>r[i]),bins=Array(10).fill(0)
+a.forEach(n=>bins[Math.min(9,Math.floor(n/10))]++)
+return [mean(a),...tally(a),bins]})}
+}
+const sample={title:'Первичная диагностика',date:'2026-12-10',total:45,n:45,demo:true,
+sets:[[72,25,10],[75,26,9],[68,18,12]].map(([score,h,l])=>({score,levels:[h,l],parts:topics.map(([,v,a,b],i)=>{
+let bins=[0,0,0,0,0,0,0,0,0,0],m=45-a-b
+for(let j=0;j<b;j++)bins[[2,4,5,3,5][j%5]]++
+bins[6]=Math.ceil(m/2);bins[7]=Math.floor(m/2);bins[8]=Math.ceil(a*.65);bins[9]=a-bins[8]
+return [v,a,b,i?bins:[2,0,7,0,7,0,8,0,16,5]]})}))}
+let org=0,domain=0,run=0,focus=0,compare=-1,expanded=false,lastMode,records,active,set,subset,good,weak
+const key=()=>'bilimDash1-'+mode+'-'+org
+const heading=()=>mode?'колледжа':'школы'
+const select=(label,list,value,action)=>`<label>${label}<select onchange="methodDash.change('${action}',+this.value)">${list.map(([v,t])=>`<option value="${v}" ${v===value?'selected':''}>${esc(t)}</option>`).join('')}</select></label>`
+const items=a=>a.map((x,i)=>[i,x])
+const labels=['Высокий','Средний','Низкий'],colors=['#009b72','#ef9e0b','#ed394c']
+const legend=a=>'<div class=mdLegend>'+labels.map((t,i)=>`<span><i style="background:${colors[i]}"></i>${t} <b>${a?a[i]:''}</b></span>`).join('')+'</div>'
+function bar([h,l],full=false){
+let a=[h,active.n-h-l,l],desc=labels.map((t,i)=>t+' '+a[i]).join(', ')
+return `<div class=mdBar role=img aria-label="${desc}" title="${desc}">${a.map((n,i)=>`<i style="width:${100*n/active.n}%;background:${colors[i]}"></i>`).join('')}</div>`+(full?legend(a):'')
+}
+const badge=n=>`<span class="mdTag md${n>=80?2:n>=60?1:0}">${level(n)}</span>`
+const link=i=>`<button class=mdLink onclick="methodDash.detail(${i})"><small>${code(i)}</small>${topics[i][0]}</button>`
+const box=(title,body,side='')=>`<section class="box"><div class="between wrap"><h2>${title}</h2>${side}</div>${body}</section>`
+function highlights(strong){
+let list=strong?good:weak
+return box(strong?'Сильные стороны '+heading():'Требуют внимания',list.slice(0,expanded||strong?list.length:3).map(i=>`<button class="mdCard ${strong?'positive':''}" onclick="methodDash.detail(${i})"><b>${topics[i][0]}<span>${set.parts[i][strong?1:2]} из ${active.n} на ${strong?'высоком':'низком'} уровне</span></b><span>${topics[i][3]}</span><strong>›</strong></button>`).join('')+(!list.length?'<p>Нет компонентов по этому критерию.</p>':'')+(!strong&&list.length>3?button(expanded?'Свернуть':'Показать все','methodDash.toggle()'):''),'<small>Компонентов · '+list.length+'</small>')
+}
+function radar(){
+const point=(j,v)=>{let a=j*2*Math.PI/subset.length;return [150+v*Math.sin(a),150-v*Math.cos(a)]}
+const poly=f=>subset.map((i,j)=>point(j,f(i)).join(',')).join(' ')
+return `<svg class=mdRadar viewBox="0 0 300 300" role=img aria-label="Профиль компонентов от 0 до 100 процентов">${[20,40,60,80,100].map(n=>`<polygon points="${poly(()=>n)}" fill="none" stroke="#d8deea"/>`).join('')}${subset.map((i,j)=>`<path d="M150 150L${point(j,100)}" stroke="#d8deea"/><text x="${point(j,120)[0]}" y="${point(j,120)[1]+4}" text-anchor="middle" font-size="11">${code(i)}</text>`).join('')}<polygon points="${poly(i=>set.parts[i][0])}" fill="#345aec33" stroke="#345aec"/>${subset.map((i,j)=>`<circle cx="${point(j,set.parts[i][0])[0]}" cy="${point(j,set.parts[i][0])[1]}" r="3" fill="#345aec"><title>${topics[i][0]} · ${set.parts[i][0]}%</title></circle>`).join('')}</svg><details><summary>Коды компонентов и результаты</summary>${subset.map(i=>link(i)+' '+set.parts[i][0]+'%').join('<br>')}</details>`
+}
+function distribution(i){
+let a=set.parts[i][3],label=j=>j*10+'–'+(j+1)*10+'%'
+return '<div class=mdHist>'+a.map((v,j)=>`<div><b>${v||''}</b><i style="height:${v/Math.max(...a)*80}%"></i><span>${label(j)}</span></div>`).join('')+'</div><details><summary>Данные распределения</summary>'+a.map((n,j)=>label(j)+' · '+n).join('<br>')+'</details>'
+}
+const sections=()=>groups.filter((g,i)=>!domain||Math.floor(i/3)===domain-1).map(([t,a,b,v])=>[t,active.demo?v:mean(ids.slice(a,b).map(i=>set.parts[i][0])),b-a>3])
+const runName=r=>r.date.split('-').reverse().join('.')+' · '+r.title
+function comparison(){
+let previous=records[compare]?.sets[domain]
+return select('Сравнить с проведением',[[-1,'Выберите проведение'],...records.flatMap((r,i)=>i===run||!r.n?[]:[[i,runName(r)]])],compare,'compare')+(previous?[[null,'Средний результат'],...subset.map(i=>[i,topics[i][0]])].map(([i,t])=>{
+let now=i==null?set.score:set.parts[i][0],then=i==null?previous.score:previous.parts[i][0],delta=now-then
+return `<div class=mdRow>${t}<b>${then}% → ${now}% · ${delta>0?'+':''}${delta} п. п.</b></div>`}).join(''):'<p>Выберите другое завершённое проведение по этой организации. После повторной диагностики здесь появится динамика.</p>')
+}
+function show(){
+if(lastMode!==mode){lastMode=mode;org=run=domain=0;compare=-1}
+records=JSON.parse(localStorage.getItem(key())||'[]')
+if(!org)records.push(sample)
+records.sort((a,b)=>b.date.localeCompare(a.date))
+active=records[run]
+subset=domain===1?ids.slice(0,8):domain===2?ids.slice(8):ids
+if(!subset.includes(focus))focus=subset[0]
+let top=`<div class="between wrap"><div><h1>Дашборд</h1><small>Результаты ${heading()} и направления развития по выбранному домену</small></div>${button(icon(6)+'Создать проведение','methodDash.create()','primary')}</div>
+<h2>${!active?'Диагностика':!active.n?'Запланированное проведение':run===records.findIndex(r=>r.n)?'Результаты последнего проведения':'Результаты проведения'}</h2>
+<div class=mdFilters>${select(mode?'Колледж':'Школа',items(orgs()),org,'org')}${select('Домен',items(domains),domain,'domain')}${active?select('Проведение',items(records.map(r=>runName(r)+(r.n?'':' · ожидает результатов'))),run,'run'):''}${active?.n?button('↓ Скачать отчёт','methodDash.download()'):''}</div>`
+const paint=s=>app.innerHTML='<div class=mdash>'+top+s+'</div>'
+if(!active)return paint(box('Нет проведений','Создайте первое проведение для выбранной организации.'))
+if(!active.n)return paint(box(esc(active.title),'<p>Планируемое число участников · '+active.total+'</p>'+button('Внести результаты','methodDash.enter()','primary')))
+set=active.sets[domain]
+good=subset.filter(i=>set.parts[i][0]>=80).sort((a,b)=>set.parts[b][1]-set.parts[a][1])
+weak=subset.filter(i=>set.parts[i][2]/active.n>=.25).sort((a,b)=>set.parts[b][2]-set.parts[a][2])
+paint(`<small>${active.demo?'Демонстрационные данные · ':''}Высокий уровень от 80%, средний от 60%. Сильная сторона — результат от 80%, требуют внимания — низкий уровень у четверти участников или более.</small>
+<section class="box mdStats"><div>Средний результат<strong>${set.score}%</strong>${badge(set.score)}</div><div>Участие<strong>${active.n} <small>из ${active.total}</small></strong>${Math.round(active.n/active.total*100)}% педагогов участвовали</div><div>Педагоги по уровням${bar(set.levels,true)}</div><div><div class=between>Сильные стороны <b>${good.length}</b></div><div class=between>Требуют внимания <b>${weak.length}</b></div></div></section>`+
+highlights(true)+highlights(false)+
+box('Результаты по компонентам','<small>Выберите компонент, чтобы увидеть распределение результатов и рекомендации.</small>'+subset.map(i=>`<div class=mdComponent>${link(i)}${bar(set.parts[i].slice(1))}<b>${set.parts[i][0]}%</b></div>`).join(''),legend())+
+box('Результаты по разделам и темам',sections().map(([t,v,b])=>`<div class=mdRow>${b?'<b>'+t+'</b>':'<span>　'+t+'</span>'}<span>${v}%　${badge(v)}</span></div>`).join(''))+
+`<div class=mdGrid><div>${box('Распределение результатов педагогов',select('Компонент',subset.map(i=>[i,code(i)+' · '+topics[i][0]]),focus,'focus')+distribution(focus))}${box('Сравнение с другим проведением',comparison())}</div><div>${box('Профиль компонентов',radar())}${box('План развития',weak.map((i,j)=>`<details ${j?'':'open'}><summary>${j+1}. ${topics[i][0]}</summary><p>${topics[i][4]}</p></details>`).join('')||'Нет приоритетных компонентов.')}</div></div>`)
+}
+function dialog(title,body){
+dlg.innerHTML='<div class="between wrap"><h2>'+title+'</h2>'+button('Закрыть','dlg.close()')+'</div><div class="mdash">'+body+'</div>'
+if(!dlg.open)dlg.showModal()
+}
+function detail(i){dialog(code(i)+' · '+topics[i][0],'<h2>Результат · '+set.parts[i][0]+'%</h2>'+bar(set.parts[i].slice(1),true)+distribution(i)+'<p>'+topics[i][3]+'</p><h2>План развития</h2>'+topics[i][4])}
+function save(r){
+records.sort((a,b)=>b.date.localeCompare(a.date))
+localStorage.setItem(key(),JSON.stringify(records.filter(x=>!x.demo)))
+run=records.indexOf(r)
+compare=-1;dlg.close();show()
+}
+function create(){
+dialog('Создать проведение',`<form class=mdash><b>${esc(orgs()[org])} · ${domains[0]}</b><small>14 компонентов по двум разделам. Проведение сохраняется в этом браузере.</small><label>Название<input name="title" required maxlength="80" pattern=".*\\S.*" value="Диагностика педагогов"></label><label>Дата<input type=date name=date required value="${todayAI}"></label><label>Количество педагогов<input type=number min=1 max=5000 required name=total value="45"></label><button class=primary>Создать проведение</button></form>`)
+dlg.querySelector('form').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target),r={title:f.get('title').trim(),date:f.get('date'),total:+f.get('total'),n:0};records.unshift(r);save(r)}
+}
+function enter(){
+dialog('Внести результаты',`<form class=mdash><p>Вставьте из Excel 14 столбцов C01–C14 без заголовков и имён. Одна строка на педагога, целые баллы от 0 до 100. Сохраняются только сводные показатели.</p><details><summary>Порядок компонентов</summary>${topics.map((t,i)=>code(i)+' · '+t[0]).join('<br>')}</details><textarea required rows=7 placeholder="75 80 60 90 75 80 65 70 85 90 80 60 75 85"></textarea><span role=alert></span><button class=primary>Сохранить результаты</button></form>`)
+dlg.querySelector('form').onsubmit=e=>{
+e.preventDefault()
+let rows=e.target.querySelector('textarea').value.trim().split(/\r?\n/).map(l=>l.trim().split(/\t|;|,| +/)),bad=rows.findIndex(r=>r.length!==14||r.some(x=>!/^\d{1,3}$/.test(x)||+x>100))
+if(bad>=0||rows.length>active.total){e.target.querySelector('[role=alert]').textContent=bad>=0?'Проверьте строку '+(bad+1)+'. Нужно 14 целых баллов от 0 до 100.':'Участников больше, чем запланировано.';return}
+rows=rows.map(r=>r.map(Number));active.n=rows.length;const full=summarize(rows)
+active.sets=[full,...[ids.slice(0,8),ids.slice(8)].map(ii=>{
+const scores=rows.map(r=>mean(ii.map(i=>r[i])))
+return {parts:full.parts,score:mean(scores),levels:tally(scores)}
+})];save(active)
+}
+}
+function download(){
+let a=[['Организация',orgs()[org]],['Домен',domains[domain]],[active.demo?'Демонстрационные данные':'Проведение',runName(active)],['Средний результат',set.score+'%'],['Участие',active.n,active.total],['Код','Компонент','Результат',...labels,'Приоритет','Рекомендация','План развития',...ids.slice(0,10).map(i=>i*10+'–'+(i+1)*10+'%')]]
+subset.forEach(i=>{let [v,h,l,b]=set.parts[i];a.push([code(i),topics[i][0],v+'%',h,active.n-h-l,l,good.includes(i)?'Сильная сторона':weak.includes(i)?'Требует внимания':'',...topics[i].slice(3),...b])})
+a.push([],['Раздел','Результат','Уровень'],...sections().map(([t,v])=>[t,v+'%',level(v)]))
+fileOut('Дашборд-'+active.date+'.csv',a.map(r=>r.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(';')).join('\r\n'))
+}
+function change(k,v){
+if(k==='focus')focus=v
+else if(k==='compare')compare=v
+else{if(k==='org'){org=v;run=0}else if(k==='domain')domain=v;else run=v;compare=-1;expanded=false}
+show()
+}
+return {show,change,detail,create,enter,download,toggle(){expanded=!expanded;show()}}
+})()
+document.head.insertAdjacentHTML('beforeend',`<style>
+.mdash,.mdGrid>div{display:grid;gap:18px;min-width:0;grid-template-columns:minmax(0,1fr);align-content:start;font-size:14px;line-height:1.55}
+dialog .mdash{margin-top:18px}.mdash h1,.mdash h2,.mdash p,.mdash small{margin:0}.mdash h2{font-size:18px}.mdash small,.mdLegend{color:#586782;font-size:13px;font-weight:400}.mdash .box{padding:21px;min-width:0}.mdash section>.between:first-child{margin-bottom:15px}
+.mdFilters,.mdStats,.mdGrid,.mdComponent,.mdCard{display:grid;gap:16px;align-items:center;min-width:0}
+.mdFilters{grid-template-columns:1fr 1.6fr 1.5fr auto;align-items:end}.mdash label{display:grid;gap:5px;min-width:0;font-size:13px;font-weight:bold}.mdash :is(select,input,textarea){width:100%;font-weight:400}.mdFilters button{height:44px}
+.mdStats{grid-template-columns:1fr 1fr 1.55fr 1fr;font-size:13px}.mdStats>div+div{border-left:1px solid var(--line);padding-left:16px}.mdStats strong{display:block;font-size:29px}.mdStats>div:first-child strong{font-size:42px;line-height:1.3}.mdStats .between b{font-size:22px;color:#00805b}.mdStats .between+.between b,.mdash [role=alert]{color:#bb2934}
+.mdTag{font-size:12px;display:inline-block;padding:2px 8px;border-radius:5px}.md1{background:#fff6db;color:#885100}.md0{background:#ffeded;color:#a82a2a}.md2{background:#e1f6ef;color:#00664a}
+.mdBar,.mdLegend,.mdLegend span{display:flex;align-items:center}.mdBar{height:10px;border-radius:10px;overflow:hidden;margin:10px 0}.mdBar i{height:100%}.mdLegend{flex-wrap:wrap;gap:9px;font-size:12px}.mdLegend span{gap:4px}.mdLegend i{width:7px;height:7px;border-radius:50%}
+.mdCard{width:100%;grid-template-columns:32% 1fr auto;text-align:left;align-items:start;background:#fff2f0;border:none;border-left:3px solid #be5247;border-radius:0;padding:16px;margin-bottom:10px;line-height:1.55}.mdCard b span{display:block;color:#b12832;font-size:13px}.mdCard.positive{background:#edf7f3;border-color:#098666}.mdCard.positive b span{color:#007758}.mdCard:hover{box-shadow:inset 0 0 0 1px #90a8ef}
+.mdComponent{grid-template-columns:42% 1fr 48px}.mdComponent b{text-align:right}.mdComponent,.mdRow,.mdash details{padding:12px 0;border-top:1px solid var(--line)}.mdRow{display:flex;justify-content:space-between;gap:10px}.mdRow>:last-child{white-space:nowrap}.mdLink{padding:0;border:0;background:none;display:inline-flex;text-align:left;text-decoration:underline;text-underline-offset:3px;line-height:1.5}
+.mdGrid{grid-template-columns:1.45fr 1fr;align-items:start}.mdash summary{cursor:pointer;font-weight:bold}.mdash details p{margin-top:12px}.mdRadar{width:100%;height:auto;max-height:350px;display:block}.mdHist{height:185px;display:flex;background:repeating-linear-gradient(0deg,#e6eaf1 0 1px,transparent 1px 25%);margin:18px 0 52px}.mdHist>div{position:relative;width:10%;display:flex;align-items:center;justify-content:flex-end;flex-direction:column}.mdHist i{width:60%;background:#859abd;border-radius:4px 4px 0 0}.mdHist span{position:absolute;top:105%;font-size:10px;transform:rotate(-35deg);white-space:nowrap}
+@media(max-width:1240px){.mdStats,.mdFilters{grid-template-columns:1fr 1fr}.mdStats>div:nth-child(3){border:0;padding:0}}
+@media(max-width:990px){.mdGrid{grid-template-columns:100%}}
+@media(max-width:650px){.mdFilters,.mdCard,.mdStats{grid-template-columns:100%;gap:9px}.mdCard strong{display:none}.mdStats>div+div{border:0;padding:0}.mdComponent{grid-template-columns:1fr auto;gap:2px}.mdLink{grid-column:1/-1}.mdash .box{padding:13px}.mdRow{flex-wrap:wrap}.mdHist span{transform:rotate(-60deg);top:110%}.mdHist{margin-bottom:66px}}
+</style>`)
+
 const tracks=[
 [['Семинар','Вебинар','Круглый стол'],['Приказ или письмо-приглашение','Программа'],['Справка','Протокол','Фото- и видеоотчёт','Сертификаты']],
 [['Конкурс','Олимпиада','Олимпиада (Онлайн)','Олимпиада (Офлайн)','Фестиваль','Хакатон','Чемпионат'],['Приказ','Положение','Состав жюри'],['Справка','Листы оценивания','Протокол','Фото- и видеоотчёт','Сертификаты','Дипломы']],
@@ -44,6 +195,8 @@ if(!org){
 nav.insertAdjacentHTML('afterbegin',button(icon(13)+'От AI-методолога '+(newCount()?'<span class=badge>'+newCount()+'</span>':''),'go(10)',page===10?'active':''))
 head.querySelector('b').textContent=roles[1]
 nav.querySelector('.entry').insertAdjacentHTML('beforebegin',button(icon(4)+'Аналитика','go(11)',page===11?'active':''))
+nav.querySelector('button[onclick="go(11)"]').insertAdjacentHTML('beforebegin',button(icon(0)+'Дашборд','go(12)',page===12?'active':''))
+if(page===12){methodDash.show();return true}
 if([3,4,5,10,11].includes(page))createShortcut(false)
 if(page===11){insights.show(false);return true}
 if(page===10){inboxAI();return true}

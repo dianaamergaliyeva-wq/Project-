@@ -9,6 +9,7 @@ if(['ai','ai-plan','ai-diagnostics','ai-documents','ai-procedures'].includes(h))
  aiPage=({'ai':-1,'ai-plan':0,'ai-diagnostics':5,'ai-documents':1,'ai-procedures':4})[h]
  go(8);return
 }
+if(h==='methodist-dashboard'){go(12);return}
 if(h==='events')openFlow(0);else if(h==='organization'){orgView()}else go(h==='ai'?8:h==='methodist'?0:9)}
 function art(i){
 let motifs=[
@@ -67,4 +68,3 @@ portal.innerHTML=`<div class=topbar><div class=inner><div class=brand>${brandMar
 function audienceSelect(){
 return `<label class="audienceSelect"><span>${mode?'ТиПО':'ОШ'} · Аудитория</span><select onchange="setScope(mode,this.value==='learners')"><option value="learners" ${learner?'selected':''}>${mode?'Студенты':'Ученики'}</option><option value="staff" ${!learner?'selected':''}>Преподаватели</option></select></label>`
 }
-
