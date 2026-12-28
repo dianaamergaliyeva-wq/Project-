@@ -76,5 +76,5 @@ const area=m.target==='area',org=m.target==='school',names=area?mailAreas(m.regi
 return `<div class=itemAI>${aiInfo(m.snapshot)}<p>${lines(m.msg)}</p>${postedDocs(m)}<details open><summary>${area?'Районы · '+regions[m.region]:org?(mode?'Колледжи':'Школы'):'Регионы'} · Доставлено в демо — ${m.to.length} · Прочитано — ${m.read.length}</summary>${m.to.map(i=>'<p>'+names[i]+(m.read.includes(i)?' · Прочитано':' · Доставлено')+'</p>').join('')}</details></div>`
 }
 function mailItem(m){
-return `<div class=box><small>От АИ-методолога</small>${aiInfo(m.snapshot)}<p>${lines(m.msg)}</p>${postedDocs(m)}${m.read.includes(readIndex(m))?'Прочитано':button('Отметить прочитанным','markAI('+m.id+')','primary')}</div>`
+return `<div class=box><small>От AI-методолога</small>${aiInfo(m.snapshot)}<p>${lines(m.msg)}</p>${postedDocs(m)}${m.read.includes(readIndex(m))?'Прочитано':button('Отметить прочитанным','markAI('+m.id+')','primary')}</div>`
 }

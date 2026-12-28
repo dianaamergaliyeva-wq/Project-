@@ -1,4 +1,4 @@
-const roles=['АИ-методолог','Методист отдела образования','Заместитель директора школы']
+const roles=['AI-методолог','Методист отдела образования','Заместитель директора школы']
 const desc=['Выберите диагностику или перейдите к годовому плану и документам.','Планируйте мероприятия, приглашайте школы и рассматривайте заявки.','Получайте приглашения, подавайте заявки от школы и скачивайте документы.']
 const links=['ai','methodist','organization']
 const backBtn=buttonHome()
@@ -24,7 +24,7 @@ let groupIndex=0
 const note=g=>localStorage.getItem(scopeKey('bilim-guide-')+g)||''
 function guidelines(){
 frame(0);side.innerHTML='<div class=brand>'+brandMark+'</div><nav><div class=label>Процедуры</div>'+tracks.map((t,i)=>button(icon(13)+['Семинары','Конкурсы','Конференции'][i],'groupIndex='+i+';go(8)',i===groupIndex?'active':'')).join('')+'</nav>'
-head.innerHTML='<div class=flex><button class=plain id=menu aria-label="Меню" onclick="side.classList.toggle(\'open\')">'+icon(9)+'</button><strong>АИ-методолог</strong></div>'+backBtn
+head.innerHTML='<div class=flex><button class=plain id=menu aria-label="Меню" onclick="side.classList.toggle(\'open\')">'+icon(9)+'</button><strong>AI-методолог</strong></div>'+backBtn
 let t=tracks[groupIndex]
 app.innerHTML=`<div class="flow expert"><h1>Процедуры мероприятий</h1><div class=box><div class=between><h2>${t[0].join(' · ')}</h2><button class=primary onclick="orderStudio.open()">${icon(6)}Создать приказ</button></div><p>${stages.join(' → ')}</p><div class=grid>${[1,2].map(k=>'<div><h2>'+(k===1?'До мероприятия':'По итогам')+'</h2><ul>'+t[k].map(v=>'<li>'+v+'</li>').join('')+'</ul></div>').join('')}</div><p>После QR-регистрации формируется фактический список участников.</p><div id=docShelf></div></div><form class=box id=guide><h2>Рекомендация для методиста</h2><p>Текст появится в разделе «Мероприятия и заявки» для этой группы мероприятий.</p><textarea name=advice aria-label="Рекомендация" maxlength=2000 placeholder="Введите рекомендацию…">${esc(note(groupIndex))}</textarea><div class=actions><button class=primary>Сохранить</button><span role=status></span></div></form></div>`
 orderStudio.shelf();guide.onsubmit=e=>{e.preventDefault();localStorage.setItem(scopeKey('bilim-guide-')+groupIndex,guide.advice.value.trim());guide.querySelector('span').textContent='Сохранено'}
@@ -55,13 +55,13 @@ head.insertAdjacentHTML('beforeend',button(icon(6)+'Создать меропр�
 }
 function aiSections(){
 document.body.classList.add('start');portal.hidden=false
-document.title='АИ-методолог · BilimAI'
+document.title='AI-методолог · BilimAI'
 const cards=[
  ['ai-diagnostics','Диагностика',mode?'Оцените участие студентов и преподавателей в мероприятиях и результаты по колледжам.':'Сравните оснащение школ, педсостав и активность учителей. Откройте карту педагогических знаний.','#118263','#e6f8f2'],
  ['ai-plan','Планирование и документация','Откройте годовой план, конструктор документов и процедуры проведения мероприятий.','#345aec','#eaf0ff']]
 const bars='<svg viewBox="0 0 280 164" aria-hidden="true"><ellipse fill="#c5eee3" cx="140" cy="140" rx="88" ry="8"/><rect x="69" y="21" width="142" height="116" rx="16" fill="white" stroke="#beeadc" stroke-width="2"/><path d="M87 118h105" stroke="#c4ded9" stroke-width="2"/><rect x="93" y="86" width="22" height="31" rx="4" fill="#89e2c5"/><rect x="129" y="72" width="22" height="45" rx="4" fill="#4bc4a7"/><rect x="165" y="54" width="22" height="63" rx="4" fill="#119c82"/><path d="m92 69 28-19 21 5 39-24m-16 0h16v15" stroke="#197866" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>'
 portal.innerHTML=`<div class=topbar><div class=inner><div class=brand>${brandMark}</div>${backBtn}</div></div>
-<div class="inner aiSections"><div class=intro><h1>АИ-методолог</h1><p>${mode?'ТиПО':'ОШ'} · 2026/2027 учебный год</p></div>
+<div class="inner aiSections"><div class=intro><h1>AI-методолог</h1><p>${mode?'ТиПО':'ОШ'} · 2026/2027 учебный год</p></div>
 <div class=choices>${cards.map(([path,title,text,tone,tint],i)=>`<a class=choice href="#${path}" style="--tone:${tone};--tint:${tint}"><div class=art>${i?art(1):bars}</div><div class=words><strong>${title}</strong><p>${text}</p><span class=enter>Открыть раздел ${icon(8)}</span></div></a>`).join('')}</div></div>`
 }
 function audienceSelect(){

@@ -41,7 +41,7 @@ head.querySelector('.avatar').insertAdjacentHTML('beforebegin',backBtn)
 side.querySelector('nav').insertAdjacentHTML('afterbegin',audienceSelect())
 if(org)head.querySelector('.switch').hidden=true
 if(!org){
-nav.insertAdjacentHTML('afterbegin',button(icon(13)+'От АИ-методолога '+(newCount()?'<span class=badge>'+newCount()+'</span>':''),'go(10)',page===10?'active':''))
+nav.insertAdjacentHTML('afterbegin',button(icon(13)+'От AI-методолога '+(newCount()?'<span class=badge>'+newCount()+'</span>':''),'go(10)',page===10?'active':''))
 head.querySelector('b').textContent=roles[1]
 nav.querySelector('.entry').insertAdjacentHTML('beforebegin',button(icon(4)+'Аналитика','go(11)',page===11?'active':''))
 if([3,4,5,10,11].includes(page))createShortcut(false)
@@ -61,7 +61,7 @@ flowId=x.id
 let f=init(x),g=route(x),a=f.apps
 return top+`<div class=box><div class=between><select class=evtitle aria-label="Мероприятие" onchange="openFlow(+this.value)">${list.map(y=>`<option value="${y.id}" ${y===x?'selected':''}>${y.type} · ${esc(y.title)} · ${fmt(y.date)}</option>`).join('')}</select>${button('Карточка','edit(flowId)')}</div>
 <small>${x.type} · ${when(x)} · ${esc(x.owner)}</small>
-${note(g)?`<div class=info><b>Рекомендация АИ-методолога</b><br>${lines(note(g))}</div>`:""}${dash(f)}<div class=steps>${stages.map((v,i)=>button(`<span>${i+1}</span>${v}${i===2?' ('+a.length+')':''}`,`step=${i};render()`,i===step?'here':lock(x,f,i)?'blocked':i===0&&reviewed(x,f)||i===1&&f.invites.length||i===2&&accepted(f).length||i===3&&present(f).length||i===4&&f.approved?'ready':'')).join('')}</div></div>
+${note(g)?`<div class=info><b>Рекомендация AI-методолога</b><br>${lines(note(g))}</div>`:""}${dash(f)}<div class=steps>${stages.map((v,i)=>button(`<span>${i+1}</span>${v}${i===2?' ('+a.length+')':''}`,`step=${i};render()`,i===step?'here':lock(x,f,i)?'blocked':i===0&&reviewed(x,f)||i===1&&f.invites.length||i===2&&accepted(f).length||i===3&&present(f).length||i===4&&f.approved?'ready':'')).join('')}</div></div>
 ${hint?`<div role=status class=info>${esc(hint)}</div>`:''}
 <div class=box>${stageBody(x,f,g)}</div>`
 }
