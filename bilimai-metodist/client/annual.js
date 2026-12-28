@@ -64,7 +64,7 @@ function aiMenu(){
  <nav class="diagMenu aiNav" aria-label="Разделы кабинета">
  <div role=group aria-labelledby="diagnosticLabel"><div class=label id=diagnosticLabel>Диагностика · ${mode?'ТиПО':'ОШ'}</div>${links(diagnostics,diagnosis)}${pending}</div>
  <div role=group aria-labelledby="planningLabel"><div class=label id=planningLabel>Планирование и документация</div>${links(planning,!diagnosis)}</div>
- ${method?'<div role=group aria-label="Работа с организациями"><div class=label>Работа с организациями</div><a href="#methodist-apps">'+glyph(3)+'<span>Мероприятия и заявки</span></a><a href="#methodist-work">'+glyph(5)+'<span>Рабочая область</span></a></div>':''}
+ ${method?'<div role=group aria-label="Работа с организациями"><div class=label>Работа с организациями</div><a href="#methodist-apps">'+glyph(3)+'<span>Заявки</span></a></div>':''}
  </nav><div class=foot>Деморежим<small>Данные сохраняются в этом браузере</small></div>`
  head.innerHTML=`<button class=plain id=menu aria-expanded="false" aria-controls="side">${glyph(9)} Меню</button><strong class=aiRole>${role}</strong>${diagnosis?'':audienceSelect()}${backBtn}`
  const toggle=head.querySelector('#menu')

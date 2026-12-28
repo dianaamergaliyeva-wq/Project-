@@ -298,7 +298,7 @@ if(school>=orgs().length)school=0
 let n=unread(),counter=n?`<span class=badge>${n}</span>`:''
 let pending=eligible().reduce((v,x)=>v+(x.flow?.apps.filter(a=>a.status===0).length||0),0)
 let nav=side.querySelector('nav')
-let navBtn=`<div class=entry>${button(icon(2)+'Мероприятия и заявки'+(pending?`<span class=badge>${pending}</span>`:''),'openFlow(0)',page===6?'active':'')}${button(icon(13)+'Кабинет организации'+counter,'orgView()')}</div>`
+let navBtn=`<div class=entry>${button(icon(2)+'Заявки'+(pending?`<span class=badge>${pending}</span>`:''),'openFlow(0,2)',page===6?'active':'')}${button(icon(13)+'Кабинет организации'+counter,'orgView()')}</div>`
 if(org){
 side.replaceChildren()
 head.querySelector('#menu').remove()
@@ -331,7 +331,7 @@ return true
 }
 function method(){
 let list=eligible(),x=current()||list.find(x=>x.date>='2026-12-23'&&!done(x)&&!x.flow?.stage)||list.at(-1)
-let top=`<div class=between><div><h1>Мероприятия и заявки</h1><small>Кабинет методиста · ${mode?'ТиПО':'ОШ'}</small></div>${button(icon(6)+'Создать мероприятие','edit()','primary')}</div>`
+let top=`<div class=between><div><h1>Заявки</h1><small>Кабинет методиста · ${mode?'ТиПО':'ОШ'}</small></div>${button(icon(6)+'Создать мероприятие','edit()','primary')}</div>`
 if(!x)return top+'<div class="box">Создайте семинар, конкурс или конференцию.</div>'
 flowId=x.id
 let f=init(x),g=route(x),a=f.apps
