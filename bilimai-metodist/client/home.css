@@ -92,12 +92,6 @@ header:has(.extraCreate){height:auto;min-height:76px;flex-wrap:wrap;padding-bloc
 .videoPicker [role=status]{color:#25478a;line-height:1.4}
 .videoPicker [role=status]:empty{display:none}
 .videoPicker button:disabled{opacity:.55;cursor:default}
-.aiSections{max-width:930px;padding-bottom:44px}
-.aiSections .choices{grid-template-columns:repeat(2,minmax(0,1fr))}
-.aiSections .words strong{min-height:0}
-.aiSections .enter svg,.aiBack svg{height:19px;width:19px}
-.aiBack{display:inline-flex;align-items:center;gap:6px;font-size:15px;color:#2d51bd;font-weight:600;text-decoration:none;margin-right:auto}
-.aiBack:hover{text-decoration:underline}
 .diagMenu a,.diagMenu button{display:flex;align-items:center;gap:11px;padding:13px 10px;margin:4px 0;border-radius:10px;color:#435370;text-decoration:none;font-size:15px;line-height:1.4}
 .diagMenu a:hover,.diagMenu a[aria-current=page]{background:#edf1ff;color:#284fd6}
 .diagMenu a[aria-current=page]{font-weight:700}
@@ -105,14 +99,10 @@ header:has(.extraCreate){height:auto;min-height:76px;flex-wrap:wrap;padding-bloc
 .diagMenu button small{display:block;width:fit-content;background:#fff1cd;color:#835600;padding:3px 8px;border-radius:12px;font-size:12px;margin-top:6px}
 .analysisMenu{border-left:2px solid #dae3f9;margin-left:14px;padding-left:6px}
 .analysisMenu button{font-size:14px;padding:8px 6px}
-.aiDiagnostic header{flex-wrap:wrap;gap:10px}
-@media(max-width:1000px){.aiDiagnostic>aside.open{width:min(258px,85vw)}.aiDiagnostic #menu{color:#2749bb;font-weight:bold}.aiDiagnostic header{height:auto;padding-block:12px}}
-@media(max-width:560px){.aiDiagnostic .aiBack{order:3;width:100%}}
-.aiDiagnostic header .brand{margin:0 18px 0 0}
 .aiDiagnostic #app{max-width:1560px;margin:auto}
 #planInsights{min-width:0;padding:18px;border-radius:16px;background:#ecf1fc}
 .resultSummary:has([aria-expanded=true]) .resultPair{display:none}
-@media(max-width:760px){.aiSections .choices{grid-template-columns:1fr}.aiDiagnostic header .brand{display:none}.aiBack{font-size:13px}#planInsights{padding:9px}header:has(.aiBack){height:auto;min-height:72px;flex-wrap:wrap;padding-block:10px}}
+@media(max-width:760px){#planInsights{padding:9px}}
 .scopeTabs .gardenSoon:disabled{opacity:1;cursor:not-allowed;background:#f2f4fa;color:#56647c;flex:0 0 auto;display:flex;gap:10px;align-items:center;margin-left:4px}
 .gardenSoon span{font-size:12px;font-weight:600;color:#895507;background:#ffedc4;border-radius:24px;padding:4px 9px;white-space:nowrap}
 .audienceSelect{display:grid;gap:6px;margin:12px 0 16px;min-width:0}
@@ -124,3 +114,24 @@ header:has(.extraCreate){height:auto;min-height:76px;flex-wrap:wrap;padding-bloc
 .scopePick .gardenSoon small{margin:0;font-size:12px;font-weight:500;color:#48617c}
 .choices .enter svg{flex:none;width:21px;height:21px}
 
+
+.aiBrand .brand{margin-bottom:0}
+.aiBrand{margin-bottom:22px}
+.aiNav .label{margin:0 10px 10px;color:#536481;font-size:12px;line-height:1.5;letter-spacing:.7px}
+.aiNav [role=group]+[role=group]{border-top:1px solid #e1e7f0;margin-top:16px;padding-top:18px}
+.aiNav a,.aiNav button{min-height:46px;padding:11px 10px;gap:11px;line-height:1.44;margin:3px 0;overflow-wrap:anywhere}
+.navSymbol{display:inline-flex;flex:none;align-items:center;justify-content:center;width:20px;height:20px}
+.aiNav a:not([aria-current]):hover{background:#f2f5fa;color:#213959}
+.aiNav a[aria-current=page]{background:#eaf0ff;color:#234ac7;box-shadow:inset 3px 0 #345aec;font-weight:700}
+.aiNav a:focus-visible,.aiBrand button:focus-visible,header:has(.aiRole) :focus-visible{outline:3px solid #2452c4;outline-offset:2px}
+.aiNav button:disabled{color:#596881;opacity:1}
+#aiHide{display:none}
+header:has(.aiRole){flex-wrap:wrap;height:auto;min-height:74px;padding-block:10px;gap:12px}
+.aiRole{margin-right:auto;font-size:17px}
+header .audienceSelect{display:flex;align-items:center;gap:10px;margin:0}
+header .audienceSelect select{width:auto;background:white}
+header .audienceSelect span{color:#52647f}
+@media(min-width:1001px){aside:has(.aiNav){width:258px;padding:22px 14px}aside:has(.aiNav)+main{margin-left:258px}}
+@media(max-width:1000px){aside.open:has(.aiNav){width:min(280px,90vw);padding:20px 14px;z-index:20}#aiHide{display:flex;width:40px;height:40px;justify-content:center}header:has(.aiRole) #menu{color:#234ac7;min-height:40px}}
+@media(max-width:760px){header .audienceSelect{order:4;flex:1 0 100%;justify-content:space-between}header .extraCreate{order:5}.aiRole{font-size:15px}header:has(.aiRole){gap:7px}}
+@media(max-width:420px){.aiRole{order:3;flex:1 0 100%}}
