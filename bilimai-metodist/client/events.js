@@ -289,9 +289,36 @@ const labelTag=(s,c='')=>`<span class="tag ${c}">${esc(s)}</span>`
 const stages=['Документы','Приглашения','Заявки','Регистрация QR','Проведение','Итоги']
 const msgs=()=>eligible().filter(x=>x.flow?.invites.some(i=>i.org===school)).sort((a,b)=>b.flow.invites.find(i=>i.org===school).stamp-a.flow.invites.find(i=>i.org===school).stamp)
 const unread=()=>schoolMail().filter(({m})=>!m.read.includes(school)).length+msgs().filter(x=>!x.flow.invites.find(i=>i.org===school).read).length
+function schoolRequestExamples(){
+ if(mode||learner||data[0].some(x=>x.flow?.schoolExamples))return
+ const title='Цифровые инструменты на уроке'
+ let x=data[0].find(e=>e.id===1&&e.type==='Семинар'&&e.title===title&&e.date==='2026-12-23')
+ if(!x)return
+ const old=x.flow
+ const separate=done(x)||old?.prepared||old?.stage||old?.invites.length||old?.apps.length||Object.keys(old?.docs||{}).length
+ if(old&&!separate)x.flow={...old}
+ if(separate){
+  x={...seed(0)[0],title:title+' · Демопример',id:Date.now(),num:Math.max(0,...data[0].map(y=>+y.num||0))+1}
+  data[0].push(x)
+ }
+ const f=init(x)
+ f.schoolExamples=true
+ f.prepared=true
+ f.message='Приглашаем педагогов на практический семинар. Возьмите с собой ноутбук и пример задания для своего класса.'
+ f.docs={'Приказ или письмо-приглашение':f.message+' '+when(x)+' · '+f.place,'Программа':'10:00 — Инструменты обратной связи. 10:30 — Создание интерактивного задания. 11:15 — Обсуждение.'}
+ f.options=[0,1]
+ f.questions=['Что хотите освоить на семинаре?']
+ f.apps=[
+  ['Айдана Нурланова','Математика','Педагог-модератор','Создавать интерактивные задания для 7 класса.',0,''],
+  ['Сергей Орлов','Информатика','Педагог-эксперт','Проводить опросы с автоматической проверкой.',1,'Участие подтверждено. QR-билет доступен в кабинете школы.'],
+  ['Мадина Ермекова','Биология','Педагог','Цифровые инструменты.',2,'Уточните, для какого класса и темы вы хотите подготовить задание.']
+ ].map(([person,field0,field1,question0,status,note],org)=>({org,person,job:'Учитель',email:'teacher'+(org+1)+'@example.org',field0,field1,question0,status,note,code:crypto.randomUUID().slice(0,8).toUpperCase(),arrived:false,files:[],demo:true}))
+ f.invites=f.apps.map(({org})=>({org,read:true,stamp:Date.parse('2026-12-21T09:00:00+05:00'),message:f.message,deadline:f.deadline,place:f.place,docs:{...f.docs}}))
+ try{save()}catch{if(separate)data[0].pop();else x.flow=old;hint='Не удалось сохранить демонстрационные заявки.'}
+}
 let requestsOnly=false
-function openFlow(id,k=0){requestsOnly=k===2;flowId=id||eligible().find(x=>x.flow?.apps.some(a=>!a.status))?.id||(requestsOnly?eligible().find(x=>x.flow?.apps.length)?.id:0)||0;step=k;go(6)}
-function orgView(n=school){journalDay='';correcting='';school=n;opened=0;inboxTab=0;go(7)}
+function openFlow(id,k=0){requestsOnly=k===2;if(requestsOnly)schoolRequestExamples();flowId=id||eligible().find(x=>x.flow?.apps.some(a=>!a.status))?.id||(requestsOnly?eligible().find(x=>x.flow?.apps.length)?.id:0)||0;step=k;go(6)}
+function orgView(n=school){schoolRequestExamples();journalDay='';correcting='';school=n;opened=0;inboxTab=0;go(7)}
 function redraw(t=''){hint=t;render()}
 function eventNav(){
 let org=page===7;frame(org?2:1)
@@ -607,7 +634,7 @@ return `<small>${[a.job,a.email,a.part,a.topic,a.protocol,a.team,a.mentor,a.proj
 }
 function requestList(x,f){
  const rows=f.apps.map((a,i)=>`<div class=requestRow>
- <div><small>Организация</small><strong>${esc(orgs()[a.org])}</strong></div>
+ <div><small>Организация</small><strong>${esc(orgs()[a.org])}</strong>${a.demo?'<small>Демопример</small>':''}</div>
  <div><small>Участник</small>${esc(a.person)}</div>
  ${statusOf(a)}
  <div class=actions>${button('Просмотреть заявку','reviewRequest('+i+')','primary')}${button('Редактировать заявку','reviewRequest('+i+',true)')}</div>
@@ -620,7 +647,7 @@ function reviewRequest(i,editing=false){
  const content=editing?orgFields(x,f,route(x),a):''
  const decisions=!a.status&&!f.stage?button('Подтвердить','dlg.close();decide('+i+',1)','primary')+button('Вернуть на исправление','dlg.close();decide('+i+',2)'):''
  dlg.innerHTML=`<div class=between><h2>${editing?'Редактировать заявку':'Заявка на участие'}</h2>${button('Закрыть','dlg.close()')}</div>
- <p>${esc(x.title)} · ${esc(when(x))}</p>${statusOf(a)}
+ <p>${esc(x.title)} · ${esc(when(x))}</p>${a.demo?'<small>Демонстрационная заявка</small>':''}${statusOf(a)}
  ${editing?`<form class=bcForm><div class=fields>${content}</div>${filesOf(a.files)}
  <div id=err role=alert class=danger></div><div class=actions>${button('Отмена','dlg.close()')}<button type=submit class=primary>Сохранить изменения</button></div></form>`:
  `<div class=requestView><small>Организация</small><strong>${esc(orgs()[a.org])}</strong>
