@@ -31,11 +31,151 @@ shelf.innerHTML=docs.length?'<h2>Мои документы</h2>'+docs.map(d=>`<b
 shelf.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>open(docs[i].ev,docs[i].kind,docs[i].group))}
 function open(id,k='Приказ',g){
 ev=id??aiList().find(x=>route(x)===groupIndex)?.id??0;docGroup=g??(aiPage===1?(route(findAI(ev)||{})??0):groupIndex);kind=k;loadDoc();dialog.showModal()}
+const pack=document.createElement('dialog')
+pack.id='docPack'
+pack.setAttribute('aria-label','Генератор документов')
+document.body.append(pack)
+const pk=s=>pack.querySelector(s)
+let packetEvent,packetGroup,packetReport
+function actions(id,group){
+ const args=(id??'null')+','+(group??'null')
+ return '<div class="flex wrap packetButtons">'+button(icon(13)+'Генератор документов','orderStudio.packet('+args+',false)','attendBtn')+button('↓ Скачать пакет документов','orderStudio.packet('+args+',true)','primary')+'</div>'
+}
+function initial(e,kind,docGroup){
+ const v={org:'',num:'',date:new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Almaty'}),city:'',title:e.title||'',type:e.type||tracks[docGroup][0][0],day:e.date||'',time:e.time||'',place:e.place||'',owner:e.owner||'',a:kind==='Приказ'?'В соответствии с годовым планом работы на 2026/2027 учебный год':'',b:kind==='Приказ'?'Подготовить программу и уведомить участников.\nОрганизовать регистрацию участников.\nПо итогам мероприятия подготовить отчёт.':kind==='Письмо-приглашение'?'Приглашаем вас принять участие в мероприятии.':kind==='Программа'?e.description||'':'',c:kind==='Приказ'?'Оставляю за собой.':'',post:'Руководитель',person:''}
+ const r=e.report||{},participants=[r.count!==undefined&&r.count!==''?'Участников — '+r.count:'',r.schools!==undefined&&r.schools!==''?'Организаций — '+r.schools:''].filter(Boolean).join('. ')
+ const summary=r.result||'',next=r.next||'',description=e.description||''
+ const drafts={
+ 'Отчёт':[participants,summary,next],
+ 'Справка':[participants,[description,summary].filter(Boolean).join('\n'),next],
+ 'Пресс-релиз':[e.title,[description,participants].filter(Boolean).join('\n'),summary],
+ 'Протокол':['',[e.title,description].filter(Boolean).join('\n'),''],
+ 'Фото- и видеоотчёт':['',summary,''],
+ 'Программа':['',description,''],
+ 'Концепция':['',description,''],
+ 'Письмо-приглашение':['',e.title?'Приглашаем вас принять участие в мероприятии «'+e.title+'». '+description:v.b,''],
+ 'Сертификат':['',e.title?'За участие в мероприятии «'+e.title+'».':'','']
+ }
+ if(drafts[kind])[v.a,v.b,v.c]=drafts[kind].map(x=>x||'')
+ return v
+}
+function packetRows(e,g){
+ const before=[['Приказ','Письмо-приглашение','Программа'],['Приказ','Положение','Состав жюри'],['Письмо-приглашение','Концепция','Программа']][g]
+ const after=['Справка','Протокол','Отчёт','Пресс-релиз','Фото- и видеоотчёт','Сертификат']
+ if(g===1)after.push('Лист оценивания','Диплом')
+ if(g===2)after.push('Диплом','Материалы для публикации сборника')
+ const db=read(),saved=Object.values(db).filter(d=>d.ev===e.id&&d.group===g)
+ const rows=[...before,...after].map(k=>({k,section:before.includes(k)?0:1,d:db[g+'-'+e.id+'-'+k]}))
+ for(const d of saved)if(!rows.some(row=>row.d===d))rows.push({k:d.kind,section:2,d})
+ return rows.map(row=>({...row,v:row.d?.values||initial(e,row.k,g),label:display(row.k)+(row.d?.variant&&row.d.variant!=='blank'?' · '+row.d.variant:'')}))
+}
+function packet(id,group,download){
+ const fixed=id!=null
+ const list=aiList().filter(e=>fixed?e.id===id:group==null||route(e)===group)
+ packetReport=fixed?Object.fromEntries(new FormData(dlg.querySelector('form'))):null
+ const chosen=group==null&&!fixed?+document.getElementById('docSelect')?.value:0
+ pack.innerHTML=`<div class=between><h2>${download?'Скачать пакет документов':'Генератор документов'}</h2>${button('Закрыть',"this.closest('dialog').close()" )}</div>
+ <label>Мероприятие из годового плана<select id=packEvent ${fixed||!list.length?'disabled':''}>${list.map(e=>`<option value="${e.id}" ${e.id===chosen?'selected':''}>${esc(e.title)} · ${short(e.date)}</option>`).join('')||'<option>Нет мероприятий этой группы</option>'}</select></label>
+ <div id=packList></div>`
+ if(!list.length){
+ pk('#packList').innerHTML='<p>Сначала добавьте мероприятие этой группы в годовой план.</p>'+button('Открыть годовой план',"this.closest('dialog').close();location.hash='ai-plan'",'primary')
+ }else{
+ pk('#packEvent').onchange=()=>{
+ const e=findAI(+pk('#packEvent').value)
+ packetEvent=packetReport?{...e,report:packetReport}:e
+ packetGroup=group??route(e)??0
+ renderPack()
+ }
+ pk('#packEvent').onchange()
+ }
+ pack.showModal();pack.scrollTop=0
+}
+function renderPack(){
+ const e=packetEvent,g=packetGroup,rows=packetRows(e,g)
+ const list=pk('#packList')
+ list.innerHTML=`<small>${esc(e.type)} · ${esc(e.place)} · ${packetReport?'Используются текущие поля отчёта. Сам отчёт сохраните отдельно.':'Документы заполняются из карточки мероприятия и сохранённого отчёта.'} Сохранённые черновики имеют приоритет. Проверьте незаполненные поля до подписания.</small>
+ <div class="flex wrap"><button type=button id=packToggle>Выбрать все</button><strong id=packCount></strong></div>
+ ${['До мероприятия','По итогам','Дополнительные черновики'].map((title,n)=>rows.some(x=>x.section===n)?'<h3>'+title+'</h3>'+rows.map(({section,k,d,label},i)=>section===n?`<div class=packRow><label><input type=checkbox value="${i}" ${d||!['Сертификат','Диплом','Материалы для публикации сборника','Фото- и видеоотчёт'].includes(k)&&!(g===0&&k==='Письмо-приглашение')?'checked':''}><span>${esc(label)}<small>${d?'Сохранённый черновик':k==='Сертификат'||k==='Диплом'?'Шаблон Word без персонализации':'Заполнить по данным мероприятия'}</small></span></label><button type=button data-edit="${i}">Редактировать</button></div>`:'').join(''):'').join('')}
+ <label>Приложить готовые файлы к ZIP<input type=file multiple id=packFiles></label><small>Добавьте список участников, именные сертификаты PDF, фотографии или другие материалы. До 50 МБ суммарно.</small>
+ <div class="flex wrap"><button type=button id=packCert>Сертификаты PDF</button><button type=button id=packMake>Сгенерировать</button><button type=button class=primary id=packZip>Скачать пакет документов</button></div><div role=status id=packMsg></div>`
+ const checks=[...list.querySelectorAll('input[type=checkbox]')],selected=()=>checks.filter(x=>x.checked).map(x=>rows[+x.value])
+ const msg=t=>pk('#packMsg').textContent=t
+ function update(){
+ const n=selected().length
+ pk('#packCount').textContent='Выбрано · '+n+' из '+rows.length
+ pk('#packToggle').textContent=n===rows.length?'Снять выделение':'Выбрать все'
+ pk('#packMake').disabled=pk('#packZip').disabled=!n
+ }
+ function refresh(){
+ const fresh=packetRows(e,g)
+ rows.forEach((row,i)=>{
+ const d=fresh.find(x=>x.k===row.k&&x.label===row.label)?.d
+ if(d){row.d=d;row.v=d.values;checks[i].parentNode.querySelector('small').textContent='Сохранённый черновик'}
+ })
+ }
+ checks.forEach(x=>x.onchange=update)
+ pk('#packToggle').onclick=()=>{const flag=selected().length!==rows.length;checks.forEach(x=>x.checked=flag);update()}
+ list.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{
+ const i=+b.dataset.edit,row=rows[i]
+ checks[i].checked=true;update()
+ dialog.addEventListener('close',refresh,{once:true})
+ open(e.id,row.k,g,row.d?.variant||'blank')
+ })
+ pk('#packCert').onclick=()=>certificates.open(e.id)
+ pk('#packMake').onclick=()=>{
+ try{
+ const db=read();let n=0
+ for(const {d,k,v} of selected())if(!d){db[g+'-'+e.id+'-'+k]={group:g,ev:e.id,kind:k,values:v,variant:k==='Положение'?'blank':undefined};n++}
+ localStorage.setItem(key(),JSON.stringify(db));refresh();shelf()
+ msg('Создано черновиков — '+n+'. Ранее сохранённые документы оставлены без изменений.')
+ }catch{msg('Не удалось сохранить черновики. Проверьте свободное место в браузере.')}
+ }
+ pk('#packZip').onclick=async()=>{
+ const files=Array.from(pk('#packFiles').files)
+ if(files.reduce((n,f)=>n+f.size,0)>50*1024*1024)return msg('Суммарный размер приложений превышает 50 МБ.')
+ pack.inert=true;msg('Подготовка архива…')
+ try{
+ const zip=await archive(selected(),files)
+ const a=document.createElement('a')
+ a.download='Документы — '+safe(e.title)+'.zip';a.href=URL.createObjectURL(zip);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+ msg('ZIP подготовлен. Документов — '+selected().length+', приложений — '+files.length+'.')
+ }catch{msg('Не удалось собрать архив. Проверьте документы и приложения.')}
+ finally{pack.inert=false}
+ }
+ update()
+}
+const safe=t=>t.replace(/[\\/:*?"<>|]/g,'-').slice(0,145)
+async function archive(rows,files){
+ const zip=new WordZip()
+ let n=0
+ for(const {k,v,d,label,section} of rows){
+ const lines=parts(v,k,d?.variant||'blank')
+ const doc=wordBlob(lines)
+ zip.file(['01 До мероприятия','02 По итогам','03 Черновики'][section]+'/'+String(++n).padStart(2,'0')+' '+safe(label)+'.docx',new Uint8Array(await doc.arrayBuffer()))
+ }
+ for(const f of files)zip.file('04 Приложения/'+(++n)+' '+safe(f.name),new Uint8Array(await f.arrayBuffer()))
+ return zip.generateAsync({mimeType:'application/zip'})
+}
+
+document.head.insertAdjacentHTML('beforeend',`<style>
+#docPack{width:760px;max-width:96vw;max-height:92dvh;padding:24px;color:#192942}
+#docPack>label,#docPack #packList{display:grid;gap:12px;margin-top:16px}
+#docPack select,#docPack input[type=file]{width:100%;min-width:0}
+#docPack h3{font-size:16px;margin:10px 0 0;color:#2446a3}
+#docPack small{display:block;font-weight:400;margin:3px 0;line-height:1.45;color:#596980}
+#docPack .packRow,#docPack .packRow label{display:flex;align-items:center;gap:12px}
+#docPack .packRow{justify-content:space-between;border-bottom:1px solid #e6eaf2;padding-bottom:10px}
+#docPack .packRow label{cursor:pointer;font-weight:600;overflow-wrap:anywhere}
+#docPack .packRow input{width:18px;height:18px;flex:none;accent-color:#345aec}
+#docPack button{padding:10px 12px}
+#docPack #packMsg{color:#2446a3}
+.packetButtons{margin:15px 0}
+@media(max-width:570px){#docPack .packRow{align-items:start;flex-direction:column}#docPack{padding:15px}.packetButtons button{width:100%;justify-content:center}}
+</style>`)
 function loadDoc(){
 let e=findAI(ev)||{},saved=read()[docKey()],tpl=uploads.get(kind)
-values=saved?.values||{org:'',num:'',date:new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Almaty'}),city:'',title:e.title||'',type:e.type||tracks[docGroup][0][0],day:e.date||'',time:e.time||'',place:e.place||'',owner:e.owner||'',a:kind==='Приказ'?'В соответствии с годовым планом работы на 2026/2027 учебный год':'',b:kind==='Приказ'?'Подготовить программу и уведомить участников.\nОрганизовать регистрацию участников.\nПо итогам мероприятия подготовить отчёт.':kind==='Письмо-приглашение'?'Приглашаем вас принять участие в мероприятии.':kind==='Программа'?e.description||'':'',c:kind==='Приказ'?'Оставляю за собой.':'',post:'Руководитель',person:''}
+values=saved?.values||initial(pack.open&&packetEvent?.id===ev?packetEvent:e,kind,docGroup)
 if(tpl&&!saved)values.body=tpl.text
-if(!saved&&kind==='Отчёт'&&e.report){values.a=e.report.count+' участников, организаций — '+e.report.schools;values.b=e.report.result;values.c=e.report.next}
 stored=true
 const field=(name,label,type='text')=>`<label>${label}${type==='area'?`<textarea rows=4 name="${name}">${esc(values[name])}</textarea>`:`<input type="${type}" name="${name}" value="${esc(values[name])}">`}</label>`
 const pair=(a,b)=>'<div class=pairDoc>'+a+b+'</div>'
@@ -53,13 +193,14 @@ if(q('#regUpload'))q('#regUpload').onclick=()=>{if(!stored)saveDoc();uploads.upl
 q('form').onsubmit=e=>e.preventDefault()
 q('form').oninput=e=>{if(!e.target.name)return;values[e.target.name]=e.target.value;stored=false;q('[role=status]').textContent='Есть изменения';preview()}
 q('#templateKind').onchange=e=>{if(!stored)saveDoc();kind=e.target.value;loadDoc()}
-q('#templateEvent').onchange=e=>{if(!stored)saveDoc();ev=+e.target.value;if(aiPage===1)docGroup=route(findAI(ev)||{})??0;loadDoc()}
+q('#templateEvent').onchange=e=>{if(!stored)saveDoc();ev=+e.target.value;if(aiPage===1||pack.open)docGroup=route(findAI(ev)||{})??0;loadDoc()}
 q('#saveDoc').onclick=saveDoc;q('#wordDoc').onclick=word;q('#printDoc').onclick=()=>window.print()
 q('.plain').onclick=()=>dialog.close();dialog.scrollTop=0;preview()}
 dialog.onclose=()=>{if(!stored)saveDoc()}
 function saveDoc(){
 let db=read();db[docKey()]={ev,kind,group:docGroup,values};localStorage.setItem(key(),JSON.stringify(db));stored=true;shelf();q('[role=status]').textContent='Сохранено в этом браузере'}
-function parts(){
+function parts(data=values,type=kind,lang='blank'){return renderParts(data,type,lang)}
+function renderParts(values,kind,variant){
 if(values.body!==undefined)return uploads.merge(values.body,values).split('\n').map(t=>[t])
 
 let v=values,f=k=>v[k]?.trim()||'________',dt=k=>v[k]?v[k].split('-').reverse().join('.'):'__.__.____'
@@ -72,22 +213,24 @@ let items=f('b').split('\n').filter(x=>x.trim());items.forEach((s,i)=>t.push([(i
 }else{t.push([event,1],[when],['Ответственный: '+f('owner')]);presets[kind].forEach((label,i)=>t.push([label,2],[f('abc'[i])]))}
 t.push([f('post')+'     ____________     '+f('person')]);return t}
 function preview(){q('article').innerHTML=parts().map(([s,b])=>`<p style="text-align:${b===1?'center':'left'};font-weight:${b?'bold':'normal'}">${esc(s)}</p>`).join('')}
-async function word(){
+function wordBlob(lines){
 const zip=new WordZip()
 zip.file('[Content_Types].xml','<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>')
 zip.file('_rels/.rels','<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>')
-let body=parts().map(([s,b])=>`<w:p><w:pPr><w:spacing w:after="140"/><w:jc w:val="${b===1?'center':'left'}"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/>${b?'<w:b/>':''}<w:sz w:val="26"/></w:rPr><w:t xml:space="preserve">${esc(s).replaceAll('\n','</w:t><w:br/><w:t xml:space="preserve">')}</w:t></w:r></w:p>`).join('')
+let body=lines.map(([s,b])=>`<w:p><w:pPr><w:spacing w:after="140"/><w:jc w:val="${b===1?'center':'left'}"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/>${b?'<w:b/>':''}<w:sz w:val="26"/></w:rPr><w:t xml:space="preserve">${esc(s).replaceAll('\n','</w:t><w:br/><w:t xml:space="preserve">')}</w:t></w:r></w:p>`).join('')
 zip.file('word/document.xml','<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+body+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:bottom="1134" w:left="1417" w:right="850"/></w:sectPr></w:body></w:document>')
-let a=document.createElement('a');a.download=display(kind)+' '+values.date+'.docx';a.href=URL.createObjectURL(await zip.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
+return zip.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'})}
+function word(){
+let a=document.createElement('a');a.download=display(kind)+' '+values.date+'.docx';a.href=URL.createObjectURL(wordBlob(parts()));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
 function catalog(){
 app.innerHTML=`<div class="flow docCatalog"><div class=between><div><h1>Конструктор документов</h1><small>Выберите тип документа, чтобы открыть шаблон.</small></div><button class=primary onclick="orderStudio.upload()">Загрузить шаблон</button></div>
-<div class=box><label>Мероприятие из годового плана<select id=docSelect><option value=0>Заполнить вручную</option>${aiList().map(e=>`<option value="${e.id}">${esc(e.title)} · ${short(e.date)}</option>`).join('')}</select></label></div>
+<div class=box><label>Мероприятие из годового плана<select id=docSelect><option value=0>Заполнить вручную</option>${aiList().map(e=>`<option value="${e.id}">${esc(e.title)} · ${short(e.date)}</option>`).join('')}</select></label>${actions(null,null)}</div>
 <div id=userTemplates class=box></div><div class=typeGrid>${mainKinds.map((v,i)=>`<button class="box kindTile" onclick="orderStudio.create(${i})"><span class=ico style="background:${bg[i]||'#e1f4fc'};color:${colors[i]||'#067699'}">${icon([12,13,1,4,3,5][i])}</span><strong>${['Сертификаты','Справки','Протоколы','Отчёты','Пресс-релиз','Положение'][i]}</strong><small>${['Генератор PDF по списку','Выводы и рекомендации','Решения и поручения','По итогам мероприятия','Новость для публикации','Условия и критерии участия'][i]}</small></button>`).join('')}</div>
 <div class=box><h2>Другие шаблоны</h2><div class=moreDocs>${kinds.slice(mainKinds.length).map((v,i)=>button(icon(13)+v,'orderStudio.create('+(i+mainKinds.length)+')')).join('')}</div></div>
 <div id=docShelf class=box></div></div>`;shelf();uploads.library()
 }
 function create(i){if(i===0)return certificates.open(+document.getElementById('docSelect').value);open(+document.getElementById('docSelect').value,kinds[i])}
-return {open,shelf,catalog,create,upload:()=>uploads.upload(kinds),useTemplate:id=>open(+document.getElementById('docSelect').value,id)}
+return {open,shelf,catalog,create,packet,actions,upload:()=>uploads.upload(kinds),useTemplate:id=>open(+document.getElementById('docSelect').value,id)}
 })()
 class WordZip {
  entries=[]
@@ -101,7 +244,7 @@ class WordZip {
  const u16=n=>[n&255,n>>>8&255],u32=n=>[...u16(n),...u16(n>>>16)]
  let offset=0,local=[],central=[]
  for(let [name,data,crc] of this.entries){
- const info=[20,0,0,0,0,0,0,0,33,0,...u32(crc),...u32(data.length),...u32(data.length),...u16(name.length),0,0]
+ const info=[20,0,0,8,0,0,0,0,33,0,...u32(crc),...u32(data.length),...u32(data.length),...u16(name.length),0,0]
  local.push(new Uint8Array([80,75,3,4,...info,...name]),data)
  central.push(new Uint8Array([80,75,1,2,20,0,...info,...Array(10).fill(0),...u32(offset),...name]))
  offset+=30+name.length+data.length
