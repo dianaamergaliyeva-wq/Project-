@@ -57,7 +57,7 @@ function aiSections(){
 document.body.classList.add('start');portal.hidden=false
 document.title='АИ-методолог · BilimAI'
 const cards=[
- ['ai-diagnostics','Диагностика',mode?'Оцените участие студентов и преподавателей в мероприятиях и результаты по колледжам.':'Сравните оснащение школ, состав педагогов, результаты мониторинга и активность учителей.','#118263','#e6f8f2'],
+ ['ai-diagnostics','Диагностика',mode?'Оцените участие студентов и преподавателей в мероприятиях и результаты по колледжам.':'Сравните оснащение школ, педсостав и активность учителей. Откройте карту педагогических знаний.','#118263','#e6f8f2'],
  ['ai-plan','Планирование и документация','Откройте годовой план, конструктор документов и процедуры проведения мероприятий.','#345aec','#eaf0ff']]
 const bars='<svg viewBox="0 0 280 164" aria-hidden="true"><ellipse fill="#c5eee3" cx="140" cy="140" rx="88" ry="8"/><rect x="69" y="21" width="142" height="116" rx="16" fill="white" stroke="#beeadc" stroke-width="2"/><path d="M87 118h105" stroke="#c4ded9" stroke-width="2"/><rect x="93" y="86" width="22" height="31" rx="4" fill="#89e2c5"/><rect x="129" y="72" width="22" height="45" rx="4" fill="#4bc4a7"/><rect x="165" y="54" width="22" height="63" rx="4" fill="#119c82"/><path d="m92 69 28-19 21 5 39-24m-16 0h16v15" stroke="#197866" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>'
 portal.innerHTML=`<div class=topbar><div class=inner><div class=brand>${brandMark}</div>${backBtn}</div></div>
@@ -67,3 +67,4 @@ portal.innerHTML=`<div class=topbar><div class=inner><div class=brand>${brandMar
 function audienceSelect(){
 return `<label class="audienceSelect"><span>${mode?'ТиПО':'ОШ'} · Аудитория</span><select onchange="setScope(mode,this.value==='learners')"><option value="learners" ${learner?'selected':''}>${mode?'Студенты':'Ученики'}</option><option value="staff" ${!learner?'selected':''}>Преподаватели</option></select></label>`
 }
+
