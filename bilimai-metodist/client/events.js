@@ -91,21 +91,55 @@ app.innerHTML=`<div class="mdash runHistory"><div class="between wrap"><div><h1>
 <div class="between wrap"><span>Всего · ${rows.length}</span><div class=flex><button aria-label="Предыдущая страница" ${historyPage?'':'disabled'} onclick="methodDash.turn(-1)">←</button><span>${historyPage+1} из ${pages}</span><button aria-label="Следующая страница" ${historyPage+1<pages?'':'disabled'} onclick="methodDash.turn(1)">→</button></div></div></section></div>`
 }
 function turn(n){historyPage=Math.max(0,historyPage+n);historyView()}
+// Demonstration locations, indexed by existing school ID.
+const locations=[
+ ['Северо-Казахстанская область','Город областного значения','Петропавловск'],
+ ['Северо-Казахстанская область','Тайыншинский район','Тайынша'],
+ ['Акмолинская область','Бурабайский район','Щучинск'],
+ ['Акмолинская область','Атбасарский район','Атбасар']]
+const geoNames=['Область','Район','Город'],geoAll=['Все области','Все районы','Все города']
+let geo=[-1,-1,-1]
+function matching(depth){
+ return items(orgs()).filter(([i])=>geo.slice(0,depth).every((v,j)=>v===-1||locations[i][j]===locations[v][j]))
+}
+function geoControls(){
+ const fields=geoNames.map((label,j)=>{
+  const choices=[[-1,geoAll[j]]]
+  for(const [i] of matching(j)){
+   const text=locations[i][j]
+   if(!choices.some(pair=>pair[1]===text))choices.push([i,text])
+  }
+  return select(label,choices,geo[j],'geo'+j)
+ })
+ return '<div class="mdFilters mdGeo">'+fields.join('')+select('Школа',matching(3),org,'org')+'</div><small class="mdGeoNote">Демонстрационная привязка школ к территориям · '+locations[org].join(' · ')+'</small>'
+}
+function filterGeo(j,v){
+ geo[j]=v
+ geo.fill(-1,j+1)
+ const options=matching(3)
+ if(!options.some(([i])=>i===org)){
+  org=options[0][0];run=focus=0;compare=-1;expanded=false
+ }
+ show()
+}
+
 function openRun(i,j){
+geo.fill(-1)
 lastMode=mode;org=i;run=j;domain=focus=0;compare=-1;expanded=false
 if(page===8)location.hash='ai-diagnostics'
 else go(12)
 }
 
 function show(){
-if(lastMode!==mode){lastMode=mode;org=run=domain=0;compare=-1}
+if(lastMode!==mode){geo.fill(-1);lastMode=mode;org=run=domain=0;compare=-1}
 records=readRuns(org)
 active=records[run]
 subset=domain===1?ids.slice(0,8):domain===2?ids.slice(8):ids
 if(!subset.includes(focus))focus=subset[0]
 let top=`<div class="between wrap"><div><h1>Дашборд</h1><small>Результаты ${heading()} и направления развития по выбранному домену</small></div>${button(icon(6)+'Создать проведение','methodDash.create()','primary')}</div>
 <h2>${!active?'Диагностика':!active.n?'Запланированное проведение':run===records.findIndex(r=>r.n)?'Результаты последнего проведения':'Результаты проведения'}</h2>
-<div class=mdFilters>${select(mode?'Колледж':'Школа',items(orgs()),org,'org')}${select('Домен',items(domains),domain,'domain')}${active?select('Проведение',items(records.map(r=>runName(r)+(r.n?'':' · ожидает результатов'))),run,'run'):''}${active?.n?button('↓ Скачать отчёт','methodDash.download()'):''}</div>`
+${mode?'':geoControls()}
+<div class="mdFilters ${mode?'':'mdPeriod'}">${mode?select('Колледж',items(orgs()),org,'org'):''}${select('Домен',items(domains),domain,'domain')}${active?select('Проведение',items(records.map(r=>runName(r)+(r.n?'':' · ожидает результатов'))),run,'run'):''}${active?.n?button('↓ Скачать отчёт','methodDash.download()'):''}</div>`
 const paint=s=>app.innerHTML='<div class=mdash>'+top+s+'</div>'
 if(!active)return paint(box('Нет проведений','Создайте первое проведение для выбранной организации.'))
 if(!active.n)return paint(box(esc(active.title),'<p>Планируемое число участников · '+active.total+'</p>'+button('Внести результаты','methodDash.enter()','primary')))
@@ -133,7 +167,7 @@ if(fromHistory){schoolFilter=org;statusFilter=historyPage=0;historyView()}else s
 }
 function create(fromHistory=false){
 dialog('Создать проведение',`<form class=mdash>${fromHistory?'<label>'+(mode?'Колледж':'Школа')+'<select name="org">'+orgs().map((t,i)=>'<option value="'+i+'" '+(i===Math.max(0,schoolFilter)?'selected':'')+'>'+esc(t)+'</option>').join('')+'</select>':'<b>'+esc(orgs()[org])+'</b>'}<b>${domains[0]}</b><small>14 компонентов по двум разделам. Проведение сохраняется в этом браузере.</small><label>Название<input name="title" required maxlength="80" pattern=".*\\S.*" value="Диагностика педагогов"></label><label>Дата<input type=date name=date required value="${todayAI}"></label><label>Количество педагогов<input type=number min=1 max=5000 required name=total value="45"></label><button class=primary>Создать проведение</button></form>`)
-dlg.querySelector('form').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target),r={title:f.get('title').trim(),date:f.get('date'),total:+f.get('total'),n:0};if(fromHistory){lastMode=mode;org=+f.get('org');records=readRuns(org)}records.unshift(r);save(r,fromHistory)}
+dlg.querySelector('form').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target),r={title:f.get('title').trim(),date:f.get('date'),total:+f.get('total'),n:0};if(fromHistory){geo.fill(-1);lastMode=mode;org=+f.get('org');records=readRuns(org)}records.unshift(r);save(r,fromHistory)}
 }
 function enter(){
 dialog('Внести результаты',`<form class=mdash><p>Вставьте из Excel 14 столбцов C01–C14 без заголовков и имён. Одна строка на педагога, целые баллы от 0 до 100. Сохраняются только сводные показатели.</p><details><summary>Порядок компонентов</summary>${topics.map((t,i)=>code(i)+' · '+t[0]).join('<br>')}</details><textarea required rows=7 placeholder="75 80 60 90 75 80 65 70 85 90 80 60 75 85"></textarea><span role=alert></span><button class=primary>Сохранить результаты</button></form>`)
@@ -149,12 +183,13 @@ return {parts:full.parts,score:mean(scores),levels:tally(scores)}
 }
 }
 function download(){
-let a=[['Организация',orgs()[org]],['Домен',domains[domain]],[active.demo?'Демонстрационные данные':'Проведение',runName(active)],['Средний результат',set.score+'%'],['Участие',active.n,active.total],['Код','Компонент','Результат',...labels,'Приоритет','Рекомендация','План развития',...ids.slice(0,10).map(i=>i*10+'–'+(i+1)*10+'%')]]
+let a=[...(mode?[]:geoNames.map((label,i)=>[label,locations[org][i]])),['Организация',orgs()[org]],['Домен',domains[domain]],[active.demo?'Демонстрационные данные':'Проведение',runName(active)],['Средний результат',set.score+'%'],['Участие',active.n,active.total],['Код','Компонент','Результат',...labels,'Приоритет','Рекомендация','План развития',...ids.slice(0,10).map(i=>i*10+'–'+(i+1)*10+'%')]]
 subset.forEach(i=>{let [v,h,l,b]=set.parts[i];a.push([code(i),topics[i][0],v+'%',h,active.n-h-l,l,good.includes(i)?'Сильная сторона':weak.includes(i)?'Требует внимания':'',...topics[i].slice(4),...b])})
 a.push([],['Раздел','Результат','Уровень'],...sections().map(([t,v])=>[t,v+'%',level(v)]))
 fileOut('Дашборд-'+active.date+'.csv',a.map(r=>r.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(';')).join('\r\n'))
 }
 function change(k,v){
+if(k.startsWith('geo'))return filterGeo(+k[3],v)
 if(k==='schoolFilter'||k==='statusFilter'){if(k==='schoolFilter')schoolFilter=v;else statusFilter=v;historyPage=0;historyView();return}
 if(k==='focus')focus=v
 else if(k==='compare')compare=v
@@ -174,8 +209,10 @@ dialog .mdash{margin-top:18px}.mdash h1,.mdash h2,.mdash p,.mdash small{margin:0
 .mdCard{width:100%;grid-template-columns:minmax(0,32fr) minmax(0,63fr) auto;overflow-wrap:anywhere;text-align:left;align-items:start;background:#fff2f0;border:none;border-left:3px solid #be5247;border-radius:0;padding:16px;margin-bottom:10px;line-height:1.55}.mdCard>*{min-width:0}.mdCard b span{display:block;color:#b12832;font-size:13px}.mdCard.positive{background:#edf7f3;border-color:#098666}.mdCard.positive b span{color:#007758}.mdCard:hover{box-shadow:inset 0 0 0 1px #90a8ef}
 .mdComponent{grid-template-columns:42% 1fr 48px}.mdComponent b{text-align:right}.mdComponent,.mdRow,.mdash details{padding:12px 0;border-top:1px solid var(--line)}.mdRow{display:flex;justify-content:space-between;gap:10px}.mdRow>:last-child{white-space:nowrap}.mdLink{padding:0;border:0;background:none;display:inline-flex;text-align:left;text-decoration:underline;text-underline-offset:3px;line-height:1.5}
 .mdGrid{grid-template-columns:1.45fr 1fr;align-items:start}.mdash summary{cursor:pointer;font-weight:bold}.mdash details p{margin-top:12px}.mdRadar{width:100%;height:auto;max-height:350px;display:block}.mdHist{height:185px;display:flex;background:repeating-linear-gradient(0deg,#e6eaf1 0 1px,transparent 1px 25%);margin:18px 0 52px}.mdHist>div{position:relative;width:10%;display:flex;align-items:center;justify-content:flex-end;flex-direction:column}.mdHist i{width:60%;background:#859abd;border-radius:4px 4px 0 0}.mdHist span{position:absolute;top:105%;font-size:10px;transform:rotate(-35deg);white-space:nowrap}
+.mdGeo{grid-template-columns:1.35fr 1.27fr 1fr 1fr}.mdash .mdGeoNote{margin-top:-10px}.mdPeriod{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}
 @media(max-width:1240px){.mdStats,.mdFilters{grid-template-columns:1fr 1fr}.mdStats>div:nth-child(3){border:0;padding:0}}
 @media(max-width:990px){.mdGrid{grid-template-columns:100%}}
+@media(min-width:651px) and (max-width:1240px){.mdPeriod button{justify-self:start}}
 @media(max-width:780px){.mdCard{grid-template-columns:100%;gap:9px}.mdCard strong{display:none}}
 @media(max-width:650px){.mdFilters,.mdCard,.mdStats{grid-template-columns:100%;gap:9px}.mdCard strong{display:none}.mdStats>div+div{border:0;padding:0}.mdComponent{grid-template-columns:1fr auto;gap:2px}.mdLink{grid-column:1/-1}.mdash .box{padding:13px}.mdRow{flex-wrap:wrap}.mdHist span{transform:rotate(-60deg);top:110%}.mdHist{margin-bottom:66px}}
 .runFilters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:16px;max-width:720px}
