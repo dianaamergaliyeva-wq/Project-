@@ -37,9 +37,53 @@ let h=rows.findIndex(r=>r.some(x=>/^(фио|фамилияимя|атыжөні|
 let cols=h<0?[]:rows[h].map(norm)
 let full=cols.findIndex(c=>/^(фио|фамилияимя|атыжөні|fullname|участник|name)/.test(c)),org=cols.findIndex(c=>/организац|школ|местоработы|мекеме|ұйым|school/.test(c)),split=['фамилия','имя','отчество'].map(v=>cols.indexOf(v))
 return rows.slice(h+1).map(r=>clean(full>=0?r[full]:split[0]>=0?split.map(i=>r[i]).filter(Boolean).join(' '):r.find(x=>clean(x)&&!/^\d+$/.test(clean(x))))+'\t'+clean(r[org])).filter(s=>s[0]!=='\t').join('\n')}
+function checkRoster(){
+ const seen=new Map(),issues=[]
+ $('certNames').value.split(/\r?\n/).forEach((line,i)=>{
+  if(!line.trim())return
+  const fields=line.split(/[;\t]/).map(x=>x.trim().replace(/\s+/g,' '))
+  const name=fields[0],key=name.normalize().toLowerCase()
+  if(!/\p{L}/u.test(name)||/\d|@/.test(name)||/^(фио|участник|аты-жөні|фамилия имя отчество)$/i.test(name)||fields.slice(2).some(Boolean))issues.push('Строка '+(i+1)+': проверьте ФИО и организацию.')
+  else if(seen.has(key))issues.push('Строки '+seen.get(key)+' и '+(i+1)+': совпадают ФИО.')
+  else seen.set(key,i+1)
+ })
+ if(!people.length)issues.unshift('Добавьте участников, по одному на строку.')
+ report('checkMsg',issues.length?issues.slice(0,4).join(' ')+(issues.length>4?' Ещё замечаний — '+(issues.length-4):''):'Проверено записей — '+people.length+'. Ошибок формата и повторов ФИО нет.',!!issues.length)
+ return !issues.length
+}
+function participantButtons(){
+ const field=$('certNames')
+ let saved=null
+ function finish(){
+  saved=null;field.rows=3;$('editTools').hidden=true;$('participantActions').hidden=false
+  for(const id of ['listBtn','fromQR','certSource'])$(id).disabled=false
+  setPeople()
+ }
+ $('certEdit').onclick=()=>{
+  saved=field.value;field.rows=9;$('editTools').hidden=false;$('participantActions').hidden=true
+  for(const id of ['listBtn','fromQR','certSource'])$(id).disabled=true
+  field.focus()
+ }
+ $('editSave').onclick=()=>{finish();checkRoster()}
+ $('editCancel').onclick=()=>{field.value=saved;finish()}
+ $('certCheck').onclick=checkRoster
+ $('certBuild').onclick=async()=>{
+  if(working)return
+  if(!checkRoster())return
+  if(val('certLayout')==='full'&&!val('certEvent')){
+   report('checkMsg','Укажите название мероприятия или выберите «Только ФИО».',true)
+   $('certEvent').focus();report('pdfMsg','Для полного шаблона укажите название мероприятия.',true);return
+  }
+  report('checkMsg','Формируем PDF…')
+  await generate('all')
+  report('checkMsg',$('pdfMsg').textContent,$('pdfMsg').classList.contains('certError'))
+ }
+}
+
 function setPeople(){
+report('checkMsg','');report('pdfMsg','')
 const idx=$('certWho').selectedIndex
-people=val('certNames').split(/\r?\n/).map(l=>l.split(/[;\t]/).map(v=>v.trim())).filter(r=>r[0])
+people=$('certNames').value.split(/\r?\n/).map(l=>l.split(/[;\t]/).map(v=>v.trim())).filter(r=>r[0])
 $('certWho').replaceChildren(...(people.length?people.map((p,i)=>new Option((i+1)+'. '+p[0],i)):[new Option('Пример оформления','0')]))
 $('certWho').selectedIndex=Math.max(0,Math.min(idx,people.length-1))
 $('certCount').textContent='Участников — '+people.length
@@ -177,7 +221,10 @@ modal.innerHTML=`<div class="between certHead"><h2>Генератор серти
 <button class=uploadCert id=listBtn>${icon(6)}Загрузить список участников</button><input type=file hidden id=listFile accept=".xlsx,.csv,.txt">
 <small id=listMsg>Excel (.xlsx) или CSV. Первый лист, столбцы «ФИО» и «Организация». Можно вставить список вручную.</small>
 <button id=fromQR ${e.qrKey?'':'hidden'}>Взять участников из QR-регистрации</button>
-<label>Участники<textarea id=certNames rows=3 placeholder="ФИО каждого участника с новой строки"></textarea></label>
+<label>Участники<textarea id=certNames rows=3 placeholder="ФИО каждого участника с новой строки" aria-describedby="checkMsg"></textarea></label>
+<div class=participantRow id=participantActions><button type=button id=certBuild class=primary title="Скачать сертификаты одним PDF">Сгенерировать</button><button type=button id=certCheck>Проверить</button><button type=button id=certEdit>Редактировать</button></div>
+<div class=participantRow id=editTools hidden><button type=button class=primary id=editSave>Сохранить</button><button type=button id=editCancel>Отмена</button></div>
+<div id=checkMsg class=certMsg role=status></div>
 </div>
 <div class="box certGroup certAI"><h3>✦ ИИ-ассистент</h3><small id=aiStatus>Проверяем доступность локальной модели…</small>
 <label>Как оформить текст сертификата?<textarea id=aiRequest rows=2 placeholder="Например, поблагодари докладчика за обмен опытом"></textarea></label>
@@ -202,7 +249,7 @@ $('certNames').value=data.rows.map(p=>p.person+'\t'+p.org).join('\n');report('li
 for(let [id,fn] of [['art',background],['list',roster]]){
 const file=$(id+'File');$(id+'Btn').onclick=()=>file.click();file.onchange=()=>{fn(file.files[0]);file.value=''}}
 $('resetArt').onclick=()=>{art?.close?.();art=null;$('certLayout').value='full';$('certOffset').value=42;$('resetArt').hidden=true;report('artMsg','Встроенный шаблон');draw()}
-$('certNames').oninput=setPeople
+participantButtons();$('certNames').oninput=setPeople
 for(const id of ['certEvent','certWho','certDate','certLayout','certOffset','certSize','certColor','certText','certIssuer'])$(id).oninput=()=>draw()
 modal.querySelectorAll('[data-tip]').forEach(b=>b.onclick=()=>{$('aiRequest').value=b.dataset.tip;suggest()})
 $('aiGenerate').onclick=suggest;$('pdfNow').onclick=()=>generate('one');$('pdfAll').onclick=()=>generate('all');$('zipAll').onclick=()=>generate('zip')
