@@ -78,3 +78,10 @@ nav .entry button{line-height:1.35;font-size:14px}
 @container(max-width:850px){.bcScreen img{aspect-ratio:2047/444;object-fit:cover;object-position:top}.bcInvite{position:relative;inset:auto;flex-wrap:wrap;gap:12px;padding:16px;border-radius:0}.bcInvite button{padding:10px 16px}.bcInvite strong{white-space:normal;overflow-wrap:anywhere}}
 @container(max-width:520px){.bcInvite button{width:100%}}
 @media(max-width:600px){.bcForm .fields{grid-template-columns:100%}}
+
+body.orgWide>#side{display:none}
+body.orgWide>main{margin:0;width:100%;min-width:0}
+body.orgWide #app,body.orgWide #head{padding-inline:clamp(12px,1.6vw,32px);max-width:none}
+body.orgWide #app>.flow{grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
+body.orgWide #app>.flow>.flex{flex-wrap:wrap}
+body.orgWide .bcScreen{width:100%;min-width:0}

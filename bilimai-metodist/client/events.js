@@ -300,7 +300,8 @@ let pending=eligible().reduce((v,x)=>v+(x.flow?.apps.filter(a=>a.status===0).len
 let nav=side.querySelector('nav')
 let navBtn=`<div class=entry>${button(icon(2)+'Мероприятия и заявки'+(pending?`<span class=badge>${pending}</span>`:''),'openFlow(0)',page===6?'active':'')}${button(icon(13)+'Кабинет организации'+counter,'orgView()')}</div>`
 if(org){
-nav.innerHTML=`<div class=label>Организация</div>${button(icon(13)+'Уведомления'+counter,'orgView()',inboxTab===0?'active':'')}${button(icon(3)+'Мои заявки','inboxTab=1;opened=0;render()',inboxTab===1?'active':'')}${button(icon(5)+'Мои документы','inboxTab=2;opened=0;render()',inboxTab===2?'active':'')}<div class=entry>${button(icon(0)+'Кабинет методиста','openFlow(flowId,2)')}</div>`
+side.replaceChildren()
+head.querySelector('#menu').remove()
 head.querySelector('b').textContent=scopeRoles()[2]
 head.querySelector('.profile').innerHTML=`<b>${orgs()[school]}</b><small>Заместитель директора</small>`
 head.querySelector('.avatar').innerText=mode?'КО':'ОШ'
@@ -308,7 +309,7 @@ head.querySelector('.avatar').innerText=mode?'КО':'ОШ'
 head.querySelectorAll('.switch button').forEach((b,i)=>b.onclick=()=>setScope(i,learner))
 
 head.querySelector('.avatar').insertAdjacentHTML('beforebegin',backBtn)
-side.querySelector('nav').insertAdjacentHTML('afterbegin',audienceSelect())
+if(!org)nav.insertAdjacentHTML('afterbegin',audienceSelect())
 if(org)head.querySelector('.switch').hidden=true
 if(!org){
 nav.insertAdjacentHTML('afterbegin',button(icon(13)+'От AI-методолога '+(newCount()?'<span class=badge>'+newCount()+'</span>':''),'go(10)',page===10?'active':''))
