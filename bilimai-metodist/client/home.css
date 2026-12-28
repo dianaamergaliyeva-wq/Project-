@@ -111,4 +111,8 @@ header:has(.extraCreate){height:auto;min-height:76px;flex-wrap:wrap;padding-bloc
 .audienceSelect span{font-size:12px;color:#62728b;font-weight:600;text-transform:uppercase;letter-spacing:.45px}
 .audienceSelect select{width:100%;min-width:0;padding:9px;font-size:14px;background:#f5f7ff}
 @media(max-width:550px){.scopeTabs{flex-wrap:wrap;gap:4px}.scopeTabs .gardenSoon:disabled{flex-basis:100%;margin:0}}
+.scopeTabs .gardenSoon:disabled{padding:7px 14px;flex-wrap:wrap}
+.gardenSoon b{display:grid;gap:3px;text-align:left;font-weight:600;line-height:1.2}
+.scopePick .gardenSoon small{margin:0;font-size:12px;font-weight:500;color:#48617c}
+.choices .enter svg{flex:none;width:21px;height:21px}
 
