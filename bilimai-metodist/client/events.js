@@ -309,7 +309,6 @@ head.querySelector('.avatar').innerText=mode?'КО':'ОШ'
 head.querySelectorAll('.switch button').forEach((b,i)=>b.onclick=()=>setScope(i,learner))
 
 head.querySelector('.avatar').insertAdjacentHTML('beforebegin',backBtn)
-if(!org)nav.insertAdjacentHTML('afterbegin',audienceSelect())
 if(org)head.querySelector('.switch').hidden=true
 if(!org){
 nav.insertAdjacentHTML('afterbegin',button(icon(13)+'От AI-методолога '+(newCount()?'<span class=badge>'+newCount()+'</span>':''),'go(10)',page===10?'active':''))
