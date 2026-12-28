@@ -38,14 +38,23 @@ function inlineStats(b){
 }
 const fullAI=e=>when(e)+(e.endTime?"–"+esc(e.endTime):"")+' · '+meetingPlace(e.place)
 const aiInfo=e=>`<strong>${esc(e.title)}</strong><small>${esc(e.type)} · ${fullAI(e)}</small>`
+const diagnosticRoutes={'ai-diagnostics':-1,'ai-dashboard':-1,'ai-facilities':1,'ai-staff':2,'ai-knowledge':3,'ai-college-events':0}
+function diagnosticPage(){
+const n=diagnosticRoutes[location.hash.slice(1)]??-1
+return mode?(n===0?0:-1):(n===0?-1:n)
+}
 function expert(){
 document.body.classList.toggle('aiDiagnostic',aiPage===5)
 if(aiPage===-1){aiSections();return}
 frame(0)
 const menuLink='<a class="aiBack" href="#ai">'+icon(7)+'Меню AI-методолога</a>'
 if(aiPage===5){
-side.innerHTML=''
-head.innerHTML='<div class=brand>'+brandMark+'</div>'+menuLink+backBtn
+const current=diagnosticPage()
+const entries=[[-1,'ai-diagnostics','Дашборд',0],...(mode?[[0,'ai-college-events','Мероприятия',2]]:[[1,'ai-facilities','Оснащение школ',5],[2,'ai-staff','Педсостав',1],[3,'ai-knowledge','Карта педагогических знаний',13]])]
+side.innerHTML=`<div class=brand>${brandMark}</div><nav class=diagMenu aria-label="Диагностика"><div class=label>Диагностика · ${mode?'ТиПО':'ОШ'}</div>${entries.map(([id,path,title,img])=>`<a href="#${path}" ${current===id?'aria-current="page"':''} onclick="side.classList.remove('open')">${icon(img)}${title}</a>`).join('')}${mode?'':'<button disabled>'+icon(4)+'<span>Мониторинг обучающихся<small>В разработке</small></span></button>'}</nav><div class=foot>Деморежим<small>Данные сохраняются в этом браузере</small></div>`
+head.innerHTML=`<button class=plain id=menu aria-label="Открыть меню диагностики" onclick="side.classList.toggle('open')">${icon(9)} Меню</button>${menuLink}${backBtn}`
+document.title=entries.find(e=>e[0]===current)[2]+' · Диагностика · BilimAI'
+if(current===-1){methodDash.show();return}
 insights.show(true);return
 }
 if(aiPage===4)guidelines()

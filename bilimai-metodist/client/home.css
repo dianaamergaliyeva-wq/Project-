@@ -98,8 +98,16 @@ header:has(.extraCreate){height:auto;min-height:76px;flex-wrap:wrap;padding-bloc
 .aiSections .enter svg,.aiBack svg{height:19px;width:19px}
 .aiBack{display:inline-flex;align-items:center;gap:6px;font-size:15px;color:#2d51bd;font-weight:600;text-decoration:none;margin-right:auto}
 .aiBack:hover{text-decoration:underline}
-.aiDiagnostic>aside{display:none}
-.aiDiagnostic>main{margin-left:0}
+.diagMenu a,.diagMenu button{display:flex;align-items:center;gap:11px;padding:13px 10px;margin:4px 0;border-radius:10px;color:#435370;text-decoration:none;font-size:15px;line-height:1.4}
+.diagMenu a:hover,.diagMenu a[aria-current=page]{background:#edf1ff;color:#284fd6}
+.diagMenu a[aria-current=page]{font-weight:700}
+.diagMenu button:disabled{cursor:default;color:#63728a;background:none}
+.diagMenu button small{display:block;width:fit-content;background:#fff1cd;color:#835600;padding:3px 8px;border-radius:12px;font-size:12px;margin-top:6px}
+.analysisMenu{border-left:2px solid #dae3f9;margin-left:14px;padding-left:6px}
+.analysisMenu button{font-size:14px;padding:8px 6px}
+.aiDiagnostic header{flex-wrap:wrap;gap:10px}
+@media(max-width:1000px){.aiDiagnostic>aside.open{width:min(258px,85vw)}.aiDiagnostic #menu{color:#2749bb;font-weight:bold}.aiDiagnostic header{height:auto;padding-block:12px}}
+@media(max-width:560px){.aiDiagnostic .aiBack{order:3;width:100%}}
 .aiDiagnostic header .brand{margin:0 18px 0 0}
 .aiDiagnostic #app{max-width:1560px;margin:auto}
 #planInsights{min-width:0;padding:18px;border-radius:16px;background:#ecf1fc}
