@@ -48,7 +48,7 @@ const link=i=>`<button class=mdLink onclick="methodDash.detail(${i})"><small>${c
 const box=(title,body,side='')=>`<section class="box"><div class="between wrap"><h2>${title}</h2>${side}</div>${body}</section>`
 function highlights(strong){
 let list=strong?good:weak
-return box(strong?'Сильные стороны '+heading():'Требуют внимания',list.slice(0,expanded||strong?list.length:3).map(i=>`<button class="mdCard ${strong?'positive':''}" onclick="methodDash.detail(${i})"><b>${topics[i][0]}<span>${set.parts[i][strong?1:2]} из ${active.n} на ${strong?'высоком':'низком'} уровне</span></b><span>${topics[i][3]}</span><strong>›</strong></button>`).join('')+(!list.length?'<p>Нет компонентов по этому критерию.</p>':'')+(!strong&&list.length>3?button(expanded?'Свернуть':'Показать все','methodDash.toggle()'):''),'<small>Компонентов · '+list.length+'</small>')
+return box(strong?'Сильные стороны '+heading():'Требуют внимания',list.slice(0,expanded||strong?list.length:3).map(i=>`<button class="mdCard ${strong?'positive':''}" onclick="methodDash.detail(${i})"><b>${topics[i][0]}<span>${set.parts[i][strong?1:2]} из ${active.n} на ${strong?'высоком':'низком'} уровне</span></b><span>${topics[i][4]}</span><strong>›</strong></button>`).join('')+(!list.length?'<p>Нет компонентов по этому критерию.</p>':'')+(!strong&&list.length>3?button(expanded?'Свернуть':'Показать все','methodDash.toggle()'):''),'<small>Компонентов · '+list.length+'</small>')
 }
 function radar(){
 const point=(j,v)=>{let a=j*2*Math.PI/subset.length;return [150+v*Math.sin(a),150-v*Math.cos(a)]}
@@ -89,13 +89,13 @@ paint(`<small>${active.demo?'Демонстрационные данные · ':
 highlights(true)+highlights(false)+
 box('Результаты по компонентам','<small>Выберите компонент, чтобы увидеть распределение результатов и рекомендации.</small>'+subset.map(i=>`<div class=mdComponent>${link(i)}${bar(set.parts[i].slice(1))}<b>${set.parts[i][0]}%</b></div>`).join(''),legend())+
 box('Результаты по разделам и темам',sections().map(([t,v,b])=>`<div class=mdRow>${b?'<b>'+t+'</b>':'<span>　'+t+'</span>'}<span>${v}%　${badge(v)}</span></div>`).join(''))+
-`<div class=mdGrid><div>${box('Распределение результатов педагогов',select('Компонент',subset.map(i=>[i,code(i)+' · '+topics[i][0]]),focus,'focus')+distribution(focus))}${box('Сравнение с другим проведением',comparison())}</div><div>${box('Профиль компонентов',radar())}${box('План развития',weak.map((i,j)=>`<details ${j?'':'open'}><summary>${j+1}. ${topics[i][0]}</summary><p>${topics[i][4]}</p></details>`).join('')||'Нет приоритетных компонентов.')}</div></div>`)
+`<div class=mdGrid><div>${box('Распределение результатов педагогов',select('Компонент',subset.map(i=>[i,code(i)+' · '+topics[i][0]]),focus,'focus')+distribution(focus))}${box('Сравнение с другим проведением',comparison())}</div><div>${box('Профиль компонентов',radar())}${box('План развития',weak.map((i,j)=>`<details ${j?'':'open'}><summary>${j+1}. ${topics[i][0]}</summary><p>${topics[i][5]}</p></details>`).join('')||'Нет приоритетных компонентов.')}</div></div>`)
 }
 function dialog(title,body){
 dlg.innerHTML='<div class="between wrap"><h2>'+title+'</h2>'+button('Закрыть','dlg.close()')+'</div><div class="mdash">'+body+'</div>'
 if(!dlg.open)dlg.showModal()
 }
-function detail(i){dialog(code(i)+' · '+topics[i][0],'<h2>Результат · '+set.parts[i][0]+'%</h2>'+bar(set.parts[i].slice(1),true)+distribution(i)+'<p>'+topics[i][3]+'</p><h2>План развития</h2>'+topics[i][4])}
+function detail(i){dialog(code(i)+' · '+topics[i][0],'<h2>Результат · '+set.parts[i][0]+'%</h2>'+bar(set.parts[i].slice(1),true)+distribution(i)+'<p>'+topics[i][4]+'</p><h2>План развития</h2>'+topics[i][5])}
 function save(r){
 records.sort((a,b)=>b.date.localeCompare(a.date))
 localStorage.setItem(key(),JSON.stringify(records.filter(x=>!x.demo)))
@@ -121,7 +121,7 @@ return {parts:full.parts,score:mean(scores),levels:tally(scores)}
 }
 function download(){
 let a=[['Организация',orgs()[org]],['Домен',domains[domain]],[active.demo?'Демонстрационные данные':'Проведение',runName(active)],['Средний результат',set.score+'%'],['Участие',active.n,active.total],['Код','Компонент','Результат',...labels,'Приоритет','Рекомендация','План развития',...ids.slice(0,10).map(i=>i*10+'–'+(i+1)*10+'%')]]
-subset.forEach(i=>{let [v,h,l,b]=set.parts[i];a.push([code(i),topics[i][0],v+'%',h,active.n-h-l,l,good.includes(i)?'Сильная сторона':weak.includes(i)?'Требует внимания':'',...topics[i].slice(3),...b])})
+subset.forEach(i=>{let [v,h,l,b]=set.parts[i];a.push([code(i),topics[i][0],v+'%',h,active.n-h-l,l,good.includes(i)?'Сильная сторона':weak.includes(i)?'Требует внимания':'',...topics[i].slice(4),...b])})
 a.push([],['Раздел','Результат','Уровень'],...sections().map(([t,v])=>[t,v+'%',level(v)]))
 fileOut('Дашборд-'+active.date+'.csv',a.map(r=>r.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(';')).join('\r\n'))
 }
@@ -135,17 +135,18 @@ return {show,change,detail,create,enter,download,toggle(){expanded=!expanded;sho
 })()
 document.head.insertAdjacentHTML('beforeend',`<style>
 .mdash,.mdGrid>div{display:grid;gap:18px;min-width:0;grid-template-columns:minmax(0,1fr);align-content:start;font-size:14px;line-height:1.55}
-dialog .mdash{margin-top:18px}.mdash h1,.mdash h2,.mdash p,.mdash small{margin:0}.mdash h2{font-size:18px}.mdash small,.mdLegend{color:#586782;font-size:13px;font-weight:400}.mdash .box{padding:21px;min-width:0}.mdash section>.between:first-child{margin-bottom:15px}
+dialog .mdash{margin-top:18px}.mdash h1,.mdash h2,.mdash p,.mdash small{margin:0}.mdash h2{font-size:18px}.mdash small,.mdLegend{color:#586782;font-size:13px;font-weight:400}.mdash .box{padding:21px;min-width:0;width:100%;max-width:none;margin:0;justify-self:stretch}.mdash section>.between:first-child{margin-bottom:15px}
 .mdFilters,.mdStats,.mdGrid,.mdComponent,.mdCard{display:grid;gap:16px;align-items:center;min-width:0}
 .mdFilters{grid-template-columns:1fr 1.6fr 1.5fr auto;align-items:end}.mdash label{display:grid;gap:5px;min-width:0;font-size:13px;font-weight:bold}.mdash :is(select,input,textarea){width:100%;font-weight:400}.mdFilters button{height:44px}
 .mdStats{grid-template-columns:1fr 1fr 1.55fr 1fr;font-size:13px}.mdStats>div+div{border-left:1px solid var(--line);padding-left:16px}.mdStats strong{display:block;font-size:29px}.mdStats>div:first-child strong{font-size:42px;line-height:1.3}.mdStats .between b{font-size:22px;color:#00805b}.mdStats .between+.between b,.mdash [role=alert]{color:#bb2934}
 .mdTag{font-size:12px;display:inline-block;padding:2px 8px;border-radius:5px}.md1{background:#fff6db;color:#885100}.md0{background:#ffeded;color:#a82a2a}.md2{background:#e1f6ef;color:#00664a}
 .mdBar,.mdLegend,.mdLegend span{display:flex;align-items:center}.mdBar{height:10px;border-radius:10px;overflow:hidden;margin:10px 0}.mdBar i{height:100%}.mdLegend{flex-wrap:wrap;gap:9px;font-size:12px}.mdLegend span{gap:4px}.mdLegend i{width:7px;height:7px;border-radius:50%}
-.mdCard{width:100%;grid-template-columns:32% 1fr auto;text-align:left;align-items:start;background:#fff2f0;border:none;border-left:3px solid #be5247;border-radius:0;padding:16px;margin-bottom:10px;line-height:1.55}.mdCard b span{display:block;color:#b12832;font-size:13px}.mdCard.positive{background:#edf7f3;border-color:#098666}.mdCard.positive b span{color:#007758}.mdCard:hover{box-shadow:inset 0 0 0 1px #90a8ef}
+.mdCard{width:100%;grid-template-columns:minmax(0,32fr) minmax(0,63fr) auto;overflow-wrap:anywhere;text-align:left;align-items:start;background:#fff2f0;border:none;border-left:3px solid #be5247;border-radius:0;padding:16px;margin-bottom:10px;line-height:1.55}.mdCard>*{min-width:0}.mdCard b span{display:block;color:#b12832;font-size:13px}.mdCard.positive{background:#edf7f3;border-color:#098666}.mdCard.positive b span{color:#007758}.mdCard:hover{box-shadow:inset 0 0 0 1px #90a8ef}
 .mdComponent{grid-template-columns:42% 1fr 48px}.mdComponent b{text-align:right}.mdComponent,.mdRow,.mdash details{padding:12px 0;border-top:1px solid var(--line)}.mdRow{display:flex;justify-content:space-between;gap:10px}.mdRow>:last-child{white-space:nowrap}.mdLink{padding:0;border:0;background:none;display:inline-flex;text-align:left;text-decoration:underline;text-underline-offset:3px;line-height:1.5}
 .mdGrid{grid-template-columns:1.45fr 1fr;align-items:start}.mdash summary{cursor:pointer;font-weight:bold}.mdash details p{margin-top:12px}.mdRadar{width:100%;height:auto;max-height:350px;display:block}.mdHist{height:185px;display:flex;background:repeating-linear-gradient(0deg,#e6eaf1 0 1px,transparent 1px 25%);margin:18px 0 52px}.mdHist>div{position:relative;width:10%;display:flex;align-items:center;justify-content:flex-end;flex-direction:column}.mdHist i{width:60%;background:#859abd;border-radius:4px 4px 0 0}.mdHist span{position:absolute;top:105%;font-size:10px;transform:rotate(-35deg);white-space:nowrap}
 @media(max-width:1240px){.mdStats,.mdFilters{grid-template-columns:1fr 1fr}.mdStats>div:nth-child(3){border:0;padding:0}}
 @media(max-width:990px){.mdGrid{grid-template-columns:100%}}
+@media(max-width:780px){.mdCard{grid-template-columns:100%;gap:9px}.mdCard strong{display:none}}
 @media(max-width:650px){.mdFilters,.mdCard,.mdStats{grid-template-columns:100%;gap:9px}.mdCard strong{display:none}.mdStats>div+div{border:0;padding:0}.mdComponent{grid-template-columns:1fr auto;gap:2px}.mdLink{grid-column:1/-1}.mdash .box{padding:13px}.mdRow{flex-wrap:wrap}.mdHist span{transform:rotate(-60deg);top:110%}.mdHist{margin-bottom:66px}}
 </style>`)
 
