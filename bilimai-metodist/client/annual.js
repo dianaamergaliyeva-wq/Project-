@@ -60,18 +60,35 @@ function aiMenu(){
  const glyph=i=>'<span class="navSymbol" aria-hidden="true">'+(shapes[i]?icon(0).replace(paths[0],shapes[i]):icon(i))+'</span>'
  const links=(list,selected)=>list.map(([id,path,title,img])=>`<a href="#${cabinetPath(path)}" ${selected&&current===id?'aria-current="page"':''}>${glyph(img)}<span>${title}</span></a>`).join('')
  const pending=mode?'':`<button type="button" disabled>${glyph(4)}<span>Мониторинг обучающихся<small>В разработке</small></span></button>`
+ const group=(key,title,items,expanded=false,pinned='')=>`
+ <div role=group aria-labelledby="${key}Label">
+  <button class="groupToggle" type="button" id="${key}Label" aria-expanded="${expanded}" aria-controls="${key}Links">${title}</button>
+  ${pinned}<div id="${key}Links" ${expanded?'':'hidden'}>${items}</div>
+ </div>`
  side.innerHTML=`<div class="between aiBrand"><div class=brand>${brandMark}</div><button class=plain id=aiHide aria-label="Закрыть меню">${glyph(10)}</button></div>
  <nav class="diagMenu aiNav" aria-label="Разделы кабинета">
- <div role=group aria-labelledby="diagnosticLabel"><div class=label id=diagnosticLabel>Диагностика · ${mode?'ТиПО':'ОШ'}</div>${links(diagnostics,diagnosis)}${pending}</div>
- <div role=group aria-labelledby="planningLabel"><div class=label id=planningLabel>Планирование и документация</div>${links(planning,!diagnosis)}</div>
- ${method?'<div role=group aria-label="Работа с организациями"><div class=label>Работа с организациями</div><a href="#methodist-apps">'+glyph(3)+'<span>Заявки</span></a></div>':''}
+ ${group('diagnostic','Диагностика · '+(mode?'ТиПО':'ОШ'),links(diagnostics.slice(1),diagnosis)+pending,diagnosis&&current!==-1,links(diagnostics.slice(0,1),diagnosis))}
+ ${group('planning','Планирование и документация',links(planning,!diagnosis),!diagnosis)}
+ ${method?group('organizations','Работа с организациями','<a href="#methodist-apps">'+glyph(3)+'<span>Заявки</span></a>'):''}
  </nav><div class=foot>Деморежим<small>Данные сохраняются в этом браузере</small></div>`
+ side.querySelectorAll('.groupToggle').forEach(control=>{
+  const list=side.querySelector('#'+control.getAttribute('aria-controls'))
+  control.onclick=()=>{
+   list.hidden=!list.hidden
+   control.setAttribute('aria-expanded',String(!list.hidden))
+  }
+ })
  head.innerHTML=`<button class=plain id=menu aria-expanded="false" aria-controls="side">${glyph(9)} Меню</button><strong class=aiRole>${role}</strong>${diagnosis?'':audienceSelect()}${backBtn}`
  const toggle=head.querySelector('#menu')
  const panel=on=>{
   side.classList.toggle('open',on)
   toggle.setAttribute('aria-expanded',String(on))
-  if(on)side.querySelector('[aria-current]').focus()
+  if(on){
+   const active=side.querySelector('[aria-current]')
+   const folded=active.closest?.('[hidden]')
+   const target=folded?side.querySelector('[aria-controls="'+folded.id+'"]'):active
+   target.focus()
+  }
   else toggle.focus()
  }
  toggle.onclick=()=>panel(true)
