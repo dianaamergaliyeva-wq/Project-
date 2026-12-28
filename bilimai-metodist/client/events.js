@@ -290,7 +290,7 @@ const stages=['Документы','Приглашения','Заявки','Ре
 const msgs=()=>eligible().filter(x=>x.flow?.invites.some(i=>i.org===school)).sort((a,b)=>b.flow.invites.find(i=>i.org===school).stamp-a.flow.invites.find(i=>i.org===school).stamp)
 const unread=()=>schoolMail().filter(({m})=>!m.read.includes(school)).length+msgs().filter(x=>!x.flow.invites.find(i=>i.org===school).read).length
 function openFlow(id,k=0){flowId=id||eligible().find(x=>x.flow?.apps.some(a=>!a.status))?.id||0;step=k;go(6)}
-function orgView(n=school){correcting='';school=n;opened=0;inboxTab=0;go(7)}
+function orgView(n=school){journalDay='';correcting='';school=n;opened=0;inboxTab=0;go(7)}
 function redraw(t=''){hint=t;render()}
 function eventNav(){
 let org=page===7;frame(org?2:1)
@@ -381,12 +381,52 @@ function makeSchoolEvent(info,key,message){
  f.invites=[{org:school,read:true,stamp:Date.now(),message,deadline:f.deadline,place:f.place,docs:{...f.docs}}]
  return x
 }
-function bcScreen(){
- const x=bcChoices()[0]
- return `<div class="bcScreen"><img alt="Экран расписания BilimClass, демонстрационный фон" src="bilimclass-schedule.webp" width="2047" height="727">
- <div class="bcInvite"><div><small>${x?.bcKey?.startsWith('example-')?'Демопример · ':''}Приглашение от методиста</small><strong>${x?esc(x.title):'Нет открытых мероприятий'}</strong>${x?'<span>'+esc(x.type)+' · '+when(x)+'</span>':''}</div><button type="button" ${x?'':'disabled'} onclick="bcApply()">Подать заявку на участие</button></div></div>`
+let journalDay=''
+function journalOpen(tab=0){
+ inboxTab=tab;opened=0;correcting='';render()
 }
-function bcApply(){
+function journalSelect(day){
+ if(!day)return
+ journalDay=day
+ document.getElementById('journalDates').innerHTML=bcScreen()
+}
+function journalShift(day,n){
+ const d=date(day);d.setDate(d.getDate()+n)
+ return [d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].join('-')
+}
+function bcScreen(){
+ const choices=bcChoices()
+ const items=choices.map((x,i)=>({x,i}))
+ for(const x of msgs())if(!choices.includes(x))items.push({x,i:-1})
+ items.sort((a,b)=>(a.x.date+a.x.time).localeCompare(b.x.date+b.x.time))
+ const first=items.find(a=>a.i>=0)?.x.date||items.at(-1)?.x.date||'2026-12-23'
+ const day=journalDay||first,start=journalShift(day,-((date(day).getDay()+6)%7))
+ const days=Array.from({length:7},(_,j)=>{
+  const d=journalShift(start,j),n=items.filter(a=>a.x.date===d).length
+  return '<button type=button aria-pressed="'+(day===d)+'" aria-label="'+short(d)+', мероприятий — '+n+'" onclick="journalSelect(\''+d+'\')"><span>'+fmt(d,{weekday:'short'})+'</span><b>'+date(d).getDate()+'</b><i '+(n?'class=hasEvents':'')+'></i></button>'
+ }).join('')
+ const cards=items.filter(a=>a.x.date===day).map(({x,i})=>{
+ const apply=i>=0?button('Подать заявку на участие','bcApply('+i+')'):button('Открыть приглашение','readMsg('+x.id+')')
+ return '<div class=bcInvite><div><small>'+(x.bcKey?.startsWith('example-')?'Демопример · ':'')+(i>=0?'Приглашение от методиста':'Приём заявок завершён')+'</small><strong>'+esc(x.title)+'</strong><span>'+esc(x.type)+' · '+esc(when(x))+'</span></div>'+apply+'</div>'
+ }).join('')
+ return `<div class="between journalTools"><h2>Календарь мероприятий</h2><div class=flex>
+ <button type=button aria-label="Предыдущая неделя" onclick="journalSelect('${journalShift(day,-7)}')">‹</button>
+ <input type=date aria-label="Дата мероприятия" value="${day}" onchange="journalSelect(this.value)">
+ <button type=button aria-label="Следующая неделя" onclick="journalSelect('${journalShift(day,7)}')">›</button></div></div>
+ <div class=journalWeek>${days}</div>
+ <div class=journalDay aria-live=polite><b>${fmt(day,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</b>
+ ${cards||'<div class=box>На эту дату мероприятий нет. '+(items.length?button('К мероприятию · '+short(first),"journalSelect('"+first+"')"):'')+'</div>'}</div>`
+}
+function journalLayout(content,calendar){
+ const img='<img alt="" src="bilimclass-schedule.webp" width="2047" height="727">'
+ const link=(t,i)=>'<button type=button '+((calendar&&i===0||!calendar&&(inboxTab||3)===i)?'aria-current="page"':'')+' onclick="journalOpen('+i+')">'+t+'</button>'
+ return `<div class=bcScreen><div class=journalSide><div class=journalLogo>${img}</div>
+ <nav aria-label="Меню журнала">${link(icon(2)+'<span>Календарь мероприятий</span>',0)}
+ <details ${calendar?'':'open'}><summary>Моё участие</summary>${link('Приглашения',3)}${link('Заявки',1)}${link('Документы',2)}</details></nav>
+ <div class=journalRest>${img}</div></div>
+ <div class=journalMain><div class=journalBanner>${img}</div><div class=journalContent>${calendar?'<div id=journalDates>'+bcScreen()+'</div>':content}</div></div></div>`
+}
+function bcApply(index=0){
  const choices=bcChoices()
  if(!choices.length)return
  correcting=''
@@ -406,6 +446,7 @@ function bcApply(){
   for(const k of ['person','job','email'])if(old.has(k))form.elements[k].value=old.get(k)
   form.querySelector('#err').textContent=''
  }
+ select.selectedIndex=index
  select.onchange()
  form.onsubmit=ev=>applyOrg(ev,x)
  dlg.showModal();dlg.scrollTop=0
@@ -413,16 +454,23 @@ function bcApply(){
 
 function organization(){
 let list=msgs(),x=list.find(x=>x.id===opened)
-let top=`<div class=between><div><h1>Кабинет заместителя директора</h1><small>Демонстрационные данные · 23 декабря 2026 г.</small></div><select aria-label="Организация" onchange="orgView(+this.value)">${opts(orgs(),orgs()[school])}</select></div><div class=flex>${button('Уведомления ('+unread()+')','orgView()',!inboxTab?'primary':'')}${button('Мои заявки','inboxTab=1;opened=0;render()',inboxTab===1?'primary':'')}${button('Мои документы','inboxTab=2;opened=0;render()',inboxTab===2?'primary':'')}</div>${hint?`<div class=info role=status>${esc(hint)}</div>`:''}`
-if(!mode&&!inboxTab&&!x)top+=bcScreen()
+let top=`<div class=between><div><h1>Кабинет заместителя директора</h1><small>Демонстрационные данные · 23 декабря 2026 г.</small></div><select aria-label="Организация" onchange="orgView(+this.value)">${opts(orgs(),orgs()[school])}</select></div>${mode?`<div class=flex>${button('Уведомления ('+unread()+')','orgView()',!inboxTab?'primary':'')}${button('Мои заявки','inboxTab=1;opened=0;render()',inboxTab===1?'primary':'')}${button('Мои документы','inboxTab=2;opened=0;render()',inboxTab===2?'primary':'')}</div>`:''}${hint?`<div class=info role=status>${esc(hint)}</div>`:''}`
+if(!mode){
+ const calendar=!inboxTab&&!x
+ return top+journalLayout(calendar?'':journalBody(list,x,inboxTab===3?0:inboxTab),calendar)
+}
+return top+journalBody(list,x,inboxTab)
+}
+function journalBody(list,x,inboxTab){
+const top=''
 if(inboxTab===2)return top+myDocs(list)
 if(!x){
 let cards=list.map(x=>{let f=x.flow,i=f.invites.find(b=>b.org===school),a=f.apps.filter(b=>b.org===school)
 if(inboxTab&&!a.length)return ''
 return `<div class=box><div class=between>${labelTag(x.type)}${!i.read?labelTag('Новое','good'):''}</div><h2 style="margin:12px 0 4px">${esc(x.title)}</h2><p class=muted>${when(x)} · ${esc(i.place)}</p>${inboxTab?'':`<div class=info>${lines(i.message)}</div>`}${a.map(b=>`<div class="between item">${esc(b.person)} ${statusOf(b)}</div>`).join('')}<div class=between style="margin-top:16px"><small>Заявки до ${fmt(i.deadline)}</small>${button(inboxTab?'Посмотреть заявку':'Открыть приглашение',`readMsg(${x.id})`,'primary')}</div></div>`}).join('')
 if(!inboxTab)cards=schoolMail().map(({m})=>mailItem(m)).join("")+cards
-if(!mode&&!inboxTab&&!cards)return top
-return top+(cards||`<div class=box><h2>${inboxTab?'Пока нет заявок':'Пока нет приглашений'}</h2><p class=muted>${inboxTab?'Откройте приглашение в уведомлениях и заполните форму.':'В демо можно отправить приглашение этой организации от имени методиста.'}</p>${button(inboxTab?'К уведомлениям':'Перейти к приглашениям',inboxTab?'orgView()':'openFlow(flowId,1)')}</div>`)
+
+return top+(cards||`<div class=box><h2>${inboxTab?'Пока нет заявок':'Пока нет приглашений'}</h2><p class=muted>${inboxTab?'Откройте приглашение в уведомлениях и заполните форму.':'В демо можно отправить приглашение этой организации от имени методиста.'}</p>${button(inboxTab?'К уведомлениям':'Перейти к приглашениям',inboxTab?(mode?'orgView()':'journalOpen(3)'):'openFlow(flowId,1)')}</div>`)
 }
 let f=x.flow,g=route(x),i=f.invites.find(b=>b.org===school),a=f.apps.filter(b=>b.org===school)
 return top+`<div class=box><h2>${esc(x.title)}</h2><p class=muted>${x.type} · ${when(x)} · ${esc(i.place)}<br>Отправитель — ${esc(x.owner)} · Заявки до ${fmt(i.deadline)}</p><p class=info>${lines(i.message)}</p>
