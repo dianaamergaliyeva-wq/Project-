@@ -17,7 +17,7 @@ const b=document.createElement('button');b.type='button';b.textContent='Копи
 b.onclick=()=>{if(f.reportValidity())copy({...e,...Object.fromEntries(new FormData(f))},b)}
 f.querySelector('.actions').append(b)}
 function message(e){
-return ['Уважаемые коллеги!', 'Приглашаем вас на мероприятие «'+e.title+'».',e.type+' · '+e.level+' · '+format(e),'Дата и время — '+e.date.split('-').reverse().join('.')+', '+e.time+(e.endTime?'–'+e.endTime:'')+' (время Астаны)',(format(e)==='Онлайн'?'Подключение':'Место проведения')+' — '+e.place,e.description?.trim(),e.qrKey?'Регистрация — '+location.origin+'/?join='+e.qrKey+' (нужен доступ к демо)':'','Ответственный — '+e.owner].filter(Boolean).join('\n')}
+return ['Уважаемые коллеги!', 'Приглашаем вас на мероприятие «'+e.title+'».',e.type+' · '+e.level+' · '+format(e),'Дата и время — '+e.date.split('-').reverse().join('.')+', '+e.time+(e.endTime?'–'+e.endTime:'')+' (время Астаны)',(format(e)==='Онлайн'?'Подключение':'Место проведения')+' — '+e.place,e.description?.trim(),e.qrKey?'Регистрация — '+checkin.roomURL(e):'','Ответственный — '+e.owner].filter(Boolean).join('\n')}
 async function copy(e,b){
 const s=message(e)
 try{await navigator.clipboard.writeText(s);b.textContent='Скопировано ✓';setTimeout(()=>b.textContent='Копировать приглашение',2200)}

@@ -209,7 +209,7 @@ else if(/слушател/i.test(message))t+=' в качестве слушат�
 if(/благодар|тепл|тёпл/i.test(message))t+='. Благодарим за вклад в обмен опытом'
 $('certText').value=t+'.';report('aiReply','Использован готовый шаблон. Текст можно изменить ниже.')}
 $('certLayout').value='full';draw()}
-function open(id){
+function open(id,registered){
 const e=findAI(id)||{}
 people=[];model=null;art?.close?.();art=null
 modal.innerHTML=`<div class="between certHead"><h2>Генератор сертификатов</h2><button id=certClose>Закрыть</button></div>
@@ -243,7 +243,7 @@ modal.innerHTML=`<div class="between certHead"><h2>Генератор серти
 <div class=certMsg role=status id=pdfMsg></div><small>Для выгрузки добавьте имена. В режиме полного текста укажите название мероприятия. Файлы обрабатываются в браузере.</small></div></div></div>`
 $('certClose').onclick=()=>{if(!working)modal.close()};modal.oncancel=event=>{if(working)event.preventDefault()}
 $('certSource').onchange=()=>{const x=findAI(+$('certSource').value)||{};$('certType').value=x.type||'Мероприятие';$('certEvent').value=x.title||'';$('certDate').value=x.date||todayAI;$('fromQR').hidden=!x.qrKey;$('certNames').value='';report('listMsg','Добавьте список для выбранного мероприятия.');setPeople()}
-$('fromQR').onclick=async()=>{let x=findAI(+$('certSource').value);try{const r=await fetch('/attendance/list',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:x.qrKey})}),data=await r.json();if(!r.ok)throw Error(data.error)
+$('fromQR').onclick=async()=>{let x=findAI(+$('certSource').value);try{const data=await checkin.list(x.qrKey)
 if(x.id!==+$('certSource').value)return
 $('certNames').value=data.rows.map(p=>p.person+'\t'+p.org).join('\n');report('listMsg','По данным QR-регистрации · '+data.rows.length);setPeople()}catch{report('listMsg','Не удалось получить список. Загрузите файл или проверьте доступ организатора.',true)}}
 for(let [id,fn] of [['art',background],['list',roster]]){
@@ -253,9 +253,10 @@ participantButtons();$('certNames').oninput=setPeople
 for(const id of ['certEvent','certWho','certDate','certLayout','certOffset','certSize','certColor','certText','certIssuer'])$(id).oninput=()=>draw()
 modal.querySelectorAll('[data-tip]').forEach(b=>b.onclick=()=>{$('aiRequest').value=b.dataset.tip;suggest()})
 $('aiGenerate').onclick=suggest;$('pdfNow').onclick=()=>generate('one');$('pdfAll').onclick=()=>generate('all');$('zipAll').onclick=()=>generate('zip')
+if(registered){$('certNames').value=registered.map(p=>p.person+'\t'+p.org).join('\n');report('listMsg','По данным QR-регистрации · '+registered.length)}
 setPeople();modal.showModal();modal.scrollTop=0
 ;(async()=>{try{let config={expectedInputs:[{type:'text',languages:['ru']}],expectedOutputs:[{type:'text',languages:['ru']}]};if(window.LanguageModel&&await LanguageModel.availability(config)==='available')model=config}catch{}
 $('aiStatus').textContent=model?'Используется локальная модель браузера.':'Локальная модель недоступна. Работают готовые формулировки для слушателя, докладчика и организатора.'})()
 }
-return {open}
+return {open,workbook}
 })()

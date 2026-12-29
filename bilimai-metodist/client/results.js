@@ -49,9 +49,7 @@ const host=document.getElementById('planInsights')||app
 const list=collect(true).filter(r=>r.e.qrKey)
 if(!list.length)return
 Promise.allSettled(list.map(async r=>{
-let response=await fetch('/attendance/list',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:r.e.qrKey})})
-if(!response.ok)throw Error()
-let data=await response.json();if(token===request)qr.set(r.e.qrKey,data.rows)
+let data=await checkin.list(r.e.qrKey);if(token===request)qr.set(r.e.qrKey,data.rows)
 })).then(result=>{if(token===request&&page===8&&host.isConnected&&(aiPage===5&&diagnosticPage()>=0||aiPage===0&&host!==app)){paint();if(document.getElementById("resultNote")&&result.some(r=>r.status==='rejected'))document.getElementById('resultNote').textContent+=' Часть QR-списков недоступна.'}})
 }}
 function paint(){
