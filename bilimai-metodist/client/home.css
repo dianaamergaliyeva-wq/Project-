@@ -254,3 +254,15 @@ header .audienceSelect span{color:#52647f}
 .registryScroll tr:hover{background:#f7f9ff}
 @media(max-width:1150px){#registryForm{grid-template-columns:repeat(2,minmax(0,1fr))}#registryForm button{justify-self:start}}
 @media(max-width:600px){#registryForm{grid-template-columns:1fr}}
+
+.aiGrid .planControls .tabs{flex:1 1 610px;overflow:visible}
+.aiGrid .planControls select{margin-left:auto}
+.bookmarkRow{display:grid;grid-template-columns:minmax(0,1fr) 42px;align-items:start;gap:6px;border-bottom:1px solid var(--line)}
+.bookmarkRow:last-child,.national .bookmarkRow button.planEvent{border-bottom:0}
+.national .bookmarkRow .planMark{height:40px;width:40px;padding:9px;display:grid;place-items:center;margin-top:8px;background:transparent;border:0;color:#65748b;border-radius:9px}
+.national .bookmarkRow .planMark:hover,.national .bookmarkRow .planMark[aria-pressed=true]{background:#edf1ff;color:#3158dc}
+.planMark svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.planMark[aria-pressed=true] svg{fill:currentColor}
+.planMark:focus-visible{outline:2px solid #345aec}
+.planNotice{display:inline-block;background:#fff5db;color:#805100;padding:4px 9px;border-radius:6px;font-size:13px;margin:0 0 12px}
+.planNotice.late{background:#fff0ee;color:#a13626}

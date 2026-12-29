@@ -318,20 +318,52 @@ function planRange(day,period=planPeriod){
  }else if(period==='all')return null
  return {start,end}
 }
+const planTabs=[[0,'Все'],[5,'Требуют внимания'],[2,'Сегодня'],[6,'На этой неделе'],[4,'Просроченные'],[7,'Избранные'],[3,'Проведено']]
+function bookmarkKey(id){return scopeKey(cabinetPath('ai-favorite-')+id)}
+function toggleBookmark(id){
+ const key=bookmarkKey(id)
+ try{
+  if(localStorage.getItem(key))localStorage.removeItem(key)
+  else localStorage.setItem(key,'1')
+ }catch{alert('Не удалось сохранить закладку в браузере.');return}
+ render()
+ const target=document.getElementById('bookmark-'+id)||document.getElementById('planTab-7')
+ target?.focus({preventScroll:true})
+}
+function planWarning(e){
+ const state=planTools.bucket(e)
+ if(state===4)return 'Дата прошла · Уточните статус'
+ if(state===3)return e.report?'':'Нет отчёта'
+ const days=(Date.parse(e.date)-Date.parse(todayAI))/86400000
+ return days>=0&&days<=7&&!e.messages?.length?'До мероприятия не более 7 дней · Нет рассылки':''
+}
+function planMatches(e,filter){
+ if(filter===0)return true
+ if(filter===2)return e.date===todayAI
+ if(filter===5)return !!planWarning(e)
+ if(filter===6){const week=planRange(todayAI,'week');return e.date>=week.start&&e.date<=week.end}
+ if(filter===7)return !!localStorage.getItem(bookmarkKey(e.id))
+ return planTools.bucket(e)===filter
+}
+function bookmarkedRow(e){
+ const active=!!localStorage.getItem(bookmarkKey(e.id)),warning=planWarning(e)
+ const label=active?'Убрать из избранного':'Добавить в избранное'
+ return `<div class=bookmarkRow><div>${aiRow(e)}${warning?'<span class="planNotice '+(planTools.bucket(e)===4?'late':'')+'">'+warning+'</span>':''}</div>
+ <button type=button class=planMark id="bookmark-${e.id}" aria-label="${label} · ${esc(e.title)}" title="${label}" aria-pressed="${active}" onclick="toggleBookmark(${e.id})"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button></div>`
+}
 function planDay(day){
- if(planFilter===2)planFilter=0
+ if(planFilter===2||planFilter===6)planFilter=0
  focusDay=day;render()
 }
 function planStatus(i){
- const wasToday=planFilter===2
+ if(planFilter===2||planFilter===6)planPeriod='all'
  planFilter=i
- if(i===2){focusDay=todayAI;planPeriod='day'}
- else if(wasToday)planPeriod='all'
+ if(i===2||i===6){focusDay=todayAI;planPeriod=i===2?'day':'week'}
  render()
 }
 function changePeriod(value){
  planPeriod=value
- if(planFilter===2)planFilter=0
+ if(planFilter===2||planFilter===6)planFilter=0
  render()
 }
 function periodControls(range,count){
@@ -351,14 +383,14 @@ function planDashboard(list){
 const minDay=mode?"2026-01-01":"2026-09-01"
 if(focusDay<minDay&&planFilter!==2)focusDay=minDay
 const completed=list.filter(e=>planTools.bucket(e)===3).length,percent=Math.round(100*completed/(list.length||1))
-if(planFilter===4&&!list.some(e=>planTools.bucket(e)===4))planFilter=0
 const range=planRange(focusDay)
-const subset=list.filter(e=>(!range||e.date>=range.start&&e.date<=range.end)&&(planFilter===0||(planFilter===2?e.date===todayAI:planTools.bucket(e)===planFilter)))
+const subset=list.filter(e=>(!range||e.date>=range.start&&e.date<=range.end)&&planMatches(e,planFilter))
 const controls=periodControls(range,subset.length)
 let p=focusDay.slice(0,7),first=date(p+'-01'),days=new Date(first.getFullYear(),first.getMonth()+1,0).getDate(),chosen=list.filter(e=>e.date===focusDay)
 return `${planTools.analytics(list)}${insights.summary(true)}<section id=planInsights hidden></section>
-<div class="grid aiGrid"><div class=box><h2>Мероприятия</h2><div class=planControls><div class="tabs flex">${['Все','Предстоящие','Сегодня','Проведено',...(list.some(e=>planTools.bucket(e)===4)?['Уточнить статус']:[])].map((v,i)=>button(v,'planStatus('+i+')',i===planFilter?'current':'')).join('')}</div>${controls.select}</div>${controls.bar}
-${subset.map(aiRow).join('')||'<p>По выбранным фильтрам мероприятий нет.</p>'}</div>
+<div class="grid aiGrid"><div class=box><h2>Мероприятия</h2><div class=planControls><div class="tabs flex" role=group aria-label="Фильтр мероприятий">${planTabs.map(([id,title])=>`<button type=button id="planTab-${id}" aria-pressed="${id===planFilter}" onclick="planStatus(${id})" class="${id===planFilter?'current':''}">${title}</button>`).join('')}</div>${controls.select}</div>${controls.bar}
+${planFilter===1?button('Предстоящие ×','planStatus(0)','attendBtn'):''}
+${subset.map(bookmarkedRow).join('')||(planFilter===7&&!list.some(e=>planMatches(e,7))?'<p class=muted>Чтобы добавить мероприятие в избранное, нажмите значок закладки справа от его названия.</p>':'<p>По выбранным фильтрам мероприятий нет.</p>')}</div>
 <div class=flow><div class=box><h2>Календарь</h2><div class=between><h3 style="text-transform:capitalize">${fmt(focusDay,{month:'long',year:'numeric'})}</h3><div class=flex>${[-1,1].map(n=>`<button class=plain aria-label="${n<0?'Предыдущий':'Следующий'} месяц" onclick="slideAI(${n})" ${(n<0?p===minDay.slice(0,7):p==='2027-08')?'disabled':''}>${icon(n<0?7:8)}</button>`).join('')}</div></div>
 <div class=cal>${'Пн Вт Ср Чт Пт Сб Вс'.split(' ').map(s=>'<small>'+s+'</small>').join('')}${'<i></i>'.repeat((first.getDay()+6)%7)}${Array.from({length:days},(_,i)=>{let d=p+'-'+pad(i+1);return button(i+1,"planDay('"+d+"')",'day '+(d===focusDay?'sel ':range&&d>=range.start&&d<=range.end?'inPeriod ':'')+(list.some(e=>e.date===d)?'dot':''))}).join('')}</div><hr><h3>${short(focusDay)}</h3>${chosen.map(e=>button('<b class=blue>'+e.time+'</b>'+esc(e.title),'editAI('+e.id+')','mini')).join('')||'<small>На этот день мероприятий нет</small>'}
 ${button(icon(6)+'Добавить на эту дату','editAI()','plain link addDay')}</div>
