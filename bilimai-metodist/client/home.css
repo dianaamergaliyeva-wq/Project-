@@ -139,3 +139,15 @@ header .audienceSelect span{color:#52647f}
 @media(max-width:1000px){aside.open:has(.aiNav){width:min(280px,90vw);padding:20px 14px;z-index:20}#aiHide{display:flex;width:40px;height:40px;justify-content:center}header:has(.aiRole) #menu{color:#234ac7;min-height:40px}}
 @media(max-width:760px){header .audienceSelect{order:4;flex:1 0 100%;justify-content:space-between}header .extraCreate{order:5}.aiRole{font-size:15px}header:has(.aiRole){gap:7px}}
 @media(max-width:420px){.aiRole{order:3;flex:1 0 100%}}
+
+.national button.planEvent{width:100%;display:flex;justify-content:space-between;align-items:center;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;text-align:left;padding:17px 10px;color:#1b2743;font:inherit;white-space:normal}
+.national button.planEvent:last-child{border-bottom:0}
+.national button.planEvent .grow{min-width:0;display:grid;gap:5px}
+.planEvent small{margin:0;font-weight:400}
+.national button.planEvent:hover,.national button.planEvent:focus-visible{background:#f3f6ff;color:#264bc5;border-radius:8px}
+.planEvent:focus-visible,.eventTools button:focus-visible{outline:3px solid #345aec;outline-offset:1px}
+.eventTools{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.eventTools .joinRoom{display:inline-flex;align-items:center;padding:8px 10px;border-radius:8px;background:#e6f6f2;color:#086d53}
+.eventTools button{background:#eef3ff;border:1px solid #dbe4fb;color:#2349bf;padding:10px 12px;justify-content:center;font-size:14px}
+.eventTools button:hover{background:#dfe9ff}
+@media(max-width:550px){.eventTools button{flex:1 1 44%;white-space:normal;padding:9px 5px;min-height:44px}}
