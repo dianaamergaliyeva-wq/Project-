@@ -71,7 +71,9 @@ function aiMenu(){
  ${group('diagnostic','Диагностика · '+(mode?'ТиПО':'ОШ'),links(diagnostics.slice(1),diagnosis)+pending,diagnosis&&current!==-1,links(diagnostics.slice(0,1),diagnosis))}
  ${group('planning','Планирование и документация',links(planning,!diagnosis),!diagnosis&&aiPage<6)}
  ${method?group('organizations','Работа с организациями','<a href="#methodist-apps">'+glyph(3)+'<span>Заявки</span></a>'):''}
- <div class=archiveNav>${links(archive,aiPage>=6)}</div>
+ <div class=archiveNav>${links(archive,aiPage>=6)}
+ ${mode?[['Аналитика',4],['Аттестация',12],['Курсы','book']].map(([title,img])=>`<button type="button" disabled>${glyph(img)}<span>${title}<small>В разработке</small></span></button>`).join(''):''}
+ </div>
  </nav><div class=foot>Деморежим<small>Данные сохраняются в этом браузере</small></div>`
  side.querySelectorAll('.groupToggle').forEach(control=>{
   const list=side.querySelector('#'+control.getAttribute('aria-controls'))
