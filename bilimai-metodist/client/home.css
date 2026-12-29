@@ -224,3 +224,16 @@ header .audienceSelect span{color:#52647f}
 .archiveView .scopeTabs{display:flex;gap:4px;padding:4px;background:#e7ebf7;border-radius:12px}
 .archiveView .scopeTabs button{background:transparent;border:none;padding:9px 18px}
 .archiveView .scopeTabs button[aria-pressed=true]{background:white;color:#274fc4;font-weight:700;box-shadow:0 1px 4px #18275015}
+
+.aiGrid .planControls{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:14px 0 4px}
+.aiGrid .planControls .tabs{flex:1 1 auto;min-width:0;margin:0;flex-wrap:wrap;gap:6px 14px}
+.aiGrid .planControls .tabs button{padding:9px 0}
+.aiGrid .planControls select{width:auto;min-width:158px;max-width:100%;margin:0;padding-block:9px;font-size:14px;color:#294abb}
+.periodBar,.periodBar>div{display:flex;align-items:center;gap:8px}
+.periodBar{flex-wrap:wrap;margin:10px 0;padding:6px 12px;border-radius:10px;background:#f2f5ff;color:#415575;font-size:14px;justify-content:space-between}
+.periodBar strong{color:#20355d;font-weight:600}
+.periodBar strong:first-letter{text-transform:uppercase}
+.periodBar button{padding:7px;min-height:34px}
+.periodBar button:disabled{opacity:.35}
+.aiGrid .cal .day.inPeriod{background:#eaf0ff;color:#2047b0}
+@media(max-width:640px){.aiGrid .planControls select{width:100%}.periodBar>div{justify-content:space-between;width:100%;gap:3px}.periodBar strong{font-size:13px}}

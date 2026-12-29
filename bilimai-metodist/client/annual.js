@@ -207,7 +207,7 @@ function eventTools(e){
  add(e.report?'Открыть отчёт':'Отчёт',reportAI)
  actions.before(tools)
 }
-function slideAI(n){let d=date(focusDay);d.setDate(1);d.setMonth(d.getMonth()+n);let v=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-01';if(v>=(mode?'2026-01-01':'2026-09-01')&&v<='2027-08-01'){focusDay=v;render()}}
+function slideAI(n){let d=date(focusDay);d.setDate(1);d.setMonth(d.getMonth()+n);let v=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-01';if(v>=(mode?'2026-01-01':'2026-09-01')&&v<='2027-08-01'){planDay(v)}}
 function dialogAI(title,html,action,submit){
 dlg.innerHTML=`<div class=between><h2>${title}</h2>${button('Закрыть','dlg.close()')}</div><form class=national>${html}<div class=actions><button class=primary>${action}</button></div></form>`
 dlg.querySelector('form').onsubmit=ev=>{ev.preventDefault();if(submit(new FormData(ev.target),ev.submitter)===false)return;saveAI();dlg.close();render()};dlg.showModal();dlg.scrollTop=0}
@@ -256,16 +256,65 @@ function reportAI(id){let e=findAI(id),r=e.report||{}
 dialogAI('Отчёт о мероприятии',`<p>${aiInfo(e)}</p><div class=fields><label>Участников<input type=number min=0 required name=count value="${esc(r.count)}"></label><label>Организаций<input type=number min=0 required name=schools value="${esc(r.schools)}"></label><label class=wide>Итоги мероприятия<textarea name=result required>${esc(r.result)}</textarea></label><label class=wide>Рекомендации и дальнейшие действия<textarea name=next>${esc(r.next)}</textarea></label></div>${orderStudio.actions(id,null)}${e.report?button('Скачать сохранённый отчёт','exportAI('+id+')'):''}`,'Сохранить отчёт',fd=>{e.report=Object.fromEntries(fd);e.statusAI="Проведено";aiPage=document.getElementById('eventSheet')?0:3})}
 function exportAI(id){let e=findAI(id),r=e.report;fileOut('Отчёт — '+e.title+'.txt',['Отчёт о мероприятии',e.title,e.type,when(e),e.place,'Ответственный — '+e.owner,'Участников — '+r.count,'Организаций — '+r.schools,'Итоги',r.result,'Рекомендации',r.next].join('\n'))}
 window.addEventListener('storage',ev=>{if(ev.key===scopeKey('bilimAnnual')&&ev.newValue){annual=readAnnual(ev.newValue);if(!dlg.open&&!document.getElementById('eventSheet')&&[8,10].includes(page))render()}})
+let planPeriod='all'
+function planRange(day,period=planPeriod){
+ const d=new Date(day+'T00:00:00Z'),year=d.getUTCFullYear(),month=d.getUTCMonth()
+ const iso=t=>new Date(t).toISOString().slice(0,10)
+ let start=day,end=day
+ if(period==='week'){
+  const monday=d.getTime()-((d.getUTCDay()+6)%7)*86400000
+  start=iso(monday);end=iso(monday+6*86400000)
+ }else if(period==='month'){
+  start=iso(Date.UTC(year,month,1));end=iso(Date.UTC(year,month+1,0))
+ }else if(period==='year'){
+  const y=year-Number(!mode&&month<8)
+  start=mode?y+'-01-01':y+'-09-01';end=mode?y+'-12-31':(y+1)+'-08-31'
+ }else if(period==='all')return null
+ return {start,end}
+}
+function planDay(day){
+ if(planFilter===2)planFilter=0
+ focusDay=day;render()
+}
+function planStatus(i){
+ const wasToday=planFilter===2
+ planFilter=i
+ if(i===2){focusDay=todayAI;planPeriod='day'}
+ else if(wasToday)planPeriod='all'
+ render()
+}
+function changePeriod(value){
+ planPeriod=value
+ if(planFilter===2)planFilter=0
+ render()
+}
+function periodControls(range,count){
+ const choices=[['all','Все периоды'],['day','День'],['week','Неделя'],['month','Месяц'],['year','Год']]
+ const select='<select id="planPeriod" aria-label="Период мероприятий" onchange="changePeriod(this.value)">'+choices.map(([v,t])=>'<option value="'+v+'" '+(v===planPeriod?'selected':'')+'>'+t+'</option>').join('')+'</select>'
+ if(!range)return {select,bar:''}
+ const {start,end}=range,lo=mode?'2026-01-01':'2026-09-01',hi='2027-08-31'
+ const label=planPeriod==='month'?fmt(start,{month:'long',year:'numeric'}):planPeriod==='year'?(mode?start.slice(0,4)+' год':start.slice(0,4)+'–'+end.slice(0,4)+' учебный год'):[...new Set([start,end])].map(x=>x.split('-').reverse().join('.')).join(' — ')
+ const step=n=>{
+  let v=new Date((n<0?start:end)+'T00:00:00Z').getTime()+n*86400000
+  const next=new Date(v).toISOString().slice(0,10)
+  return `<button class=plain aria-label="${n<0?'Предыдущий':'Следующий'} период" onclick="planDay('${next}')" ${next<lo||next>hi?'disabled':''}>${icon(n<0?7:8)}</button>`
+ }
+ return {select,bar:`<div class=periodBar><div>${step(-1)}<strong aria-live=polite>${label}</strong>${step(1)}</div><span>Мероприятий · ${count}</span><button class="plain link" onclick="changePeriod('all')">Сбросить период</button></div>`}
+}
 function planDashboard(list){
+const minDay=mode?"2026-01-01":"2026-09-01"
+if(focusDay<minDay&&planFilter!==2)focusDay=minDay
 const completed=list.filter(e=>planTools.bucket(e)===3).length,percent=Math.round(100*completed/(list.length||1))
 if(planFilter===4&&!list.some(e=>planTools.bucket(e)===4))planFilter=0
-const subset=list.filter(e=>planFilter===0||(planFilter===2?e.date===todayAI:planTools.bucket(e)===planFilter))
+const range=planRange(focusDay)
+const subset=list.filter(e=>(!range||e.date>=range.start&&e.date<=range.end)&&(planFilter===0||(planFilter===2?e.date===todayAI:planTools.bucket(e)===planFilter)))
+const controls=periodControls(range,subset.length)
 let p=focusDay.slice(0,7),first=date(p+'-01'),days=new Date(first.getFullYear(),first.getMonth()+1,0).getDate(),chosen=list.filter(e=>e.date===focusDay)
 return `${planTools.analytics(list)}${insights.summary(true)}<section id=planInsights hidden></section>
-<div class="grid aiGrid"><div class=box><h2>Мероприятия</h2><div class="tabs flex">${['Все','Предстоящие','Сегодня','Проведено',...(list.some(e=>planTools.bucket(e)===4)?['Уточнить статус']:[])].map((v,i)=>button(v,'planFilter='+i+';render()',i===planFilter?'current':'')).join('')}</div>
-${subset.map(aiRow).join('')||'<p>В этой категории пока нет мероприятий.</p>'}</div>
-<div class=flow><div class=box><h2>Календарь</h2><div class=between><h3 style="text-transform:capitalize">${fmt(focusDay,{month:'long',year:'numeric'})}</h3><div class=flex>${[-1,1].map(n=>`<button class=plain aria-label="${n<0?'Предыдущий':'Следующий'} месяц" onclick="slideAI(${n})" ${(n<0?p==='2026-09':p==='2027-08')?'disabled':''}>${icon(n<0?7:8)}</button>`).join('')}</div></div>
-<div class=cal>${'Пн Вт Ср Чт Пт Сб Вс'.split(' ').map(s=>'<small>'+s+'</small>').join('')}${'<i></i>'.repeat((first.getDay()+6)%7)}${Array.from({length:days},(_,i)=>{let d=p+'-'+pad(i+1);return button(i+1,"focusDay='"+d+"';render()",'day '+(d===focusDay?'sel ':'')+(list.some(e=>e.date===d)?'dot':''))}).join('')}</div><hr><h3>${short(focusDay)}</h3>${chosen.map(e=>button('<b class=blue>'+e.time+'</b>'+esc(e.title),'editAI('+e.id+')','mini')).join('')||'<small>На этот день мероприятий нет</small>'}
+<div class="grid aiGrid"><div class=box><h2>Мероприятия</h2><div class=planControls><div class="tabs flex">${['Все','Предстоящие','Сегодня','Проведено',...(list.some(e=>planTools.bucket(e)===4)?['Уточнить статус']:[])].map((v,i)=>button(v,'planStatus('+i+')',i===planFilter?'current':'')).join('')}</div>${controls.select}</div>${controls.bar}
+${subset.map(aiRow).join('')||'<p>По выбранным фильтрам мероприятий нет.</p>'}</div>
+<div class=flow><div class=box><h2>Календарь</h2><div class=between><h3 style="text-transform:capitalize">${fmt(focusDay,{month:'long',year:'numeric'})}</h3><div class=flex>${[-1,1].map(n=>`<button class=plain aria-label="${n<0?'Предыдущий':'Следующий'} месяц" onclick="slideAI(${n})" ${(n<0?p===minDay.slice(0,7):p==='2027-08')?'disabled':''}>${icon(n<0?7:8)}</button>`).join('')}</div></div>
+<div class=cal>${'Пн Вт Ср Чт Пт Сб Вс'.split(' ').map(s=>'<small>'+s+'</small>').join('')}${'<i></i>'.repeat((first.getDay()+6)%7)}${Array.from({length:days},(_,i)=>{let d=p+'-'+pad(i+1);return button(i+1,"planDay('"+d+"')",'day '+(d===focusDay?'sel ':range&&d>=range.start&&d<=range.end?'inPeriod ':'')+(list.some(e=>e.date===d)?'dot':''))}).join('')}</div><hr><h3>${short(focusDay)}</h3>${chosen.map(e=>button('<b class=blue>'+e.time+'</b>'+esc(e.title),'editAI('+e.id+')','mini')).join('')||'<small>На этот день мероприятий нет</small>'}
 ${button(icon(6)+'Добавить на эту дату','editAI()','plain link addDay')}</div>
 <div class=box><div class=between><h3>Выполнение плана</h3><b class=blue>${percent}%</b></div><div class=bar><div style="width:${percent}%"></div></div><small>Проведено мероприятий — ${completed} из ${list.length}</small></div></div></div>`
 }
