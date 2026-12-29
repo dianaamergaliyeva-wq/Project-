@@ -3,7 +3,7 @@ const aiTabs=['Годовой план','Конструктор документ
 const todayAI=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Almaty'})
 let planFilter=0,aiPage=0,focusDay=todayAI>='2026-09-01'&&todayAI<='2027-08-31'?todayAI:'2026-12-24',district=Number(localStorage.bilimRegion||0)
 const windowLearner=()=>learner
-function readAnnual(text){return JSON.parse(text,(key,value)=>key==='owner'&&value==='АИ-методолог'?'AI-методолог':value)}
+function readAnnual(text){return JSON.parse(text,(key,value)=>key==='owner'&&value==='АИ-методолог'?'AI-методолог':value).map(e=>e.id===4&&e.title==='Современные подходы к оцениванию'&&e.type==='Конференция'&&!e.seminarUpdated?{...e,type:'Семинар',seminarUpdated:true}:e)}
 function loadAnnual(learner=windowLearner()){
 const original=localStorage.getItem('bilimAnnual'+(mode?'-college':'')+(learner?'-learners':''))
 if(original)return readAnnual(original)
@@ -15,7 +15,7 @@ return [
 ['Цифровые инструменты в работе методиста','Вебинар','2026-12-23','Онлайн'],
 ['Практика применения ИИ на уроках','Семинар','2026-12-25','Астана'],
 ['Методическая поддержка школ','Круглый стол','2027-01-15','Онлайн'],
-['Современные подходы к оцениванию','Конференция','2026-12-10','Алматы']].map(([title,type,date,place],i)=>({id:i+1,title,type,date,place,time:'10:00',owner:'AI-методолог',level:'Республиканский',messages:[],report:i===3?{count:'86',schools:'34',result:'Подготовлены рекомендации по формативному оцениванию.',next:'Провести вебинар для методистов.'}:null}))
+['Современные подходы к оцениванию','Семинар','2026-12-10','Алматы']].map(([title,type,date,place],i)=>({id:i+1,title,type,date,place,time:'10:00',owner:'AI-методолог',level:'Республиканский',messages:[],report:i===3?{count:'86',schools:'34',result:'Подготовлены рекомендации по формативному оцениванию.',next:'Провести вебинар для методистов.'}:null}))
 }
 let annual=loadAnnual()
 const findAI=id=>annual.find(e=>e.id===id)
@@ -193,7 +193,7 @@ function eventPage(title,html,action,submit){
 function renderEvent(id){
 
 let e=findAI(id)||{id:Date.now(),date:focusDay,time:'10:00',owner:roles[isMethodCabinet()?1:0],level:'Республиканский',messages:[],type:learner?allowedTypes()[0]:'Семинар'}
-eventPage(id?'Карточка мероприятия':'Создать мероприятие',`<div class=fields>${audienceField(id?e.type:null)}<label class=wide>Название<input name=title required pattern=".*\\S.*" maxlength=180 value="${esc(e.title)}"></label><label>Тип<select name=type>${opts(allowedTypes(id?e.type:null),e.type)}</select></label><label>Уровень<select name=level>${opts(['Республиканский','Областной','Региональный','Городской','Районный','Международный'],e.level)}</select></label><label>Дата<input name=date type=date min=2026-09-01 max=2027-08-31 required value="${e.date}"></label>${fieldBox('Время','time',e.time,'time')}${planTools.fields(e)}${fieldBox('Место или ссылка','place',e.place)}${fieldBox('Ответственный','owner',e.owner)}<label class=wide>Программа или описание<textarea name=description>${esc(e.description)}</textarea></label></div>${e.messages.length?'<p>Об изменениях можно сообщить повторной рассылкой.</p>':''}`,id?'Сохранить в плане':'Создать мероприятие',(fd,submitter)=>{Object.assign(e,Object.fromEntries(fd));if(!id)annual.push(e);focusDay=e.date;aiPage=0;planFilter=0
+eventPage(id?'Карточка мероприятия':'Создать мероприятие',`<div class=fields>${audienceField(id?e.type:null)}<label class=wide>Название<input name=title required pattern=".*\\S.*" maxlength=180 value="${esc(e.title)}"></label><label>Тип<select name=type>${opts(allowedTypes(id?e.type:null),e.type)}</select></label><label>Уровень<select name=level>${opts(['Республиканский','Областной','Региональный','Городской','Районный','Международный'],e.level)}</select></label><label>Дата<input name=date type=date min=2026-09-01 max=2027-08-31 required value="${e.date}"></label>${fieldBox('Время','time',e.time,'time')}${planTools.fields(e)}${fieldBox('Место или ссылка','place',e.place)}${fieldBox('Ответственный','owner',e.owner)}<label class=wide>Программа или описание<textarea name=description>${esc(e.description)}</textarea></label></div>${e.messages.length?'<p>Об изменениях можно сообщить повторной рассылкой.</p>':''}`,id?'Сохранить в плане':'Создать мероприятие',(fd,submitter)=>{Object.assign(e,Object.fromEntries(fd));if(e.id===4)e.seminarUpdated=true;if(!id)annual.push(e);focusDay=e.date;aiPage=0;planFilter=0
 if(submitter?.id==='makeQR')queueMicrotask(()=>checkin.show(e.id))
 else if(e.qrKey)checkin.sync(e).catch(()=>alert('Изменения сохранены в плане. Откройте «QR-регистрация» для синхронизации.'))
 return e.id})

@@ -19,7 +19,16 @@ const presets={
 'Материалы для публикации сборника':['Автор и организация','Название и аннотация','Ссылка на рукопись']}
 const mainKinds=['Сертификат','Справка','Протокол','Отчёт','Пресс-релиз','Положение']
 const kinds=[...mainKinds,...Object.keys(presets).filter(k=>!mainKinds.includes(k))]
-const key=()=>scopeKey('bilim-template-v1'),read=()=>JSON.parse(localStorage.getItem(key())||'{}')
+const key=()=>scopeKey('bilim-template-v1'),read=()=>{
+ const db=JSON.parse(localStorage.getItem(key())||'{}')
+ if(typeof findAI!=='undefined'&&findAI(4)?.type==='Семинар'&&findAI(4)?.title==='Современные подходы к оцениванию'){
+  for(const k of ['Приказ','Письмо-приглашение','Программа','Справка','Протокол','Фото- и видеоотчёт','Сертификат']){
+   const d=db['2-4-'+k]
+   if(d&&!db['0-4-'+k])db['0-4-'+k]={...d,group:0,values:{...d.values,type:'Семинар'}}
+  }
+ }
+ return db
+}
 let docGroup,ev,kind,values,stored=true
 const q=s=>dialog.querySelector(s)
 const docKey=()=>docGroup+'-'+ev+'-'+kind
@@ -56,10 +65,35 @@ function initial(e,kind,docGroup){
  'Письмо-приглашение':['',e.title?'Приглашаем вас принять участие в мероприятии «'+e.title+'». '+description:v.b,''],
  'Сертификат':['',e.title?'За участие в мероприятии «'+e.title+'».':'','']
  }
+ if(e.type==='Семинар'&&e.title==='Современные подходы к оцениванию'){
+  drafts['Программа']=['Отработать формулировку критериев оценивания и обратной связи для ученика.',description||[e.time+' · Открытие семинара','Разбор примеров формативного оценивания','Практикум по разработке критериев и дескрипторов','Обсуждение рекомендаций и подведение итогов'].join('\n'),'']
+  drafts['Протокол']=['',[e.title,description,summary].filter(Boolean).join('\n'),next?'Предлагается: '+next:'']
+  drafts['Письмо-приглашение']=['','Приглашаем вас на семинар «'+e.title+'». Участники разберут примеры формативного оценивания и подготовят критерии для учебного задания.','']
+  drafts['Сертификат']=['','За участие в семинаре «'+e.title+'».','']
+ }
  if(drafts[kind])[v.a,v.b,v.c]=drafts[kind].map(x=>x||'')
  return v
 }
+const seminarKey=e=>scopeKey('seminar-first-'+e.id)
+function seminarRows(e){
+ const db=read(),k=localStorage.getItem(seminarKey(e))==='Письмо-приглашение'?'Письмо-приглашение':'Приказ'
+ return [k,'Программа','Справка','Протокол','Фото- и видеоотчёт','Сертификат'].map((kind,i)=>{
+  const d=db['0-'+e.id+'-'+kind]
+  return {k:kind,label:kind,section:i<2?0:1,d,v:d?.values||initial(e,kind,0)}
+ })
+}
+function seminarPicker(first){
+ return `<select data-first aria-label="Документ до мероприятия"><option ${first==='Приказ'?'selected':''}>Приказ</option><option ${first==='Письмо-приглашение'?'selected':''}>Письмо-приглашение</option></select>`
+}
+function seminarCards(rows){
+ const titles=['Приказ или письмо-приглашение','Программа','Справка','Протокол','Фото- и видеоотчёт','Сертификаты']
+ const hints=['Выберите документ для подготовки семинара','Цель, расписание и ведущие','Выводы и рекомендации','Решения и поручения','Описание и ссылки на материалы','Генератор PDF по списку участников']
+ const tones=[['#ecf0ff','#335dcc'],['#e1f6fc','#067699'],['#fff6dc','#966800'],['#f1ebff','#7746bd'],['#e0f7ef','#098160'],['#e9eeff','#354ed4']]
+ const tile=(r,i)=>`<div class="box semTile"><button type=button class=kindTile data-doc="${i}"><span class=ico style="background:${tones[i][0]};color:${tones[i][1]}">${icon([13,2,13,1,5,12][i])}</span><strong>${titles[i]}</strong><span class=semHint>${hints[i]}</span><small>${i===5?'Открыть генератор':r.d?'Черновик сохранён':i===0?'Открыть · '+r.k:'Открыть шаблон'}</small></button>${i===0?seminarPicker(r.k):''}</div>`
+ return ['До мероприятия','По итогам'].map((title,n)=>`<div class=semGroup><h2>${title}</h2><div class=semTiles>${rows.map((r,i)=>r.section===n?tile(r,i):'').join('')}</div></div>`).join('')
+}
 function packetRows(e,g){
+ if(e.type==='Семинар')return seminarRows(e)
  const before=[['Приказ','Письмо-приглашение','Программа'],['Приказ','Положение','Состав жюри'],['Письмо-приглашение','Концепция','Программа']][g]
  const after=['Справка','Протокол','Отчёт','Пресс-релиз','Фото- и видеоотчёт','Сертификат']
  if(g===1)after.push('Лист оценивания','Диплом')
@@ -94,10 +128,20 @@ function renderPack(){
  const e=packetEvent,g=packetGroup,rows=packetRows(e,g)
  const list=pk('#packList')
  list.innerHTML=`<small>${esc(e.type)} · ${esc(e.place)} · ${packetReport?'Используются текущие поля отчёта. Сам отчёт сохраните отдельно.':'Документы заполняются из карточки мероприятия и сохранённого отчёта.'} Сохранённые черновики имеют приоритет. Проверьте незаполненные поля до подписания.</small>
+ ${e.type==='Семинар'?'<label>Приказ или письмо-приглашение'+seminarPicker(rows[0].k)+'</label>':''}
  <div class="flex wrap"><button type=button id=packToggle>Выбрать все</button><strong id=packCount></strong></div>
- ${['До мероприятия','По итогам','Дополнительные черновики'].map((title,n)=>rows.some(x=>x.section===n)?'<h3>'+title+'</h3>'+rows.map(({section,k,d,label},i)=>section===n?`<div class=packRow><label><input type=checkbox value="${i}" ${d||!['Сертификат','Диплом','Материалы для публикации сборника','Фото- и видеоотчёт'].includes(k)&&!(g===0&&k==='Письмо-приглашение')?'checked':''}><span>${esc(label)}<small>${d?'Сохранённый черновик':k==='Сертификат'||k==='Диплом'?'Шаблон Word без персонализации':'Заполнить по данным мероприятия'}</small></span></label><button type=button data-edit="${i}">Редактировать</button></div>`:'').join(''):'').join('')}
+ ${['До мероприятия','По итогам','Дополнительные черновики'].map((title,n)=>rows.some(x=>x.section===n)?'<h3>'+title+'</h3>'+rows.map(({section,k,d,label},i)=>section===n?`<div class=packRow><label><input type=checkbox value="${i}" ${e.type==='Семинар'||d||!['Сертификат','Диплом','Материалы для публикации сборника','Фото- и видеоотчёт'].includes(k)&&!(g===0&&k==='Письмо-приглашение')?'checked':''}><span>${esc(label)}<small>${d?'Сохранённый черновик':k==='Сертификат'||k==='Диплом'?'Шаблон Word без персонализации':'Заполнить по данным мероприятия'}</small></span></label><button type=button data-edit="${i}">Редактировать</button></div>`:'').join(''):'').join('')}
  <label>Приложить готовые файлы к ZIP<input type=file multiple id=packFiles></label><small>Добавьте список участников, именные сертификаты PDF, фотографии или другие материалы. До 50 МБ суммарно.</small>
  <div class="flex wrap"><button type=button id=packCert>Сертификаты PDF</button><button type=button id=packMake>Сгенерировать</button><button type=button class=primary id=packZip>Скачать пакет документов</button></div><div role=status id=packMsg></div>`
+ const first=list.querySelector('[data-first]')
+ if(first)first.onchange=()=>{
+  localStorage.setItem(seminarKey(e),first.value)
+  rows[0]=seminarRows(e)[0]
+  const label=list.querySelector('.packRow label span')
+  label.firstChild.textContent=first.value
+  label.querySelector('small').textContent=rows[0].d?'Сохранённый черновик':'Заполнить по данным мероприятия'
+  const picker=app.querySelector('.semGroup [data-first]');if(picker&&location.hash.endsWith('-documents-'+e.id)){picker.value=first.value;picker.onchange()}
+ }
  const checks=[...list.querySelectorAll('input[type=checkbox]')],selected=()=>checks.filter(x=>x.checked).map(x=>rows[+x.value])
  const msg=t=>pk('#packMsg').textContent=t
  function update(){
@@ -228,9 +272,9 @@ function eventDocs(e){
  const group=(n,t)=>`<div class="box kitGroup"><h2>${t}</h2>${rows.map((r,i)=>r.section!==n?'':`<button type=button data-doc="${i}"><span>${esc(r.label)}<small>${r.d?'Черновик сохранён':'Открыть шаблон'}</small></span>${icon(8)}</button>`).join('')}</div>`
  app.innerHTML=`<div class="flow docCatalog"><div class="between wrap"><h1>Конструктор документов</h1>${button('← К карточке мероприятия','editAI('+e.id+')','plain link')}</div>
  <div class="box kitHead"><h2>${esc(e.title)}</h2><small>${esc(e.type)} · ${esc(when(e))} · ${esc(planTools.status(e))}</small>
- <div class="flex wrap">${button('Скачать пакет документов','orderStudio.packet('+e.id+',null,true)','primary')}${button('Сертификаты PDF','certificates.open('+e.id+')')}${button('Все шаблоны','moveAI(1)')}${done?button('ИИ-помощник',"document.getElementById('kitAI').scrollIntoView()",'attendBtn'):''}</div>
+ <div class="flex wrap">${e.type==='Семинар'?button(icon(13)+'Генератор документов','orderStudio.packet('+e.id+',null,false)','attendBtn'):''}${button('Скачать пакет документов','orderStudio.packet('+e.id+',null,true)','primary')}${button('Сертификаты PDF','certificates.open('+e.id+')')}${button('Все шаблоны','moveAI(1)')}${done?button('ИИ-помощник',"document.getElementById('kitAI').scrollIntoView()",'attendBtn'):''}</div>
  ${route(e)==null?'<small>Для этого типа использован базовый комплект семинара.</small>':''}</div>
- <div class=kitGrid>${group(0,'До мероприятия')}${group(1,'По итогам мероприятия')}</div>
+ ${e.type==='Семинар'?seminarCards(rows):`<div class=kitGrid>${group(0,'До мероприятия')}${group(1,'По итогам мероприятия')}</div>`}
  ${rows.some(r=>r.section===2)?group(2,'Дополнительные черновики'):''}
  <div class="box kitAI" id=kitAI><h2>ИИ-помощник · Итоговые документы</h2>
  ${done?`<p>Проверьте сведения из карточки и отчёта. Добавьте решения, рекомендации или другие факты для выбранного документа.</p>
@@ -238,10 +282,19 @@ function eventDocs(e){
  <label>Факты и итоги<textarea rows=4 maxlength=5000 id=kitNotes placeholder="Какие вопросы обсудили, что решили и кому поручили следующий шаг?">${esc(e.report?.result||'')}</textarea></label>
  <div class="flex wrap"><button type=button id=kitGenerate class=primary>Сгенерировать черновик</button><small id=kitMode>Проверяем доступность локальной модели…</small></div>
  <div role=status id=kitStatus></div><div id=kitOutput hidden></div>`:'<p>Помощник станет доступен, когда вы отметите мероприятие как проведённое или сохраните отчёт.</p>'}</div></div>`
+ if(e.type==='Семинар'){
+  const first=app.querySelector('[data-first]')
+  first.onchange=()=>{
+   localStorage.setItem(seminarKey(e),first.value)
+   rows[0]=seminarRows(e)[0]
+   app.querySelector('[data-doc="0"] small').textContent=rows[0].d?'Черновик сохранён':'Открыть · '+rows[0].k
+  }
+ }
  const root=app.querySelector('#kitAI')
  const el=id=>root.querySelector('#'+id)
  app.querySelectorAll('[data-doc]').forEach(b=>b.onclick=()=>{
   const r=rows[+b.dataset.doc]
+  if(e.type==='Семинар'&&r.k==='Сертификат')return certificates.open(e.id)
   open(e.id,r.k,g,r.d?.variant||'blank')
   dialog.addEventListener('close',()=>{if(b.isConnected&&packetRows(e,g).some(v=>v.label===r.label&&v.d))b.querySelector('small').textContent='Черновик сохранён'},{once:true})
  })
