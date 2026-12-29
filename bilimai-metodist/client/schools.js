@@ -4,7 +4,6 @@ const groups=[
 ['Учебные кабинеты','Спортзалы','Компьютеры','Интерактивные панели','STEM-кабинеты','Лаборатории'],
 ['Педагог','Педагог-модератор','Педагог-эксперт','Педагог-исследователь','Педагог-мастер','Без категории / другие'],
 ['Участвовали в мероприятиях','Всего участий','Состоят в сообществах','Педагогические мастерские','Педагогические ассоциации','Творческие группы','Методические объединения','Группы Lesson Study','Другие сообщества']]
-const tests=[['PISA','Математическая грамотность · 15 лет',2022,'баллы'],['МОДО','Читательская грамотность · 4 класс',2026,'% верных ответов'],['МОДО','Математическая грамотность · 9 класс',2026,'% верных ответов'],['TIMSS','Математика · 8 класс',2023,'баллы'],['PIRLS','Чтение · 4 класс',2021,'баллы']]
 const seed=[
 [[864,34,28,2,108,18,2,4],[12,19,16,11,2,4],[48,96,37,15,12,17,28,8,3],true,[[36,428],[77,76],[69,67],[38,482],[39,506]]],
 [[1120,42,38,2,164,27,3,6],[14,22,24,17,4,3],[71,156,65,28,27,33,48,16,6],true,[[42,471],[92,84],[86,79],[44,521],null]],
@@ -35,7 +34,7 @@ const higher=d=>total(d[7][0].slice(1))
 const countShare=(v,n)=>fmtN(v)+' · '+pct(v,n)
 let room=0,staffView=0
 const key='bilimSchoolProfiles26'
-let tab=0,schoolId=-1,test=0,source=[]
+let tab=0,schoolId=-1,source=[]
 function data(){
 const ds=JSON.parse(localStorage.getItem(key)||'null')||structuredClone(seed)
 return ds.map((d,i)=>{
@@ -122,15 +121,10 @@ body+=metrics([['Учителя',staff,'Всего в штате'],['Модер�
 grid('Состав по школам',['Учителя','Педагог','Модераторы','Эксперты','Исследователи','Мастера','Прочие','Мобилограф'],d=>[total(d[1]),...d[1],d[3]?'Есть':'Нет'])
 }
 if(tab===3){
-const [name,desc,year,unit]=tests[test],valid=ids.filter(i=>ds[i][4][test]),n=total(valid.map(i=>ds[i][4][test][0])),avg=n?total(valid.map(i=>{let [k,v]=ds[i][4][test];return k*v}))/n:'—'
 const surveyed=sum(d=>d[6][0]),mastery=areas.map((v,j)=>[v,sum(d=>d[6][j+1])])
 body=metrics([['Учителя',staff],['Прошли диагностику',surveyed],['Охват',pct(surveyed,staff)],['Не участвовали',staff-surveyed]])+
 pairs(chart('Достигли целевого уровня',mastery,surveyed,'Доля от числа прошедших диагностику по каждому направлению.'),columns('Прошли диагностику по школам',by(d=>d[6][0])))+
-grid('Карта педагогических знаний',['Прошли диагностику',...areas],d=>[d[6][0],...d[6].slice(1).map(v=>pct(v,d[6][0]))],'Демонстрационные показатели. Один педагог может достичь целевого уровня по нескольким направлениям.')+
-`<details class="box scoreArchive"><summary>Архив исследований · PISA, МОДО, TIMSS, PIRLS</summary><label class="box testPick">Исследование и направление<select onchange="schoolStats.test(+this.value)">${tests.map(([x,y,z],i)=>`<option value="${i}" ${test===i?'selected':''}>${x} · ${z} · ${y}</option>`).join('')}</select></label>`+
-metrics([['Исследование',name,year],['Школы с данными',valid.length+' из '+ids.length,'По выбранному направлению'],['Участники',n,'В школах с данными'],['Средний результат',avg,unit]])+
-grid(desc,['Год','Участники','Средний результат · '+unit],d=>[year,...(d[4][test]||['—','—'])],'Среднее взвешено по числу участников. Прочерк означает отсутствие данных. Шкалы исследований различаются.')+
-'<div class="box resultHelp">Демонстрация формата отчёта. Условные баллы не отражают официальные результаты школ и не предназначены для рейтинга.</div></details>'
+grid('Карта педагогических знаний',['Прошли диагностику',...areas],d=>[d[6][0],...d[6].slice(1).map(v=>pct(v,d[6][0]))],'Демонстрационные показатели. Один педагог может достичь целевого уровня по нескольким направлениям.')
 }
 if(tab===2&&staffView===2){
 body+=metrics([['Учителя',staff,'Всего в штате'],['Участвовали',c[0],pct(c[0],staff)+' учителей'],['Участия',c[1],c[0]?fmtN(c[1]/c[0])+' на участника':''],['В сообществах',c[2],pct(c[2],staff)+' учителей']])+
@@ -150,7 +144,7 @@ dlg.innerHTML=`<div class=between><h2>Данные школы</h2>${button('За
 ${profiles.map(([title,labels],k)=>`<h3>${title}</h3><div class=fields>${labels.map((label,j)=>field('profile'+k+'_'+j,label,d[7][k][j])).join('')}</div>`).join('')}</details>
 ${[1,2].map(k=>`<details ${tab===2&&staffView===k?'open':''}><summary>${staffTabs[k]}</summary><div class=fields>${groups[k].map((x,j)=>field(k+'_'+j,x,d[k][j])).join('')}${k===1?'<small class=wide>Общее число учителей считается по сумме категорий.</small>':''}</div></details>`).join('')}
 <details ${tab===3?'open':''}><summary>Карта педагогических знаний</summary><small>Укажите число прошедших диагностику, затем число достигших целевого уровня в каждом направлении.</small><div class=fields>${['Прошли диагностику',...areas].map((v,j)=>field('map'+j,v,d[6][j])).join('')}</div></details>
-<details><summary>Архив исследований</summary><small>Если данных нет, оставьте оба поля пустыми.</small>${tests.map(([x,y,z,u],j)=>`<p>${x} · ${z} · ${y}</p><div class=fields>${field('n'+j,'Участники',d[4][j]?.[0],999999,1,false)}${field('v'+j,u,d[4][j]?.[1],j===1||j===2?100:1000,0.1,false)}</div>`).join('')}</details><div role=alert></div><button class=primary>Сохранить данные</button></form>`
+<div role=alert></div><button class=primary>Сохранить данные</button></form>`
 const f=dlg.querySelector('form')
 f.addEventListener('invalid',ev=>{let p=ev.target.closest('details');if(p)p.open=true},true)
 f.onsubmit=ev=>{ev.preventDefault();let fd=new FormData(f),err=t=>f.querySelector('[role=alert]').textContent=t
@@ -168,19 +162,17 @@ if(ped[0]>n||ped.slice(1).some(x=>x>ped[0]))return err('Проверьте ко�
 if(extra[3]>extra[2]||(!extra[1]&&extra[3]))return err('Проверьте количество мест в компьютерных классах и общее число мест.')
 if(!extra[4]&&extra[5])return err('Добавьте актовый зал или обнулите число мест в нём.')
 if(!out[0][1]&&(extra[6]||extra[7]))return err('Укажите количество спортзалов или обнулите их вместимость и загрузку.')
-let scores=[]
-for(let j=0;j<tests.length;j++){let a=fd.get('n'+j),b=fd.get('v'+j);if(a===''&&b===''){scores.push(null);continue}if(+a<1||b==='')return err('Укажите число участников и результат для '+tests[j][0]+', либо очистите оба поля.');scores.push([+a,+b])}
-let ds=data();ds[i]=[...out,fd.get('mob')==='Есть',scores,extra,ped,profile];localStorage.setItem(key,JSON.stringify(ds));dlg.close();schoolId=i;insights.repaint()}
+let ds=data();ds[i]=[...out,fd.get('mob')==='Есть',ds[i][4],extra,ped,profile];localStorage.setItem(key,JSON.stringify(ds));dlg.close();schoolId=i;insights.repaint()}
 if(!dlg.open)dlg.showModal();dlg.scrollTop=0
 }
 function csv(){
 const rows=[['Демонстрационные данные',tabs[tab],schoolId<0?'Все школы':names()[schoolId],'2026/2027']]
 if(tab===1)rows.push([roomTabs[room]])
 if(tab===2)rows.push([staffTabs[staffView]])
-app.querySelectorAll('.schoolMetrics .box').forEach(b=>{if(!b.closest('.scoreArchive'))rows.push([...b.children].map(x=>x.textContent))})
-app.querySelectorAll('.schoolTable').forEach(b=>{if(b.closest('.scoreArchive')){if(!b.closest('details').open)return;rows.push(tests[test])}rows.push([],[b.querySelector('h2').textContent]);b.querySelectorAll('tr').forEach(r=>rows.push([...r.cells].map(c=>c.textContent)))})
+app.querySelectorAll('.schoolMetrics .box').forEach(b=>{rows.push([...b.children].map(x=>x.textContent))})
+app.querySelectorAll('.schoolTable').forEach(b=>{rows.push([],[b.querySelector('h2').textContent]);b.querySelectorAll('tr').forEach(r=>rows.push([...r.cells].map(c=>c.textContent)))})
 fileOut(tabs[tab]+'.csv',rows.map(r=>r.map(v=>'"'+String(v).replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"').join(';')).join('\r\n'))
 }
-return {nav,view,open,section,edit,csv,active:()=>!mode&&tab!==0,choose:i=>{schoolId=i;insights.repaint()},test:i=>{test=i;insights.repaint();app.querySelector('.scoreArchive').open=true},reset:diagnostic=>{tab=diagnostic&&!mode?Math.max(0,diagnosticPage()):0;room=staffView=0;schoolId=-1}}
+return {nav,view,open,section,edit,csv,active:()=>!mode&&tab!==0,choose:i=>{schoolId=i;insights.repaint()},reset:diagnostic=>{tab=diagnostic&&!mode?Math.max(0,diagnosticPage()):0;room=staffView=0;schoolId=-1}}
 })()
 
