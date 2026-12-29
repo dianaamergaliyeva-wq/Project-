@@ -4,7 +4,7 @@ const schoolMail=()=>notices().filter(({m})=>m.target==='school'&&m.to.includes(
 const readIndex=m=>m.target==='school'?school:m.target==='area'?mailArea:district
 const postedDocs=m=>m.docs?.length?'<div class=postDocs>'+filesOf(m.docs)+'</div>':''
 function mailControl(e){
-const f=dlg.querySelector('form'),actions=f.querySelector('.actions')
+const f=document.getElementById('eventSheet'),actions=f.querySelector('.actions')
 let docs=[...(e.docs||[])],target='',busy=false
 actions.insertAdjacentHTML('beforebegin',`<section class=dispatch>
 <button type=button data-files><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11 12 20A6 6 0 0 1 3.5 11.5L13 2a4 4 0 0 1 6 6l-9 9a2 2 0 0 1-3-3l8-8"/></svg>Приложить документы</button>

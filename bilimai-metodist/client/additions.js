@@ -10,7 +10,7 @@ return `<button class="box planStat ${style}" onclick="planFilter=${i};render()"
 return `<div class=planSummary><div class="box statTotals">${[['В плане',list.length,'planFilter=0;render()'],['Готовые отчёты',list.filter(e=>e.report).length,'moveAI(3)'],['Рассылки',notices().length,'moveAI(2)']].map(([name,n,fn])=>button(name+'<b>'+n+'</b>',fn,'plain')).join('')}</div>${summary('Проведено',3,'past')}${summary('Предстоит провести',1,'future')}</div>${list.some(e=>bucket(e)===4)?button('Уточнить статус прошедших мероприятий · '+list.filter(e=>bucket(e)===4).length,'planFilter=4;render()','clarify'):''}`}
 function fields(e){return `<label>Формат<select name=format>${opts(['Онлайн','Офлайн'],format(e))}</select></label><label>Статус мероприятия<select name=statusAI>${opts(['Запланировано','Проведено'],status(e))}</select></label>`}
 function hook(e){
-const f=dlg.querySelector('form'),a=f.elements;let automatic=!e.format
+const f=document.getElementById('eventSheet'),a=f.elements;let automatic=!e.format
 a.format.onchange=()=>automatic=false
 a.place.oninput=()=>{if(automatic)a.format.value=detect(a.place.value)}
 const b=document.createElement('button');b.type='button';b.textContent='Копировать приглашение'

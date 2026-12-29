@@ -72,7 +72,7 @@ function packetRows(e,g){
 function packet(id,group,download){
  const fixed=id!=null
  const list=aiList().filter(e=>fixed?e.id===id:group==null||route(e)===group)
- packetReport=fixed?Object.fromEntries(new FormData(dlg.querySelector('form'))):null
+ packetReport=fixed&&dlg.open&&dlg.querySelector('form [name=result]')?Object.fromEntries(new FormData(dlg.querySelector('form'))):null
  const chosen=group==null&&!fixed?+document.getElementById('docSelect')?.value:0
  pack.innerHTML=`<div class=between><h2>${download?'Скачать пакет документов':'Генератор документов'}</h2>${button('Закрыть',"this.closest('dialog').close()" )}</div>
  <label>Мероприятие из годового плана<select id=packEvent ${fixed||!list.length?'disabled':''}>${list.map(e=>`<option value="${e.id}" ${e.id===chosen?'selected':''}>${esc(e.title)} · ${short(e.date)}</option>`).join('')||'<option>Нет мероприятий этой группы</option>'}</select></label>
@@ -222,15 +222,82 @@ zip.file('word/document.xml','<w:document xmlns:w="http://schemas.openxmlformats
 return zip.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'})}
 function word(){
 let a=document.createElement('a');a.download=display(kind)+' '+values.date+'.docx';a.href=URL.createObjectURL(wordBlob(parts()));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
+function eventDocs(e){
+ const g=route(e)??0,rows=packetRows(e,g),after=rows.filter(r=>r.section===1)
+ const done=planTools.status(e)==='Проведено'||!!e.report
+ const group=(n,t)=>`<div class="box kitGroup"><h2>${t}</h2>${rows.map((r,i)=>r.section!==n?'':`<button type=button data-doc="${i}"><span>${esc(r.label)}<small>${r.d?'Черновик сохранён':'Открыть шаблон'}</small></span>${icon(8)}</button>`).join('')}</div>`
+ app.innerHTML=`<div class="flow docCatalog"><div class="between wrap"><h1>Конструктор документов</h1>${button('← К карточке мероприятия','editAI('+e.id+')','plain link')}</div>
+ <div class="box kitHead"><h2>${esc(e.title)}</h2><small>${esc(e.type)} · ${esc(when(e))} · ${esc(planTools.status(e))}</small>
+ <div class="flex wrap">${button('Скачать пакет документов','orderStudio.packet('+e.id+',null,true)','primary')}${button('Сертификаты PDF','certificates.open('+e.id+')')}${button('Все шаблоны','moveAI(1)')}${done?button('ИИ-помощник',"document.getElementById('kitAI').scrollIntoView()",'attendBtn'):''}</div>
+ ${route(e)==null?'<small>Для этого типа использован базовый комплект семинара.</small>':''}</div>
+ <div class=kitGrid>${group(0,'До мероприятия')}${group(1,'По итогам мероприятия')}</div>
+ ${rows.some(r=>r.section===2)?group(2,'Дополнительные черновики'):''}
+ <div class="box kitAI" id=kitAI><h2>ИИ-помощник · Итоговые документы</h2>
+ ${done?`<p>Проверьте сведения из карточки и отчёта. Добавьте решения, рекомендации или другие факты для выбранного документа.</p>
+ <label>Документ<select id=kitKind>${after.map((r,i)=>'<option value="'+i+'">'+esc(r.label)+'</option>').join('')}</select></label>
+ <label>Факты и итоги<textarea rows=4 maxlength=5000 id=kitNotes placeholder="Какие вопросы обсудили, что решили и кому поручили следующий шаг?">${esc(e.report?.result||'')}</textarea></label>
+ <div class="flex wrap"><button type=button id=kitGenerate class=primary>Сгенерировать черновик</button><small id=kitMode>Проверяем доступность локальной модели…</small></div>
+ <div role=status id=kitStatus></div><div id=kitOutput hidden></div>`:'<p>Помощник станет доступен, когда вы отметите мероприятие как проведённое или сохраните отчёт.</p>'}</div></div>`
+ const root=app.querySelector('#kitAI')
+ const el=id=>root.querySelector('#'+id)
+ app.querySelectorAll('[data-doc]').forEach(b=>b.onclick=()=>{
+  const r=rows[+b.dataset.doc]
+  open(e.id,r.k,g,r.d?.variant||'blank')
+  dialog.addEventListener('close',()=>{if(b.isConnected&&packetRows(e,g).some(v=>v.label===r.label&&v.d))b.querySelector('small').textContent='Черновик сохранён'},{once:true})
+ })
+ if(!done)return
+ const config={expectedInputs:[{type:'text',languages:['ru']}],expectedOutputs:[{type:'text',languages:['ru']}]}
+ const available=(async()=>{try{return !!window.LanguageModel&&await LanguageModel.availability(config)==='available'}catch{return false}})()
+ available.then(ok=>el('kitMode').textContent=ok?'Локальная ИИ-модель браузера':'Локальная модель недоступна. Черновик будет составлен по шаблону.')
+ const output=el('kitOutput'),status=el('kitStatus'),generate=el('kitGenerate')
+ el('kitKind').onchange=()=>{output.hidden=true;status.textContent=''}
+ generate.onclick=async()=>{
+  const row=after[+el('kitKind').value],k=row.k,notes=el('kitNotes').value.trim()
+  const source={...e,report:{...e.report,result:notes}}
+  const v=initial(source,k,g),fields=presets[k]
+  let draft=[v.a,v.b,v.c]
+  if(k==='Протокол'||k==='Материалы для публикации сборника')draft[1]=[draft[1],notes].filter(Boolean).join('\n')
+  if(k==='Лист оценивания')draft[1]='[Критерий] — [баллы]'
+
+  let session,used=false
+  generate.disabled=el('kitKind').disabled=el('kitNotes').disabled=true
+  output.hidden=true;status.textContent='Готовим черновик…'
+  try{
+   if(await available){
+    session=await LanguageModel.create(config)
+    const facts={title:e.title,type:e.type,date:e.date,place:e.place,description:e.description,count:e.report?.count,schools:e.report?.schools,next:e.report?.next,notes}
+    const response=await session.prompt('Составь на русском языке черновик документа «'+k+'». Верни только JSON-массив из трёх строк для полей '+JSON.stringify(fields)+'. Используй только факты из данных. Не придумывай имена, решения, баллы, ссылки или цифры. При отсутствии сведений оставь поле пустым. Данные: '+JSON.stringify(facts))
+    const result=JSON.parse(response.trim().replace(/^\x60{3}(?:json)?|\x60{3}$/gi,''))
+    if(Array.isArray(result)&&result.length===3&&result.every(t=>typeof t==='string')){draft=result;used=true}
+   }
+  }catch{}finally{session?.destroy?.();generate.disabled=el('kitKind').disabled=el('kitNotes').disabled=false}
+  if(!root.isConnected)return
+  const saved=read()[g+'-'+e.id+'-'+k]
+  status.textContent=(used?'Черновик ИИ. ':'Черновик по шаблону. ')+'Проверьте текст и заполните пропуски.'+(saved?' Уже есть сохранённая версия.':'')
+  output.innerHTML=fields.map((label,j)=>'<label>'+esc(label)+'<textarea rows=3 placeholder="Заполните вручную">'+esc(draft[j]||'')+'</textarea></label>').join('')+'<button type=button class=primary>Открыть в конструкторе</button>'
+  output.hidden=false
+  output.querySelector('button').onclick=()=>{
+   const previous=read()[g+'-'+e.id+'-'+k]
+   if(previous&&!confirm('Заменить три текстовых поля сохранённого черновика? Реквизиты останутся без изменений.'))return
+   open(e.id,k,g,'blank')
+   output.querySelectorAll('textarea').forEach((t,j)=>{
+    const field=q('form').elements['abc'[j]]
+    if(t.value.trim()){field.value=t.value;field.dispatchEvent(new Event('input',{bubbles:true}))}
+   })
+   dialog.addEventListener('close',()=>{const b=app.querySelector('[data-doc="'+rows.indexOf(row)+'"] small');if(b&&read()[g+'-'+e.id+'-'+k])b.textContent='Черновик сохранён'},{once:true})
+  }
+ }
+}
+
 function catalog(){
 app.innerHTML=`<div class="flow docCatalog"><div class=between><div><h1>Конструктор документов</h1><small>Выберите тип документа, чтобы открыть шаблон.</small></div><button class=primary onclick="orderStudio.upload()">Загрузить шаблон</button></div>
-<div class=box><label>Мероприятие из годового плана<select id=docSelect><option value=0>Заполнить вручную</option>${aiList().map(e=>`<option value="${e.id}">${esc(e.title)} · ${short(e.date)}</option>`).join('')}</select></label>${actions(null,null)}</div>
+<div class=box><label>Мероприятие из годового плана<select id=docSelect onchange="if(+this.value)location.hash=cabinetPath('ai-documents-'+this.value)"><option value=0>Заполнить вручную</option>${aiList().map(e=>`<option value="${e.id}">${esc(e.title)} · ${short(e.date)}</option>`).join('')}</select></label>${actions(null,null)}</div>
 <div id=userTemplates class=box></div><div class=typeGrid>${mainKinds.map((v,i)=>`<button class="box kindTile" onclick="orderStudio.create(${i})"><span class=ico style="background:${bg[i]||'#e1f4fc'};color:${colors[i]||'#067699'}">${icon([12,13,1,4,3,5][i])}</span><strong>${['Сертификаты','Справки','Протоколы','Отчёты','Пресс-релиз','Положение'][i]}</strong><small>${['Генератор PDF по списку','Выводы и рекомендации','Решения и поручения','По итогам мероприятия','Новость для публикации','Условия и критерии участия'][i]}</small></button>`).join('')}</div>
 <div class=box><h2>Другие шаблоны</h2><div class=moreDocs>${kinds.slice(mainKinds.length).map((v,i)=>button(icon(13)+v,'orderStudio.create('+(i+mainKinds.length)+')')).join('')}</div></div>
 <div id=docShelf class=box></div></div>`;shelf();uploads.library()
 }
 function create(i){if(i===0)return certificates.open(+document.getElementById('docSelect').value);open(+document.getElementById('docSelect').value,kinds[i])}
-return {open,shelf,catalog,create,packet,actions,upload:()=>uploads.upload(kinds),useTemplate:id=>open(+document.getElementById('docSelect').value,id)}
+return {eventDocs,open,shelf,catalog,create,packet,actions,upload:()=>uploads.upload(kinds),useTemplate:id=>open(+document.getElementById('docSelect').value,id)}
 })()
 class WordZip {
  entries=[]

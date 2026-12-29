@@ -151,3 +151,25 @@ header .audienceSelect span{color:#52647f}
 .eventTools button{background:#eef3ff;border:1px solid #dbe4fb;color:#2349bf;padding:10px 12px;justify-content:center;font-size:14px}
 .eventTools button:hover{background:#dfe9ff}
 @media(max-width:550px){.eventTools button{flex:1 1 44%;white-space:normal;padding:9px 5px;min-height:44px}}
+
+.eventPage,.kitGrid,.kitGroup,.kitHead,.kitAI,.kitAI #kitOutput{display:grid;gap:16px;min-width:0}
+.eventPage,.kitHead,.kitAI,.kitAI #kitOutput{grid-template-columns:minmax(0,1fr)}
+.eventPage .fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+.eventPage label,.kitAI label{min-width:0}
+.eventPage .teacherWeek{grid-column:1/-1}
+.eventPage .dispatch,.eventPage .videoPicker{max-width:none;width:100%;margin-inline:0}
+.eventPage .actions{margin-bottom:12px}
+.eventPage #eventBuilder{color:#254ccb;background:#edf2ff;border-color:#d4defe;font-weight:600}
+.kitGrid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.kitGroup{gap:0;align-content:start}
+.kitGroup h2,.kitHead h2,.kitAI h2,.kitAI p{margin:0}
+.kitGroup button{justify-content:space-between;width:100%;white-space:normal;text-align:left;padding:13px 6px;border:0;border-bottom:1px solid var(--line);border-radius:0;gap:12px}
+.kitGroup button:hover{background:#f4f7ff;color:#284ccd}
+.kitGroup button small{margin-top:3px}
+.kitGroup svg{flex:none;color:#355bea}
+.kitAI{border-top:3px solid #7354dc;scroll-margin-top:20px}
+.kitAI textarea{width:100%;min-height:80px;font:inherit;resize:vertical}
+.kitAI [role=status]:empty{display:none}
+.kitAI #kitOutput[hidden]{display:none}
+.kitAI button{justify-self:start}
+@media(max-width:720px){.kitGrid,.eventPage .fields{grid-template-columns:minmax(0,1fr)}.eventPage .actions button,.kitHead button{width:100%;justify-content:center;white-space:normal}}

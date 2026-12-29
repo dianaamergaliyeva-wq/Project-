@@ -1,5 +1,5 @@
 function teacherSchedule(e){
-const f=dlg.querySelector('form'),day=f.elements.date,start=f.elements.time
+const f=document.getElementById('eventSheet'),day=f.elements.date,start=f.elements.time
 const plus=t=>pad(Math.min(23,+t.slice(0,2)+1))+':'+(t.slice(0,2)==='23'?'59':t.slice(3,5))
 start.parentElement.firstChild.textContent='Начало'
 start.parentElement.insertAdjacentHTML('afterend',fieldBox('Окончание','endTime',e.endTime||plus(start.value),'time')+`<div class="wide teacherWeek">

@@ -104,6 +104,13 @@ function expert(){
 document.body.classList.toggle('aiDiagnostic',aiPage===5)
 frame(isMethodCabinet()?1:0)
 aiMenu()
+const match=location.hash.match(/^#(?:ai|methodist)-(event|documents)-(new|[0-9]+)$/)
+if(match&&aiPage===(match[1]==='event'?0:1)){
+ const id=match[2]==='new'?0:+match[2],event=findAI(id)
+ if(!event&&(id||aiPage===1)){app.innerHTML='<h1>Мероприятие не найдено</h1>'+button('К годовому плану','moveAI(0)');return}
+ if(aiPage===1)orderStudio.eventDocs(event);else renderEvent(id)
+ return
+}
 if(aiPage===5){
 const current=diagnosticPage()
 if(current===-2){methodDash.historyView();return}
@@ -123,10 +130,10 @@ function aiRow(e){
  const url=conferenceURL(e.place)
  const place=url?(url.includes('meet.google.com/')?'Google Meet':'Zoom'):esc(e.place)
  const info=`<span class=grow><strong>${esc(e.title)}</strong><small>${esc(e.type)} · ${when(e)}${e.endTime?'–'+esc(e.endTime):''} · ${place}</small><small>${esc(e.owner)} · ${esc(e.level)} · ${planTools.format(e)} · ${planTools.bucket(e)===4?'Уточнить статус':planTools.status(e)}${e.report?' · Отчёт готов':e.messages.length?' · Уведомление отправлено':''}</small></span>`
- return `<button type=button class="itemAI planEvent" onclick="editAI(${e.id})" aria-haspopup="dialog" title="Открыть карточку мероприятия">${info}</button>`
+ return `<button type=button class="itemAI planEvent" onclick="editAI(${e.id})" title="Открыть карточку мероприятия">${info}</button>`
 }
 function eventTools(e){
- const form=dlg.querySelector('form'),actions=form.querySelector('.actions')
+ const form=document.getElementById('eventSheet'),actions=form.querySelector('.actions')
  const tools=document.createElement('div')
  tools.className='eventTools'
  tools.setAttribute('role','group')
@@ -143,7 +150,7 @@ function eventTools(e){
    if(needsSave&&state()!==original){
     if(!form.reportValidity()||!confirm('Сохранить изменения в карточке перед продолжением?'))return
     form.requestSubmit()
-    if(dlg.open)return
+    if(form.isConnected)return
    }
    action(e.id)
   }
@@ -160,11 +167,37 @@ function dialogAI(title,html,action,submit){
 dlg.innerHTML=`<div class=between><h2>${title}</h2>${button('Закрыть','dlg.close()')}</div><form class=national>${html}<div class=actions><button class=primary>${action}</button></div></form>`
 dlg.querySelector('form').onsubmit=ev=>{ev.preventDefault();if(submit(new FormData(ev.target),ev.submitter)===false)return;saveAI();dlg.close();render()};dlg.showModal();dlg.scrollTop=0}
 function editAI(id){
+ location.hash=cabinetPath('ai-event-'+(id||'new'))
+}
+function eventPage(title,html,action,submit){
+ app.innerHTML=`<div class="flow eventPage"><div class="between wrap"><h1>${title}</h1>${button('← К годовому плану','moveAI(0)','plain link')}</div>
+ <form class="national box" id=eventSheet>${html}
+ <div class=actions><button class=primary>${action}</button><button type=submit id=eventBuilder>${icon(13)} Конструктор документов</button></div>
+ <small>При переходе в конструктор изменения сохраняются в годовом плане.</small></form></div>`
+ const form=document.getElementById('eventSheet')
+ form.onsubmit=ev=>{
+  ev.preventDefault()
+  const id=submit(new FormData(form),ev.submitter)
+  saveAI()
+  const path=ev.submitter?.id==='eventBuilder'?'ai-documents-'+id:'ai-plan'
+  if(path.startsWith('ai-documents-')){
+   history.replaceState(null,'','#'+cabinetPath('ai-event-'+id))
+   location.hash=cabinetPath(path)
+  }else{
+   history.replaceState(null,'','#'+cabinetPath(path))
+   routeHome()
+  }
+ }
+ document.title=title+' · BilimAI'
+}
+function renderEvent(id){
+
 let e=findAI(id)||{id:Date.now(),date:focusDay,time:'10:00',owner:roles[isMethodCabinet()?1:0],level:'Республиканский',messages:[],type:learner?allowedTypes()[0]:'Семинар'}
-dialogAI(id?'Карточка мероприятия':'Создать мероприятие',`<div class=fields>${audienceField(id?e.type:null)}<label class=wide>Название<input name=title required pattern=".*\\S.*" maxlength=180 value="${esc(e.title)}"></label><label>Тип<select name=type>${opts(allowedTypes(id?e.type:null),e.type)}</select></label><label>Уровень<select name=level>${opts(['Республиканский','Областной','Региональный','Городской','Районный','Международный'],e.level)}</select></label><label>Дата<input name=date type=date min=2026-09-01 max=2027-08-31 required value="${e.date}"></label>${fieldBox('Время','time',e.time,'time')}${planTools.fields(e)}${fieldBox('Место или ссылка','place',e.place)}${fieldBox('Ответственный','owner',e.owner)}<label class=wide>Программа или описание<textarea name=description>${esc(e.description)}</textarea></label></div>${e.messages.length?'<p>Об изменениях можно сообщить повторной рассылкой.</p>':''}`,id?'Сохранить в плане':'Создать мероприятие',(fd,submitter)=>{Object.assign(e,Object.fromEntries(fd));if(!id)annual.push(e);focusDay=e.date;aiPage=0;planFilter=0
+eventPage(id?'Карточка мероприятия':'Создать мероприятие',`<div class=fields>${audienceField(id?e.type:null)}<label class=wide>Название<input name=title required pattern=".*\\S.*" maxlength=180 value="${esc(e.title)}"></label><label>Тип<select name=type>${opts(allowedTypes(id?e.type:null),e.type)}</select></label><label>Уровень<select name=level>${opts(['Республиканский','Областной','Региональный','Городской','Районный','Международный'],e.level)}</select></label><label>Дата<input name=date type=date min=2026-09-01 max=2027-08-31 required value="${e.date}"></label>${fieldBox('Время','time',e.time,'time')}${planTools.fields(e)}${fieldBox('Место или ссылка','place',e.place)}${fieldBox('Ответственный','owner',e.owner)}<label class=wide>Программа или описание<textarea name=description>${esc(e.description)}</textarea></label></div>${e.messages.length?'<p>Об изменениях можно сообщить повторной рассылкой.</p>':''}`,id?'Сохранить в плане':'Создать мероприятие',(fd,submitter)=>{Object.assign(e,Object.fromEntries(fd));if(!id)annual.push(e);focusDay=e.date;aiPage=0;planFilter=0
 if(submitter?.id==='makeQR')queueMicrotask(()=>checkin.show(e.id))
-else if(e.qrKey)checkin.sync(e).catch(()=>alert('Изменения сохранены в плане. Откройте «QR и участники» для синхронизации.'))})
-planTools.hook(e);if(!id)dlg.querySelector('.actions').insertAdjacentHTML('beforeend','<button type=submit id=makeQR>'+(e.qrKey?'Сохранить и открыть QR':'Сохранить и сгенерировать QR-код')+'</button>')
+else if(e.qrKey)checkin.sync(e).catch(()=>alert('Изменения сохранены в плане. Откройте «QR и участники» для синхронизации.'))
+return e.id})
+planTools.hook(e);if(!id)app.querySelector('.actions').insertAdjacentHTML('beforeend','<button type=submit id=makeQR>'+(e.qrKey?'Сохранить и открыть QR':'Сохранить и сгенерировать QR-код')+'</button>')
 mailControl(e);if(!learner)teacherSchedule(e);conferencePicker()
 if(id)eventTools(e)
 }
@@ -174,9 +207,9 @@ function historyAI(){return `<div class=box><h2>Отправленные уве�
 function inboxAI(){app.innerHTML=`<div class="flow national"><h1>Уведомления от AI-методолога</h1><label>Регион отдела образования<select onchange="district=this.selectedIndex;mailArea=0;localStorage.mailArea=0;localStorage.bilimRegion=district;render()">${opts(regions,regions[district])}</select></label><label>Район<select onchange="mailArea=this.selectedIndex;localStorage.mailArea=mailArea;render()">${opts(mailAreas(district),mailAreas(district)[mailArea])}</select></label>${received().map(({m})=>mailItem(m)).join('')||'<div class=box>В выбранном регионе пока нет уведомлений.</div>'}</div>`}
 function markAI(id){const m=notices().find(({m})=>m.id===id).m;m.read.push(readIndex(m));saveAI();render()}
 function reportAI(id){let e=findAI(id),r=e.report||{}
-dialogAI('Отчёт о мероприятии',`<p>${aiInfo(e)}</p><div class=fields><label>Участников<input type=number min=0 required name=count value="${esc(r.count)}"></label><label>Организаций<input type=number min=0 required name=schools value="${esc(r.schools)}"></label><label class=wide>Итоги мероприятия<textarea name=result required>${esc(r.result)}</textarea></label><label class=wide>Рекомендации и дальнейшие действия<textarea name=next>${esc(r.next)}</textarea></label></div>${orderStudio.actions(id,null)}${e.report?button('Скачать сохранённый отчёт','exportAI('+id+')'):''}`,'Сохранить отчёт',fd=>{e.report=Object.fromEntries(fd);e.statusAI="Проведено";aiPage=3})}
+dialogAI('Отчёт о мероприятии',`<p>${aiInfo(e)}</p><div class=fields><label>Участников<input type=number min=0 required name=count value="${esc(r.count)}"></label><label>Организаций<input type=number min=0 required name=schools value="${esc(r.schools)}"></label><label class=wide>Итоги мероприятия<textarea name=result required>${esc(r.result)}</textarea></label><label class=wide>Рекомендации и дальнейшие действия<textarea name=next>${esc(r.next)}</textarea></label></div>${orderStudio.actions(id,null)}${e.report?button('Скачать сохранённый отчёт','exportAI('+id+')'):''}`,'Сохранить отчёт',fd=>{e.report=Object.fromEntries(fd);e.statusAI="Проведено";aiPage=document.getElementById('eventSheet')?0:3})}
 function exportAI(id){let e=findAI(id),r=e.report;fileOut('Отчёт — '+e.title+'.txt',['Отчёт о мероприятии',e.title,e.type,when(e),e.place,'Ответственный — '+e.owner,'Участников — '+r.count,'Организаций — '+r.schools,'Итоги',r.result,'Рекомендации',r.next].join('\n'))}
-window.addEventListener('storage',ev=>{if(ev.key===scopeKey('bilimAnnual')&&ev.newValue){annual=readAnnual(ev.newValue);if(!dlg.open&&[8,10].includes(page))render()}})
+window.addEventListener('storage',ev=>{if(ev.key===scopeKey('bilimAnnual')&&ev.newValue){annual=readAnnual(ev.newValue);if(!dlg.open&&!document.getElementById('eventSheet')&&[8,10].includes(page))render()}})
 function planDashboard(list){
 const completed=list.filter(e=>planTools.bucket(e)===3).length,percent=Math.round(100*completed/(list.length||1))
 if(planFilter===4&&!list.some(e=>planTools.bucket(e)===4))planFilter=0
@@ -213,7 +246,7 @@ const url=conferenceURL(place)
 return url&&String(place).trim().startsWith('https://')?`<a class=joinRoom href="${esc(url)}" target="_blank" rel="noopener noreferrer">Подключиться · ${url.includes('meet.google.com/')?'Google Meet':'Zoom'}</a>`:esc(place)
 }
 function conferencePicker(){
-const form=dlg.querySelector('form'),{format,place}=form.elements
+const form=document.getElementById('eventSheet'),{format,place}=form.elements
 let selected=conferenceURL(place.value).includes('meet.google.com')?'meet':'zoom'
 let venue=format.value==='Офлайн'?place.value:'',online=format.value==='Онлайн'?place.value:''
 place.maxLength=2048
