@@ -8,7 +8,7 @@ const summary=(name,i,style)=>{
 const a=list.filter(e=>bucket(e)===i),online=a.filter(e=>format(e)==='Онлайн').length
 return `<button class="box planStat ${style}" onclick="planFilter=${i};render()"><span>${name}<strong>${a.length}</strong></span><span class=statBar><i style="width:${a.length?online/a.length*100:0}%"></i></span><span class=breakdown><span>Онлайн <b>${online}</b></span><span>Офлайн <b>${a.length-online}</b></span></span></button>`}
 return `<div class=planSummary><div class="box statTotals">${[['В плане',list.length,'planFilter=0;render()'],['Готовые отчёты',list.filter(e=>e.report).length,'moveAI(3)'],['Рассылки',notices().length,'moveAI(2)']].map(([name,n,fn])=>button(name+'<b>'+n+'</b>',fn,'plain')).join('')}</div>${summary('Проведено',3,'past')}${summary('Предстоит провести',1,'future')}</div>${list.some(e=>bucket(e)===4)?button('Уточнить статус прошедших мероприятий · '+list.filter(e=>bucket(e)===4).length,'planFilter=4;render()','clarify'):''}`}
-function fields(e){return `<label>Формат<select name=format>${opts(['Онлайн','Офлайн'],format(e))}</select></label><label>Статус мероприятия<select name=statusAI>${opts(['Запланировано','Проведено'],status(e))}</select></label>`}
+function fields(e){return `<label>Формат<select name=format>${opts(['Онлайн','Офлайн'],format(e))}</select></label><label>Статус мероприятия<select name=statusAI>${opts(['Запланировано','Внеплановое','Проведено'],status(e))}</select></label>`}
 function hook(e){
 const f=document.getElementById('eventSheet'),a=f.elements;let automatic=!e.format
 a.format.onchange=()=>automatic=false

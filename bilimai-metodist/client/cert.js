@@ -184,6 +184,10 @@ else images.push(bytes)
 }
 const result=mode==='zip'?zip.generateAsync({mimeType:'application/zip'}):makePDF(images,c.width,c.height)
 let a=document.createElement('a');a.href=URL.createObjectURL(result);a.download=mode==='zip'?'Сертификаты.zip':mode==='one'?'Сертификат - '+people[chosen][0]+'.pdf':'Сертификаты.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+const eventId=+$('certSource').value
+if(eventId&&indices.length===people.length){
+ try{orderStudio.setReady(eventId,'Сертификат',null,true)}catch{report('pdfMsg','PDF сформирован. Отметьте готовность вручную.');return}
+}
 report('pdfMsg','Готово. Сертификатов — '+indices.length+'.')
 }catch{report('pdfMsg','Не удалось собрать файл. Попробуйте выгрузить список частями.',true)}
 finally{working=false;$('certFields').inert=false;$('certWho').disabled=false;draw()}}

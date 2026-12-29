@@ -105,11 +105,17 @@ function aiMenu(){
  document.title=(diagnosis?diagnostics:planning.concat(archive)).find(x=>x[0]===current)[2]+' · '+role+' · BilimAI'
 }
 const registryFilters=new Map()
+function eventStatusText(e){
+ const state=planTools.status(e)
+ if(state==='Внеплановое')return state+(planTools.bucket(e)===4?' · Уточнить статус':'')
+ if(state==='Проведено'&&e.unplanned)return 'Проведено · Внеплановое'
+ return planTools.bucket(e)===4?'Уточнить статус':state
+}
 function eventRegistry(){
  const list=aiList(),key=scopeKey(cabinetPath('ai-registry'))
  const state=registryFilters.get(key)||{search:'',type:'',status:'',month:''}
  registryFilters.set(key,state)
- const status=e=>planTools.bucket(e)===4?'Уточнить статус':planTools.status(e)
+ const status=e=>eventStatusText(e)
  const headers=['№','Мероприятие','Дата и время','Тип','Формат','Ответственный','Статус']
  const values=(e,i)=>[String(i+1),e.title,e.date.split('-').reverse().join('.')+' · '+e.time,e.type,planTools.format(e),e.owner,status(e)]
  const select=(id,title,all,get,label=String)=>{
@@ -302,7 +308,7 @@ ${aiPage===0?planDashboard(list):aiPage===2?historyAI():`<div class=box><h2>От
 function aiRow(e){
  const url=conferenceURL(e.place)
  const place=url?(url.includes('meet.google.com/')?'Google Meet':'Zoom'):esc(e.place)
- const info=`<span class=grow><strong>${esc(e.title)}</strong><small>${esc(e.type)} · ${when(e)}${e.endTime?'–'+esc(e.endTime):''} · ${place}</small><small>${esc(e.owner)} · ${esc(e.level)} · ${planTools.format(e)} · ${planTools.bucket(e)===4?'Уточнить статус':planTools.status(e)}${e.report?' · Отчёт готов':e.messages.length?' · Уведомление отправлено':''}</small></span>`
+ const info=`<span class=grow><strong>${esc(e.title)}</strong><small>${esc(e.type)} · ${when(e)}${e.endTime?'–'+esc(e.endTime):''} · ${place}</small><small>${esc(e.owner)} · ${esc(e.level)} · ${planTools.format(e)} · ${eventStatusText(e)}${e.report?' · Отчёт готов':e.messages.length?' · Уведомление отправлено':''}</small></span>`
  return `<button type=button class="itemAI planEvent" onclick="editAI(${e.id})" title="Открыть карточку мероприятия">${info}</button>`
 }
 function eventTools(e){
@@ -368,7 +374,7 @@ function eventPage(title,html,action,submit){
 function renderEvent(id){
 
 let e=findAI(id)||{id:Date.now(),date:focusDay,time:'10:00',owner:roles[isMethodCabinet()?1:0],level:'Республиканский',messages:[],type:learner?allowedTypes()[0]:'Семинар'}
-eventPage(id?'Карточка мероприятия':'Создать мероприятие',`<div class=fields>${audienceField(id?e.type:null)}<label class=wide>Название<input name=title required pattern=".*\\S.*" maxlength=180 value="${esc(e.title)}"></label><label>Тип<select name=type>${opts(allowedTypes(id?e.type:null),e.type)}</select></label><label>Уровень<select name=level>${opts(['Республиканский','Областной','Региональный','Городской','Районный','Международный'],e.level)}</select></label><label>Дата<input name=date type=date min="${mode?'2026-01-01':'2026-09-01'}" max=2027-08-31 required value="${e.date}"></label>${fieldBox('Время','time',e.time,'time')}${planTools.fields(e)}${fieldBox('Место или ссылка','place',e.place)}${fieldBox('Ответственный','owner',e.owner)}<label class=wide>Программа или описание<textarea name=description>${esc(e.description)}</textarea></label></div>${e.messages.length?'<p>Об изменениях можно сообщить повторной рассылкой.</p>':''}`,id?'Сохранить в плане':'Создать мероприятие',(fd,submitter)=>{Object.assign(e,Object.fromEntries(fd));if(e.id===4)e.seminarUpdated=true;if(!id)annual.push(e);focusDay=e.date;aiPage=0;planFilter=0
+eventPage(id?'Карточка мероприятия':'Создать мероприятие',`<div class=fields>${audienceField(id?e.type:null)}<label class=wide>Название<input name=title required pattern=".*\\S.*" maxlength=180 value="${esc(e.title)}"></label><label>Тип<select name=type>${opts(allowedTypes(id?e.type:null),e.type)}</select></label><label>Уровень<select name=level>${opts(['Республиканский','Областной','Региональный','Городской','Районный','Международный'],e.level)}</select></label><label>Дата<input name=date type=date min="${mode?'2026-01-01':'2026-09-01'}" max=2027-08-31 required value="${e.date}"></label>${fieldBox('Время','time',e.time,'time')}${planTools.fields(e)}${fieldBox('Место или ссылка','place',e.place)}${fieldBox('Ответственный','owner',e.owner)}<label class=wide>Программа или описание<textarea name=description>${esc(e.description)}</textarea></label></div>${e.messages.length?'<p>Об изменениях можно сообщить повторной рассылкой.</p>':''}`,id?'Сохранить в плане':'Создать мероприятие',(fd,submitter)=>{Object.assign(e,Object.fromEntries(fd));if(e.statusAI!=='Проведено')e.unplanned=e.statusAI==='Внеплановое';if(e.id===4)e.seminarUpdated=true;if(!id)annual.push(e);focusDay=e.date;aiPage=0;planFilter=0
 if(submitter?.id==='makeQR')queueMicrotask(()=>checkin.show(e.id))
 else if(e.qrKey)checkin.sync(e).catch(()=>alert('Изменения сохранены в плане. Откройте «QR-регистрация» для синхронизации.'))
 return e.id})

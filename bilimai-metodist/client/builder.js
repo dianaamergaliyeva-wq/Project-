@@ -89,7 +89,7 @@ function seminarCards(rows){
  const titles=['Приказ или письмо-приглашение','Программа','Справка','Протокол','Фото- и видеоотчёт','Сертификаты']
  const hints=['Выберите документ для подготовки семинара','Цель, расписание и ведущие','Выводы и рекомендации','Решения и поручения','Описание и ссылки на материалы','Генератор PDF по списку участников']
  const tones=[['#ecf0ff','#335dcc'],['#e1f6fc','#067699'],['#fff6dc','#966800'],['#f1ebff','#7746bd'],['#e0f7ef','#098160'],['#e9eeff','#354ed4']]
- const tile=(r,i)=>`<div class="box semTile"><button type=button class=kindTile data-doc="${i}"><span class=ico style="background:${tones[i][0]};color:${tones[i][1]}">${icon([13,2,13,1,5,12][i])}</span><strong>${titles[i]}</strong><span class=semHint>${hints[i]}</span><small>${i===5?'Открыть генератор':r.d?'Черновик сохранён':i===0?'Открыть · '+r.k:'Открыть шаблон'}</small></button>${i===0?seminarPicker(r.k):''}${fileButton(i,r.k)}</div>`
+ const tile=(r,i)=>`<div class="box semTile"><button type=button class=kindTile data-doc="${i}"><span class=ico style="background:${tones[i][0]};color:${tones[i][1]}">${icon([13,2,13,1,5,12][i])}</span><strong>${titles[i]}</strong><span class=semHint>${hints[i]}</span><small>${i===5?'Открыть генератор':r.d?'Черновик сохранён':i===0?'Открыть · '+r.k:'Открыть шаблон'}</small></button>${i===0?seminarPicker(r.k):''}${fileButton(i,r.k)}${readyButton(i)}</div>`
  return ['До мероприятия','По итогам'].map((title,n)=>`<div class=semGroup><h2>${title}</h2><div class=semTiles>${rows.map((r,i)=>r.section===n?tile(r,i):'').join('')}</div></div>`).join('')
 }
 function packetRows(e,g){
@@ -322,13 +322,47 @@ function attachVoice(root,el,generate){
   }catch{error='Не удалось включить микрофон. Проверьте разрешения браузера.';finish();message.textContent=error}
  }
 }
+function readyKey(id,k,variant){
+ return scopeKey('bilim-ready-'+id+'-'+k+(variant&&variant!=='blank'?'-'+variant:''))
+}
+function setReady(id,k,variant,flag){
+ const key=readyKey(id,k,variant)
+ if(flag)localStorage.setItem(key,'1')
+ else localStorage.removeItem(key)
+ document.dispatchEvent(new CustomEvent('bilim-ready',{detail:id}))
+}
+function readyButton(i){
+ return `<button class=readyFlag data-ready="${i}" type=button aria-pressed=false>Не готово</button>`
+}
+let refreshReady
+document.addEventListener('bilim-ready',ev=>refreshReady?.(ev.detail))
+function setupReady(e,rows){
+ const buttons=app.querySelectorAll('[data-ready]'),summary=app.querySelector('#readySummary')
+ refreshReady=id=>{
+  if(id!==e.id||!summary.isConnected)return
+  let count=0
+  buttons.forEach(b=>{
+   const r=rows[+b.dataset.ready],ready=localStorage.getItem(readyKey(id,r.k,r.d?.variant))==='1'
+   if(ready)count++
+   b.closest('.semTile,.kitRow').classList.toggle('needsDoc',!ready)
+   b.setAttribute('aria-pressed',String(ready))
+   b.textContent=ready?'✓ Готово':'Отметить готовым'
+   b.title=ready?'Снять отметку о готовности':'Документ не готов. Нажмите, когда он будет готов.'
+   b.setAttribute('aria-label',r.label+' · '+(ready?'Снять отметку о готовности':'Отметить готовым'))
+   b.onclick=()=>{try{setReady(id,r.k,r.d?.variant,!ready)}catch{alert('Не удалось сохранить отметку в браузере.')}}
+  })
+  summary.textContent='Готово документов — '+count+' из '+rows.length+(count<rows.length?'. Пунктиром выделены документы, которые нужно подготовить.':'')
+ }
+ refreshReady(e.id)
+}
 function eventDocs(e){
  const g=route(e)??0,rows=packetRows(e,g),after=rows.filter(r=>r.section===1)
  const done=planTools.status(e)==='Проведено'||!!e.report
- const group=(n,t)=>`<div class="box kitGroup"><h2>${t}</h2>${rows.map((r,i)=>r.section!==n?'':`<div class=kitRow><button type=button data-doc="${i}"><span>${esc(r.label)}<small>${r.d?'Черновик сохранён':'Открыть шаблон'}</small></span>${icon(8)}</button>${fileButton(i,r.k)}</div>`).join('')}</div>`
+ const group=(n,t)=>`<div class="box kitGroup"><h2>${t}</h2>${rows.map((r,i)=>r.section!==n?'':`<div class=kitRow><button type=button data-doc="${i}"><span>${esc(r.label)}<small>${r.d?'Черновик сохранён':'Открыть шаблон'}</small></span>${icon(8)}</button>${fileButton(i,r.k)}${readyButton(i)}</div>`).join('')}</div>`
  app.innerHTML=`<div class="flow docCatalog"><div class="between wrap"><h1>Конструктор документов</h1>${button('← К карточке мероприятия','editAI('+e.id+')','plain link')}</div>
  <div class="box kitHead"><h2>${esc(e.title)}</h2><small>${esc(e.type)} · ${esc(when(e))} · ${esc(planTools.status(e))}</small>
  <div class="flex wrap">${e.type==='Семинар'?button(icon(13)+'Генератор документов','orderStudio.packet('+e.id+',null,false)','attendBtn'):''}${button('Скачать пакет документов','orderStudio.packet('+e.id+',null,true)','primary')}${button('Сертификаты PDF','certificates.open('+e.id+')')}${button('Все шаблоны','moveAI(1)')}${done?button('ИИ-помощник',"document.getElementById('kitAI').scrollIntoView()",'attendBtn'):''}</div>
+ <small id=readySummary role=status></small>
  ${route(e)==null?'<small>Для этого типа использован базовый комплект семинара.</small>':''}</div>
  ${e.type==='Семинар'?seminarCards(rows):`<div class=kitGrid>${group(0,'До мероприятия')}${group(1,'По итогам мероприятия')}</div>`}
  ${rows.some(r=>r.section===2)?group(2,'Дополнительные черновики'):''}
@@ -347,9 +381,11 @@ function eventDocs(e){
   first.onchange=()=>{
    localStorage.setItem(seminarKey(e),first.value)
    rows[0]=seminarRows(e)[0]
+   refreshReady(e.id)
    app.querySelector('[data-doc="0"] small').textContent=rows[0].d?'Черновик сохранён':'Открыть · '+rows[0].k
   }
  }
+ setupReady(e,rows)
  const root=app.querySelector('#kitAI')
  const el=id=>root.querySelector('#'+id)
  app.querySelectorAll('[data-doc]').forEach(b=>b.onclick=()=>{
@@ -422,7 +458,7 @@ app.innerHTML=`<div class="flow docCatalog"><div class=between><div><h1>Конс
 <div id=docShelf class=box></div></div>`;shelf();uploads.library()
 }
 function create(i){if(i===0)return certificates.open(+document.getElementById('docSelect').value);open(+document.getElementById('docSelect').value,kinds[i])}
-return {eventDocs,open,shelf,catalog,create,packet,actions,upload:()=>uploads.upload(kinds),useTemplate:id=>open(+document.getElementById('docSelect').value,id)}
+return {setReady,eventDocs,open,shelf,catalog,create,packet,actions,upload:()=>uploads.upload(kinds),useTemplate:id=>open(+document.getElementById('docSelect').value,id)}
 })()
 class WordZip {
  entries=[]

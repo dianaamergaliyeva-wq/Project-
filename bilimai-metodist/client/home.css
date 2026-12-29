@@ -272,3 +272,12 @@ header .audienceSelect span{color:#52647f}
 #strategyFolders svg{width:28px;height:28px;color:#365edb}
 #strategyList .item{border-bottom:1px solid var(--line);padding-block:14px}
 #strategyList .item:last-child{border-bottom:0}
+
+.docCatalog .semTile.needsDoc,.docCatalog .kitRow.needsDoc{border:2px dashed #d28821;background:#fffcf5}
+.docCatalog .kitRow{border-radius:12px;padding:10px;margin-top:10px}
+.docCatalog .readyFlag,.docCatalog .kitGroup .readyFlag{border:1px solid #b1e2cb;background:#eaf9f3;color:#066845;display:inline-flex;justify-content:center;align-items:center;font-size:13px;font-weight:600;line-height:1.4;white-space:normal;border-radius:8px;padding:8px 12px;min-height:36px;width:fit-content}
+.docCatalog .semTile .readyFlag{margin:0 16px 16px;max-width:calc(100% - 32px)}
+.docCatalog .kitRow .readyFlag{grid-column:1/-1}
+.docCatalog .needsDoc .readyFlag{background:#fff1d7;border-color:#f5d49e;color:#854800}
+.docCatalog .readyFlag:hover{filter:brightness(.96)}
+.docCatalog #readySummary{margin:0;color:#425473}
