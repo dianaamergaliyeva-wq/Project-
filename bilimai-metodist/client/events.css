@@ -131,3 +131,33 @@ body.orgWide .bcScreen{width:100%;min-width:0}
 .requestView strong{display:block;margin-bottom:14px}
 @media(max-width:1320px){.requestRow{grid-template-columns:1fr 1fr auto}.requestRow .actions{grid-column:1/-1}}
 @media(max-width:680px){.requestRow{grid-template-columns:100%;gap:10px;justify-items:start}.requestRow button{width:100%}}
+.snCollege{background:white;border:1px solid #dee2ed;border-radius:12px;overflow:hidden;font:14px/1.4 Arial,sans-serif;color:#2d3547}
+.snCollege [hidden]{display:none!important}
+.snTop,.snBottom{display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(110deg,#2c408f,#415abe,#2e4299);padding:20px 24px;color:white}.snTop strong{letter-spacing:.6px}
+.snBottom{min-height:88px;font-size:13px}
+.snGrid{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:220px minmax(0,1fr);gap:26px;padding:25px 24px 44px;min-height:570px}
+.snMenu{align-self:start;margin-top:70px;box-shadow:0 2px 13px #18234616;border-radius:4px;overflow:hidden}
+.snMenu details{padding:0;margin:0;background:#f5f6fc;border:0;border-left:3px solid #354aa3;border-radius:0}
+.snMenu button,.snMenu summary,.snStatic{display:block;border:0;border-bottom:1px solid #e7e9ef;background:transparent;width:100%;padding:10px 13px;white-space:normal;text-align:left;border-radius:0;line-height:1.35;font:inherit;color:#33499a;height:auto}
+.snMenu summary{cursor:pointer;font-weight:600}
+.snMenu summary:after{content:'⌄';float:right}
+.snMenu details[open] summary:after{content:'⌃'}
+.snMenu button:hover,.snMenu button[aria-current]{background:#e4e8fc;font-weight:600}
+.snMenu .snApply{background:#3349a4;color:white;font-weight:600}
+.snMenu .snApply:hover{background:#24377e}
+.snStatic{color:#54596a}
+.snBody{min-width:0}
+.snBody h1{font:normal 24px Arial;text-transform:uppercase;margin:21px 0}
+.snBody select[aria-label="Колледж"]{max-width:100%;width:auto}
+.snBody>.muted{margin:0 0 32px}
+.snBody .snNew{color:#48651c;border-color:#98b759}
+.snTable{overflow:auto}
+.snTable table{width:100%;border-collapse:collapse}
+.snTable th,.snTable td{text-align:center;border:1px solid #bcc4df;padding:9px;font-size:13px}
+.snTable th{color:#344999;background:#f4f5fc}
+#snEmpty{display:flex;align-items:center;justify-content:center;gap:24px;margin:18px 0}
+.snEmptyArt{width:132px;height:166px;position:relative;transform:rotate(11deg);background:linear-gradient(#eee 0 0) 20px 30px/85px 7px no-repeat,linear-gradient(#eee 0 0) 20px 49px/65px 7px no-repeat;border:2px solid #eee;box-shadow:-14px 14px #f6f6fa;margin:50px 36px}
+.snEmptyArt:before,.snEmptyArt:after{content:'';position:absolute;background:white;bottom:20px;right:-15px;width:64px;height:64px;border:12px solid #5063be;border-radius:50%}
+.snEmptyArt:after{width:55px;height:12px;background:#5063be;transform:rotate(38deg);right:-52px;bottom:13px;border:0;border-radius:6px}
+#snFilter{margin-top:16px}
+@media(max-width:850px){.snGrid{grid-template-columns:minmax(0,1fr);padding:16px;gap:16px}.snStatic,.snBottom{display:none}.snMenu{margin:0}.snTop{height:46px;width:100%;background-size:auto 100%;background-position:left}.snBody h1{font-size:20px}.snBody>.muted{margin:14px 0}.snBody>.between{flex-wrap:wrap}#snEmpty{flex-direction:column;gap:8px}}

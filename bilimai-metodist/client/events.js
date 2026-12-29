@@ -461,7 +461,7 @@ function schoolRequestExamples(){
 }
 let requestsOnly=false
 function openFlow(id,k=0){requestsOnly=k===2;if(requestsOnly)schoolRequestExamples();flowId=id||eligible().find(x=>x.flow?.apps.some(a=>!a.status))?.id||(requestsOnly?eligible().find(x=>x.flow?.apps.length)?.id:0)||0;step=k;go(6)}
-function orgView(n=school){schoolRequestExamples();journalDay='';correcting='';school=n;opened=0;inboxTab=0;go(7)}
+function orgView(n=school){schoolRequestExamples();journalDay='';correcting='';school=n;opened=0;inboxTab=mode?1:0;go(7)}
 function redraw(t=''){hint=t;render()}
 function eventNav(){
 let org=page===7;frame(org?2:1)
@@ -540,7 +540,7 @@ function bcChoices(){
  }
  if(available.length||incoming.length)return [...available,...incoming]
  if(eligible().some(x=>x.bcKey==='example-'+school))return []
- return [makeSchoolEvent({title:learner?'Исследовательские проекты школьников':'Практики цифрового обучения',type:'Конференция',date:'2027-01-15',time:'10:00',place:'Методический центр'},'example-'+school,'Демонстрационное приглашение для проверки подачи заявки.')]
+ return [makeSchoolEvent({title:learner?(mode?'Исследовательские проекты студентов':'Исследовательские проекты школьников'):'Практики цифрового обучения',type:'Конференция',date:'2027-01-15',time:'10:00',place:'Методический центр'},'example-'+school,'Демонстрационное приглашение для проверки подачи заявки.')]
 }
 function makeSchoolEvent(info,key,message){
  const x={...info,id:Date.now(),bcKey:key,source:sources[0],owner:'Методист отдела образования',level:levels[0],s:1,num:'',goal:message,result:''}
@@ -622,8 +622,50 @@ function bcApply(index=0){
  dlg.showModal();dlg.scrollTop=0
 }
 
+function collegeApply(){
+ if(bcChoices().length)return bcApply()
+ dlg.innerHTML='<h2>Приём заявок закрыт</h2><p>Для выбранного колледжа нет мероприятий с открытым приёмом заявок.</p>'+button('Закрыть','dlg.close()')
+ dlg.showModal()
+}
+function collegeCabinet(list,x){
+ const tab=inboxTab, name=['Приглашения','Заявки','Мои документы'][tab]
+ const link=(label,n)=>'<button type=button '+(tab===n?'aria-current="page"':'')+' onclick="journalOpen('+n+')">'+label+'</button>'
+ const rows=list.flatMap(item=>item.flow.apps.filter(a=>a.org===school).map(a=>({a,item})))
+ const table=`<div class="between wrap"><button onclick="document.getElementById('snFilter').hidden=!document.getElementById('snFilter').hidden">Фильтры ⌄</button>
+ <button class=snNew onclick="collegeApply()">＋ Подать заявку</button></div>
+ <label id=snFilter hidden>Поиск по ФИО, мероприятию или статусу<input type=search oninput="collegeFilter(this.value)"></label>
+ <p>Количество заявок — <b id=snCount>${rows.length}</b></p>
+ <div class=snTable><table><thead><tr><th>№</th><th>ФИО</th><th>Мероприятие</th><th>Дата мероприятия</th><th>Статус</th><th>Операции</th></tr></thead>
+ <tbody>${rows.map(({a,item},i)=>`<tr><td>${i+1}</td><td>${esc(a.person)}</td><td>${esc(item.title)}</td><td>${short(item.date)}</td><td>${statusOf(a)}</td><td>${button('Просмотреть','readMsg('+item.id+')')}</td></tr>`).join('')}</tbody></table></div>
+ <div id=snEmpty ${rows.length?'hidden':''}><div class=snEmptyArt></div><div><strong>По выбранным данным нет записей</strong><p>Здесь появятся заявки вашего колледжа.</p></div></div>`
+ return `<div class=snCollege><div class=snTop><strong>SmartNation COLLEGE</strong><span>ТиПО　 ·　 Русский</span></div>
+ <div class=snGrid><div class=snMenu>
+ <div class=snStatic>Профиль</div><div class=snStatic>Заявки на просмотр данных</div><div class=snStatic>Мой колледж</div><div class=snStatic>Образовательный процесс</div><div class=snStatic>Мониторинг</div><div class=snStatic>Дистанционное обучение</div>
+ <details open><summary>Документооборот</summary>
+ ${link('Приглашения ('+unread()+')',0)}${link('Заявки',1)}
+ <button type=button class=snApply onclick="collegeApply()">Подать заявку на участие в мероприятии</button>
+ ${link('Мои документы',2)}</details>
+ <div class=snStatic>Экзамены</div><div class=snStatic>Архив учебного года</div></div>
+ <div class=snBody><small>Главная　›　Документооборот　›　${name}</small>
+ <div class="between wrap"><h1>${name}</h1><select aria-label="Колледж" onchange="orgView(+this.value)">${opts(orgs(),orgs()[school])}</select></div>
+ <p class=muted>Демоверсия ТиПО · Заявки сохраняются только в этом браузере.</p>
+ ${hint?`<div class=info role=status>${esc(hint)}</div>`:''}
+ ${x?button('← Назад','journalOpen('+tab+')'):''}
+ ${tab===1&&!x?table:journalBody(list,x,tab)}</div></div><div class=snBottom>SmartNation College　 ·　 Демонстрационный кабинет ТиПО</div></div>`
+}
+function collegeFilter(value){
+ const text=value.trim().toLowerCase()
+ let n=0
+ document.querySelectorAll('.snTable tbody tr').forEach(row=>{
+  row.hidden=!row.textContent.toLowerCase().includes(text)
+  if(!row.hidden)n++
+ })
+ document.getElementById('snCount').textContent=n
+ document.getElementById('snEmpty').hidden=!!n
+}
 function organization(){
 let list=msgs(),x=list.find(x=>x.id===opened)
+if(mode)return collegeCabinet(list,x)
 let top=`<div class=between><div><h1>Кабинет заместителя директора</h1><small>Демонстрационные данные · 23 декабря 2026 г.</small></div><select aria-label="Организация" onchange="orgView(+this.value)">${opts(orgs(),orgs()[school])}</select></div>${mode?`<div class=flex>${button('Уведомления ('+unread()+')','orgView()',!inboxTab?'primary':'')}${button('Мои заявки','inboxTab=1;opened=0;render()',inboxTab===1?'primary':'')}${button('Мои документы','inboxTab=2;opened=0;render()',inboxTab===2?'primary':'')}</div>`:''}${hint?`<div class=info role=status>${esc(hint)}</div>`:''}`
 if(!mode){
  const calendar=!inboxTab&&!x
