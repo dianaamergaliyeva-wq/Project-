@@ -89,7 +89,7 @@ function seminarCards(rows){
  const titles=['Приказ или письмо-приглашение','Программа','Справка','Протокол','Фото- и видеоотчёт','Сертификаты']
  const hints=['Выберите документ для подготовки семинара','Цель, расписание и ведущие','Выводы и рекомендации','Решения и поручения','Описание и ссылки на материалы','Генератор PDF по списку участников']
  const tones=[['#ecf0ff','#335dcc'],['#e1f6fc','#067699'],['#fff6dc','#966800'],['#f1ebff','#7746bd'],['#e0f7ef','#098160'],['#e9eeff','#354ed4']]
- const tile=(r,i)=>`<div class="box semTile"><button type=button class=kindTile data-doc="${i}"><span class=ico style="background:${tones[i][0]};color:${tones[i][1]}">${icon([13,2,13,1,5,12][i])}</span><strong>${titles[i]}</strong><span class=semHint>${hints[i]}</span><small>${i===5?'Открыть генератор':r.d?'Черновик сохранён':i===0?'Открыть · '+r.k:'Открыть шаблон'}</small></button>${i===0?seminarPicker(r.k):''}</div>`
+ const tile=(r,i)=>`<div class="box semTile"><button type=button class=kindTile data-doc="${i}"><span class=ico style="background:${tones[i][0]};color:${tones[i][1]}">${icon([13,2,13,1,5,12][i])}</span><strong>${titles[i]}</strong><span class=semHint>${hints[i]}</span><small>${i===5?'Открыть генератор':r.d?'Черновик сохранён':i===0?'Открыть · '+r.k:'Открыть шаблон'}</small></button>${i===0?seminarPicker(r.k):''}${fileButton(i,r.k)}</div>`
  return ['До мероприятия','По итогам'].map((title,n)=>`<div class=semGroup><h2>${title}</h2><div class=semTiles>${rows.map((r,i)=>r.section===n?tile(r,i):'').join('')}</div></div>`).join('')
 }
 function packetRows(e,g){
@@ -232,7 +232,7 @@ ${field('city','Населённый пункт')}${field('type','Вид мер�
 ${tpl?field('body','Текст шаблона','area'):presets[kind].map((v,i)=>field('abc'[i],v,i===1?'area':'text')).join('')}
 ${pair(field('post','Должность'),field('person','ФИО подписанта'))}</form>
 <div class=previewDoc><div class=eyebrowDoc>Предпросмотр · Учебный шаблон</div><article></article></div></div>
-<div class="barDoc bottomDoc"><span role=status>${saved?'Сохранено в этом браузере':'Новый документ'}</span><div class="flex wrap"><button id=printDoc>Печать</button><button id=wordDoc>Скачать Word</button><button class=primary id=saveDoc>Сохранить черновик</button></div></div>`
+<div class="barDoc bottomDoc"><span role=status>${saved?'Сохранено в этом браузере':'Новый документ'}</span><div class="flex wrap"><button id=printDoc>Печать</button><button id=wordDoc title="Word (.docx)">Скачать документ</button><button class=primary id=saveDoc>Сохранить черновик</button></div></div>`
 if(q('#regUpload'))q('#regUpload').onclick=()=>{if(!stored)saveDoc();uploads.upload(kinds,'Положение')}
 q('form').onsubmit=e=>e.preventDefault()
 q('form').oninput=e=>{if(!e.target.name)return;values[e.target.name]=e.target.value;stored=false;q('[role=status]').textContent='Есть изменения';preview()}
@@ -266,10 +266,66 @@ zip.file('word/document.xml','<w:document xmlns:w="http://schemas.openxmlformats
 return zip.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'})}
 function word(){
 let a=document.createElement('a');a.download=display(kind)+' '+values.date+'.docx';a.href=URL.createObjectURL(wordBlob(parts()));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
+function singleFile(kind,data,variant='blank'){
+ const link=document.createElement('a')
+ link.download=safe(kind+' — '+(data.title||data.day||'Мероприятие'))+'.docx'
+ link.href=URL.createObjectURL(wordBlob(parts(data,kind,variant)))
+ link.click()
+ setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+}
+function fileButton(i,k){
+ return `<button type=button class=oneFile data-file="${i}" aria-label="Скачать документ · ${esc(k)} · DOCX"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>${k==='Сертификат'?'Скачать шаблон DOCX':'Скачать документ'}</button>`
+}
+function attachVoice(root,el,generate){
+ const mic=el('kitMic'),send=el('kitSend'),note=el('kitNotes'),message=el('voiceMsg')
+ const Speech=window.SpeechRecognition||window.webkitSpeechRecognition
+ let current
+ send.onclick=()=>{if(!current&&!generate.disabled)generate.click()}
+ mic.onclick=()=>{
+  if(current){current.stop();return}
+  if(!Speech){message.textContent='Голосовой ввод недоступен в этом браузере. Используйте диктовку клавиатуры или введите текст.';note.focus();return}
+  if(note.value.length>=note.maxLength){message.textContent='Сократите текст перед диктовкой.';return}
+  const original=note.value.trimEnd()
+  let recognition,watch,limit,error='',spoken=''
+  function finish(){
+   if(!recognition||current!==recognition)return
+   current=null;watch?.disconnect();clearTimeout(limit)
+   window.removeEventListener('pagehide',leave)
+   note.readOnly=generate.disabled=send.disabled=false
+   mic.setAttribute('aria-pressed','false');mic.title='Голосовое сообщение';mic.setAttribute('aria-label',mic.title)
+   message.textContent=error||(spoken?'Проверьте текст и нажмите стрелку для генерации.':'Речь не распознана. Попробуйте ещё раз.')
+  }
+  function leave(){finish();recognition.abort()}
+  try{
+   recognition=new Speech();current=recognition
+   recognition.lang='ru-RU';recognition.interimResults=true;recognition.continuous=true
+   recognition.onresult=event=>{
+    if(current!==recognition)return
+    spoken=Array.from(event.results,r=>r[0].transcript.trim()).filter(Boolean).join(' ')
+    const text=[original,spoken].filter(Boolean).join('\n')
+    note.value=text.slice(0,note.maxLength);note.scrollTop=note.scrollHeight
+    if(text.length>note.maxLength){error='Достигнут предел в 5000 символов. Проверьте конец текста.';recognition.stop()}
+   }
+   recognition.onerror=ev=>{
+    error=({'not-allowed':'Разрешите доступ к микрофону в настройках браузера.','audio-capture':'Микрофон недоступен.','no-speech':'Речь не распознана. Повторите диктовку.',network:'Служба распознавания речи недоступна. Проверьте подключение.'})[ev.error]||'Не удалось распознать речь. Повторите диктовку или введите текст.'
+    finish()
+   }
+   recognition.onend=finish
+   watch=new MutationObserver(()=>{if(!root.isConnected)leave()})
+   watch.observe(document.body,{childList:true,subtree:true})
+   window.addEventListener('pagehide',leave)
+   note.readOnly=generate.disabled=send.disabled=true
+   mic.title='Остановить запись';mic.setAttribute('aria-label',mic.title);mic.setAttribute('aria-pressed','true')
+   message.textContent='Слушаю… Нажмите микрофон ещё раз, чтобы остановить запись.'
+   limit=setTimeout(()=>recognition.stop(),120000)
+   recognition.start()
+  }catch{error='Не удалось включить микрофон. Проверьте разрешения браузера.';finish();message.textContent=error}
+ }
+}
 function eventDocs(e){
  const g=route(e)??0,rows=packetRows(e,g),after=rows.filter(r=>r.section===1)
  const done=planTools.status(e)==='Проведено'||!!e.report
- const group=(n,t)=>`<div class="box kitGroup"><h2>${t}</h2>${rows.map((r,i)=>r.section!==n?'':`<button type=button data-doc="${i}"><span>${esc(r.label)}<small>${r.d?'Черновик сохранён':'Открыть шаблон'}</small></span>${icon(8)}</button>`).join('')}</div>`
+ const group=(n,t)=>`<div class="box kitGroup"><h2>${t}</h2>${rows.map((r,i)=>r.section!==n?'':`<div class=kitRow><button type=button data-doc="${i}"><span>${esc(r.label)}<small>${r.d?'Черновик сохранён':'Открыть шаблон'}</small></span>${icon(8)}</button>${fileButton(i,r.k)}</div>`).join('')}</div>`
  app.innerHTML=`<div class="flow docCatalog"><div class="between wrap"><h1>Конструктор документов</h1>${button('← К карточке мероприятия','editAI('+e.id+')','plain link')}</div>
  <div class="box kitHead"><h2>${esc(e.title)}</h2><small>${esc(e.type)} · ${esc(when(e))} · ${esc(planTools.status(e))}</small>
  <div class="flex wrap">${e.type==='Семинар'?button(icon(13)+'Генератор документов','orderStudio.packet('+e.id+',null,false)','attendBtn'):''}${button('Скачать пакет документов','orderStudio.packet('+e.id+',null,true)','primary')}${button('Сертификаты PDF','certificates.open('+e.id+')')}${button('Все шаблоны','moveAI(1)')}${done?button('ИИ-помощник',"document.getElementById('kitAI').scrollIntoView()",'attendBtn'):''}</div>
@@ -279,7 +335,11 @@ function eventDocs(e){
  <div class="box kitAI" id=kitAI><h2>ИИ-помощник · Итоговые документы</h2>
  ${done?`<p>Проверьте сведения из карточки и отчёта. Добавьте решения, рекомендации или другие факты для выбранного документа.</p>
  <label>Документ<select id=kitKind>${after.map((r,i)=>'<option value="'+i+'">'+esc(r.label)+'</option>').join('')}</select></label>
- <label>Факты и итоги<textarea rows=4 maxlength=5000 id=kitNotes placeholder="Какие вопросы обсудили, что решили и кому поручили следующий шаг?">${esc(e.report?.result||'')}</textarea></label>
+ <div><label for=kitNotes>Факты и итоги</label><div class=kitComposer><textarea rows=4 maxlength=5000 id=kitNotes placeholder="Какие вопросы обсудили, что решили и кому поручили следующий шаг?">${esc(e.report?.result||'')}</textarea><div class=voiceTools>
+ <button type=button id=kitMic aria-pressed=false aria-label="Голосовое сообщение" title="Голосовое сообщение"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-3 0h6"/></svg></button>
+ <button type=button id=kitSend aria-label="Отправить ИИ-помощнику и создать черновик" title="Отправить ИИ-помощнику и создать черновик"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button>
+ </div></div><small id=voiceMsg role=status>Голосовой ввод на русском языке. Браузер может передавать звук своей службе распознавания.</small>
+</div>
  <div class="flex wrap"><button type=button id=kitGenerate class=primary>Сгенерировать черновик</button><small id=kitMode>Проверяем доступность локальной модели…</small></div>
  <div role=status id=kitStatus></div><div id=kitOutput hidden></div>`:'<p>Помощник станет доступен, когда вы отметите мероприятие как проведённое или сохраните отчёт.</p>'}</div></div>`
  if(e.type==='Семинар'){
@@ -298,11 +358,17 @@ function eventDocs(e){
   open(e.id,r.k,g,r.d?.variant||'blank')
   dialog.addEventListener('close',()=>{if(b.isConnected&&packetRows(e,g).some(v=>v.label===r.label&&v.d))b.querySelector('small').textContent='Черновик сохранён'},{once:true})
  })
+ app.querySelectorAll('[data-file]').forEach(b=>b.onclick=()=>{
+  const row=rows[+b.dataset.file]
+  const latest=packetRows(e,g).find(v=>v.k===row.k&&v.label===row.label)||row
+  singleFile(latest.k,latest.v,latest.d?.variant||'blank')
+ })
  if(!done)return
  const config={expectedInputs:[{type:'text',languages:['ru']}],expectedOutputs:[{type:'text',languages:['ru']}]}
  const available=(async()=>{try{return !!window.LanguageModel&&await LanguageModel.availability(config)==='available'}catch{return false}})()
  available.then(ok=>el('kitMode').textContent=ok?'Локальная ИИ-модель браузера':'Локальная модель недоступна. Черновик будет составлен по шаблону.')
  const output=el('kitOutput'),status=el('kitStatus'),generate=el('kitGenerate')
+ attachVoice(root,el,generate)
  el('kitKind').onchange=()=>{output.hidden=true;status.textContent=''}
  generate.onclick=async()=>{
   const row=after[+el('kitKind').value],k=row.k,notes=el('kitNotes').value.trim()
@@ -313,7 +379,7 @@ function eventDocs(e){
   if(k==='Лист оценивания')draft[1]='[Критерий] — [баллы]'
 
   let session,used=false
-  generate.disabled=el('kitKind').disabled=el('kitNotes').disabled=true
+  el('kitMic').disabled=el('kitSend').disabled=generate.disabled=el('kitKind').disabled=el('kitNotes').disabled=true
   output.hidden=true;status.textContent='Готовим черновик…'
   try{
    if(await available){
@@ -323,12 +389,18 @@ function eventDocs(e){
     const result=JSON.parse(response.trim().replace(/^\x60{3}(?:json)?|\x60{3}$/gi,''))
     if(Array.isArray(result)&&result.length===3&&result.every(t=>typeof t==='string')){draft=result;used=true}
    }
-  }catch{}finally{session?.destroy?.();generate.disabled=el('kitKind').disabled=el('kitNotes').disabled=false}
+  }catch{}finally{session?.destroy?.();el('kitMic').disabled=el('kitSend').disabled=generate.disabled=el('kitKind').disabled=el('kitNotes').disabled=false}
   if(!root.isConnected)return
   const saved=read()[g+'-'+e.id+'-'+k]
   status.textContent=(used?'Черновик ИИ. ':'Черновик по шаблону. ')+'Проверьте текст и заполните пропуски.'+(saved?' Уже есть сохранённая версия.':'')
-  output.innerHTML=fields.map((label,j)=>'<label>'+esc(label)+'<textarea rows=3 placeholder="Заполните вручную">'+esc(draft[j]||'')+'</textarea></label>').join('')+'<button type=button class=primary>Открыть в конструкторе</button>'
+  output.innerHTML=fields.map((label,j)=>'<label>'+esc(label)+'<textarea rows=3 placeholder="Заполните вручную">'+esc(draft[j]||'')+'</textarea></label>').join('')+'<div class="flex wrap"><button type=button class=primary>Открыть в конструкторе</button><button type=button id=kitDownload>Скачать документ</button></div>'
   output.hidden=false
+  el('kitDownload').onclick=()=>{
+   const values={...v,...read()[g+'-'+e.id+'-'+k]?.values}
+   delete values.body
+   output.querySelectorAll('textarea').forEach((t,j)=>values['abc'[j]]=t.value)
+   singleFile(k,values)
+  }
   output.querySelector('button').onclick=()=>{
    const previous=read()[g+'-'+e.id+'-'+k]
    if(previous&&!confirm('Заменить три текстовых поля сохранённого черновика? Реквизиты останутся без изменений.'))return

@@ -186,3 +186,24 @@ header .audienceSelect span{color:#52647f}
 .docCatalog .semTile select{margin:0 16px 16px;width:calc(100% - 32px)}
 @media(max-width:1100px){.semTiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.docCatalog .semGroup .semTiles{grid-template-columns:1fr}}
+
+.docCatalog .oneFile,.docCatalog .kitGroup button.oneFile{display:inline-flex;align-items:center;justify-content:center;gap:7px;color:#2549bf;font-size:14px;line-height:1.3;background:#f3f6ff;border:1px solid #dce4fd;border-radius:9px;padding:10px 12px;white-space:normal;align-self:flex-start;width:fit-content}
+.docCatalog .semTile .oneFile{margin:0 16px 16px;max-width:calc(100% - 32px)}
+.docCatalog .oneFile:hover,.docCatalog .kitGroup button.oneFile:hover{background:#e5ecff}
+.docCatalog .kitRow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
+.docCatalog .kitRow button:first-child{border:none}
+.docCatalog .kitRow .oneFile{align-self:center;font-size:13px}
+.kitComposer{border:1px solid #dce0e8;border-radius:12px;background:white;overflow:hidden;margin-top:7px}
+.kitComposer:focus-within{border-color:#496be3;box-shadow:0 0 0 2px #3156ed18}
+.kitAI .kitComposer textarea{display:block;border:0;box-shadow:none;outline:none;padding:12px 14px;min-height:74px;resize:vertical}
+.voiceTools{display:flex;gap:6px;align-items:center;justify-content:flex-end;padding:0 10px 9px}
+.voiceTools button{border:0;border-radius:50%;width:40px;height:40px;min-height:40px;padding:0;display:grid;place-items:center;background:#fff;color:#1b2335}
+.voiceTools button:hover{background:#eef2ff}
+.voiceTools #kitSend{background:#3067c8;color:white}
+.voiceTools #kitSend:hover{background:#1e50a9}
+.voiceTools button[aria-pressed=true]{background:#ffe7e7;color:#b91c1c}
+.voiceTools button:disabled{opacity:.5;cursor:default}
+.docCatalog .voiceTools svg,.docCatalog .oneFile svg{height:20px;width:20px;flex:none;fill:none;color:inherit;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.docCatalog .oneFile svg{width:16px;height:16px}
+#voiceMsg{display:block;margin:6px 0 0;font-size:13px}
+@media(max-width:950px){.docCatalog .kitRow{grid-template-columns:minmax(0,1fr);gap:0;padding-bottom:10px}}
