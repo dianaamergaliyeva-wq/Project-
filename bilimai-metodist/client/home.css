@@ -266,3 +266,9 @@ header .audienceSelect span{color:#52647f}
 .planMark:focus-visible{outline:2px solid #345aec}
 .planNotice{display:inline-block;background:#fff5db;color:#805100;padding:4px 9px;border-radius:6px;font-size:13px;margin:0 0 12px}
 .planNotice.late{background:#fff0ee;color:#a13626}
+
+#strategyFolders .archiveFolder{white-space:normal;text-align:left;justify-content:flex-start}
+#strategyFolders .archiveFolder[aria-pressed=true]{border-color:#365edb;color:#244ac4;background:#eef3ff}
+#strategyFolders svg{width:28px;height:28px;color:#365edb}
+#strategyList .item{border-bottom:1px solid var(--line);padding-block:14px}
+#strategyList .item:last-child{border-bottom:0}

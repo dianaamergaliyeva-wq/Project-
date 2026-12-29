@@ -188,23 +188,73 @@ function archiveEvent(id){
  history.pushState({archive:location.hash},'','#'+cabinetPath('ai-event-'+id))
  routeHome()
 }
+function strategySets(){
+ const org=mode?'колледжа':'школы',unit=mode?'учебных групп':'классов'
+ const focus=mode?'практические задания по специальности вместе с наставниками предприятий':'задания по читательской грамотности вместе с учителями разных предметов'
+ const target=mode?'студентов, выполнивших практическое задание по критериям':'учеников, которые обосновывают ответ примерами из текста'
+ const dev='https://adilet.zan.kz/rus/docs/P2300000249',inc='https://adilet.zan.kz/rus/docs/P2400001143'
+ return [
+ ['Стратегия развития','Концепция развития образования на 2023–2029 годы',dev,[
+ ['Стратегия развития '+org,'Цель — увеличить долю '+target+'.\nИсходные данные — результаты входной диагностики за [период]. Базовый показатель [ ] %, целевой [ ] %.\nКоманда — заместитель директора, методист и руководители методических объединений.\nПлан работы — разработать '+focus+'. Провести апробацию, сопоставить результаты и скорректировать задания.\nКонтроль — раз в квартал обсуждать динамику на методическом совете. Ответственный [ФИО].'],
+ ['Карта показателей развития','Показатель — доля '+target+'.\nРасчёт — число достигших критерия разделить на число участников диагностики и умножить на 100 %.\nИсточник — обезличенные результаты сопоставимых заданий.\nБазовое значение [ ] %. План [ ] %. Факт [ ] %.\nПричины отклонения [ ]. Корректирующие меры [ ]. Следующее измерение [дата].']]],
+ ['Адал азамат','Направления воспитательной работы · Министерство просвещения','https://www.gov.kz/org/edu/press/news/details/1267749?lang=ru',[
+ ['План воспитательной работы «Адал азамат»','Цель — развивать ответственность и уважение к общему труду.\n1. Провести обсуждение «Что значит поступать честно?» на примерах из жизни '+org+'. Ответственные — руководители '+unit+'. Срок [дата].\n2. Организовать проект «Полезное дело» — выбрать проблему, согласовать решение и распределить роли. Срок [дата].\n3. Представить результат проекта и собрать отзывы участников.\nИтоги — число инициатив [ ], завершённых проектов [ ], предложения на следующий период [ ].'],
+ ['Паспорт проекта «Полезное дело»','Проблема [ ]. Кому поможет проект [ ].\nКоманда [ ]. Куратор [ ]. Сроки [ ].\nЭтапы — собрать предложения, выбрать одно решение, распределить обязанности, провести мероприятие.\nКак проверим результат — сравним ситуацию до и после проекта и обсудим отзывы.\nВклад участников [ ]. Что изменим в следующий раз [ ].']]],
+ ['Инклюзия','Концепция инклюзивной политики на 2025–2030 годы',inc,[
+ ['План развития инклюзивной среды','Цель — устранить препятствия для участия в занятиях и мероприятиях '+org+'.\n1. Собрать анонимные отзывы о доступности помещений и материалов.\n2. Определить приоритетные барьеры, назначить ответственных и установить сроки.\n3. Подготовить инструкции в текстовом и наглядном форматах, предложить несколько способов ответа.\n4. Провести повторную проверку с участниками.\nПоказатели — устранено [ ] барьеров из [ ]. Следующий пересмотр [дата].'],
+ ['Чек-лист доступности мероприятия','Отметка для каждого пункта — выполнено / нужна доработка / неприменимо.\n[ ] Доступны вход и маршрут до аудитории.\n[ ] В приглашении указан контакт для запросов о поддержке.\n[ ] Материалы доступны в читаемом электронном формате.\n[ ] Для видео есть субтитры или расшифровка.\n[ ] Участники могут задать вопрос устно или письменно.\nДоработки [ ]. Ответственный [ ]. Срок [ ].']]],
+ ['Дорожные карты','План действий по реализации концепции развития образования',dev,[
+ ['Дорожная карта реализации стратегии','Направление — качество обучения. Период [ ].\nЭтап 1 · Диагностика. Методист собирает исходные показатели до [дата]. Результат — аналитическая справка.\nЭтап 2 · Апробация. Педагоги разрабатывают '+focus+'. Срок [ ]. Результат — комплект заданий.\nЭтап 3 · Оценка. Заместитель директора сопоставляет показатели до [дата]. Результат — решение методического совета.\nРиски [ ]. Необходимые ресурсы [ ]. Статус [ ].'],
+ ['Дорожная карта по инклюзии','Задача — обеспечить доступность мероприятий '+org+'.\n1. До [дата] координатор проверяет доступность площадки. Результат — перечень барьеров.\n2. До [дата] администрация согласует ресурсы и план устранения барьеров. Результат — утверждённый график.\n3. До [дата] методист проверяет материалы и организует пробное занятие. Результат — заполненный чек-лист.\n4. До [дата] команда собирает обратную связь и обновляет план. Статус [ ].']]]
+ ]
+}
+async function strategyWord(title,body){
+ const zip=new WordZip(),ns='http://schemas.openxmlformats.org/'
+ zip.file('[Content_Types].xml','<Types xmlns="'+ns+'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>')
+ zip.file('_rels/.rels','<Relationships xmlns="'+ns+'package/2006/relationships"><Relationship Id="rId1" Type="'+ns+'officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>')
+ const lines=[title,...body.split('\n')].map((v,i)=>'<w:p><w:pPr><w:spacing w:after="180"/></w:pPr><w:r><w:rPr>'+(i?'':'<w:b/>')+'<w:sz w:val="'+(i?24:32)+'"/></w:rPr><w:t xml:space="preserve">'+esc(v.replace(/[\x00-\x08\x0B-\x1F]/g,''))+'</w:t></w:r></w:p>').join('')
+ zip.file('word/document.xml','<w:document xmlns:w="'+ns+'wordprocessingml/2006/main"><w:body>'+lines+'</w:body></w:document>')
+ const a=document.createElement('a')
+ a.download=title+'.docx';a.href=URL.createObjectURL(await zip.generateAsync({mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
 function strategyDocuments(){
- const sector=mode?'ТиПО':'ОШ',key='bilim-strategy-'+mode
+ const sector=mode?'ТиПО':'ОШ',key='bilim-strategy-'+mode,sets=strategySets()
  const read=()=>JSON.parse(localStorage.getItem(key)||'[]')
- app.innerHTML=`<div class="flow national"><div class="between wrap"><div><h1>Стратегические документы</h1><small>${sector} · Файлы сохраняются только в этом браузере</small></div><button class=primary id=strategyAdd>${icon(6)}Добавить документы</button></div>
- <div class=box><input type=file multiple hidden accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx" id=strategyFiles>
- <label>Поиск по названию<input type=search id=strategySearch placeholder="Введите название документа"></label>
- <p role=status id=strategyNote></p><div id=strategyList></div></div></div>`
- const add=app.querySelector('#strategyAdd'),input=app.querySelector('#strategyFiles'),search=app.querySelector('#strategySearch'),list=app.querySelector('#strategyList'),note=app.querySelector('#strategyNote')
+ let folder=0
+ app.innerHTML=`<div class="flow national"><div><h1>Стратегические документы</h1><small>${sector} · Файлы и изменения сохраняются в этом браузере</small></div>
+ <div class=archiveFolders id=strategyFolders></div>
+ <div class="box flow"><div class="between wrap"><h2 id=strategyTitle></h2><button class=primary id=strategyAdd>${icon(6)}Добавить документы</button></div>
+ <a class=blue id=strategySource target=_blank rel=noopener></a>
+ <input type=file multiple hidden accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx" id=strategyFiles>
+ <label>Поиск в папке<input type=search id=strategySearch placeholder="Введите название документа"></label>
+ <div role=status id=strategyNote></div><div id=strategyList></div></div></div>`
+ const find=id=>app.querySelector('#strategy'+id),add=find('Add'),input=find('Files'),search=find('Search'),list=find('List'),note=find('Note')
  function paint(){
-  const docs=read(),filtered=docs.filter(x=>x.name.toLowerCase().includes(search.value.toLowerCase().trim()))
-  list.innerHTML=filtered.map((x,i)=>`<div class="between wrap item"><div style="min-width:0;overflow-wrap:anywhere"><strong>${esc(x.name)}</strong><small>Добавлено ${esc(x.date)}</small></div><button data-index="${i}" class="plain link">Скачать</button></div>`).join('')||'<p class=muted>'+(docs.length?'По этому запросу документов нет.':'Здесь можно хранить стратегии, планы развития и дорожные карты. Добавьте первый документ в формате PDF, Word, Excel или PowerPoint.')+'</p>'
+  const docs=read(),[name,source,href,items]=sets[folder]
+  find('Title').textContent=name
+  find('Source').href=href;find('Source').textContent=source+' ↗'
+  find('Folders').innerHTML=sets.map(([t,,,templates],i)=>`<button type=button data-folder="${i}" aria-pressed="${i===folder}" class="box archiveFolder">${icon(5)}<span><strong>${t}</strong><small>Документов · ${templates.length+docs.filter(d=>(d.folder??0)===i).length}</small></span></button>`).join('')
+  find('Folders').querySelectorAll('button').forEach(b=>b.onclick=()=>{folder=+b.dataset.folder;note.textContent=search.value='';paint()})
+  const match=t=>t.toLowerCase().includes(search.value.trim().toLowerCase())
+  const filtered=docs.filter(x=>(x.folder??0)===folder&&match(x.name))
+  const id=i=>key+'-draft-'+folder+'-'+i
+  list.innerHTML=items.map(([title],i)=>!match(title)?'':`<div class="between wrap item"><div><strong>${title}</strong><small>${localStorage.getItem(id(i))?'Мой черновик':'Редактируемый образец'}</small></div><div class="flex wrap"><button data-open="${i}">Открыть</button><button class="plain link" data-word="${i}">Скачать DOCX</button></div></div>`).join('')+filtered.map((x,i)=>`<div class="between wrap item"><div style="min-width:0;overflow-wrap:anywhere"><strong>${esc(x.name)}</strong><small>Добавлено ${esc(x.date)}</small></div><button data-index="${i}" class="plain link">Скачать</button></div>`).join('')||'<p>По этому запросу документов нет.</p>'
   list.querySelectorAll('[data-index]').forEach(b=>b.onclick=()=>fetchFile(filtered[+b.dataset.index].key))
+  const text=i=>localStorage.getItem(id(i))||'Проект · '+sector+'\nОрганизация [название]     Период [указать]\n\n'+items[i][1]
+  list.querySelectorAll('[data-word]').forEach(b=>b.onclick=()=>{const i=+b.dataset.word;strategyWord(items[i][0],text(i))})
+  list.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{
+   const i=+b.dataset.open,title=items[i][0]
+   dlg.innerHTML=`<div class="between wrap"><h2>${title}</h2><button onclick="dlg.close()">Закрыть</button></div><label>Редактируемый образец<textarea rows=16 style="width:100%;line-height:1.55">${esc(text(i))}</textarea></label><div class="actions"><button class=primary data-save>Сохранить</button><button data-export>Скачать DOCX</button></div><p role=status></p>`
+   const value=()=>dlg.querySelector('textarea').value
+   dlg.querySelector('[data-save]').onclick=()=>{if(!value().trim())return;try{localStorage.setItem(id(i),value());paint();dlg.close()}catch{dlg.querySelector('p').textContent='Не удалось сохранить изменения.'}}
+   dlg.querySelector('[data-export]').onclick=()=>strategyWord(title,value())
+   dlg.showModal()
+  })
  }
  add.onclick=()=>input.click()
  search.oninput=paint
  input.onchange=async()=>{
-  const files=Array.from(input.files)
+  const destination=folder,files=Array.from(input.files)
   if(!files.length)return
   input.value=''
   if(files.some(f=>!f.size||!/[.](pdf|docx?|xlsx?|pptx?)$/i.test(f.name))){note.textContent='Выберите непустые файлы PDF, Word, Excel или PowerPoint.';return}
@@ -212,7 +262,7 @@ function strategyDocuments(){
   try{
    const form=new FormData()
    for(const f of files)form.append('Документ',f)
-   const date=new Date().toLocaleDateString('ru-RU'),newDocs=(await keepFiles(form)).map(d=>({...d,date}))
+   const date=new Date().toLocaleDateString('ru-RU'),newDocs=(await keepFiles(form)).map(d=>({...d,date,folder:destination}))
    localStorage.setItem(key,JSON.stringify([...newDocs,...read()]))
    search.value='';paint();note.textContent='Добавлено документов — '+newDocs.length
   }catch{note.textContent='Не удалось сохранить документы. Проверьте доступ к хранилищу браузера.'}
