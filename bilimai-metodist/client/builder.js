@@ -346,12 +346,12 @@ function setupReady(e,rows){
    if(ready)count++
    b.closest('.semTile,.kitRow').classList.toggle('needsDoc',!ready)
    b.setAttribute('aria-pressed',String(ready))
-   b.textContent=ready?'✓ Готово':'Отметить готовым'
+   b.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+(ready?'M4 12l5 5L20 6':'M3 12h18')+'"/></svg>'
    b.title=ready?'Снять отметку о готовности':'Документ не готов. Нажмите, когда он будет готов.'
    b.setAttribute('aria-label',r.label+' · '+(ready?'Снять отметку о готовности':'Отметить готовым'))
    b.onclick=()=>{try{setReady(id,r.k,r.d?.variant,!ready)}catch{alert('Не удалось сохранить отметку в браузере.')}}
   })
-  summary.textContent='Готово документов — '+count+' из '+rows.length+(count<rows.length?'. Пунктиром выделены документы, которые нужно подготовить.':'')
+  summary.textContent='Готово документов — '+count+' из '+rows.length+(count<rows.length?'. Красный минус — документ не готов. Нажмите на значок, чтобы изменить статус.':'')
  }
  refreshReady(e.id)
 }

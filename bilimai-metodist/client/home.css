@@ -273,11 +273,16 @@ header .audienceSelect span{color:#52647f}
 #strategyList .item{border-bottom:1px solid var(--line);padding-block:14px}
 #strategyList .item:last-child{border-bottom:0}
 
-.docCatalog .semTile.needsDoc,.docCatalog .kitRow.needsDoc{border:2px dashed #d28821;background:#fffcf5}
-.docCatalog .kitRow{border-radius:12px;padding:10px;margin-top:10px}
-.docCatalog .readyFlag,.docCatalog .kitGroup .readyFlag{border:1px solid #b1e2cb;background:#eaf9f3;color:#066845;display:inline-flex;justify-content:center;align-items:center;font-size:13px;font-weight:600;line-height:1.4;white-space:normal;border-radius:8px;padding:8px 12px;min-height:36px;width:fit-content}
-.docCatalog .semTile .readyFlag{margin:0 16px 16px;max-width:calc(100% - 32px)}
-.docCatalog .kitRow .readyFlag{grid-column:1/-1}
-.docCatalog .needsDoc .readyFlag{background:#fff1d7;border-color:#f5d49e;color:#854800}
-.docCatalog .readyFlag:hover{filter:brightness(.96)}
+.docCatalog .semTile,.docCatalog .kitRow{position:relative}
+.docCatalog .semTile.needsDoc,.docCatalog .kitRow.needsDoc{border:1px dashed #dc979f}
+.docCatalog .kitRow{border-radius:12px;padding:10px 54px 10px 10px;margin-top:10px}
+.docCatalog .readyFlag,.docCatalog .kitGroup .readyFlag{position:absolute;top:10px;right:10px;z-index:1;display:grid;place-items:center;width:42px;height:42px;padding:0;margin:0;border:0;background:transparent;color:#078352;border-radius:50%;cursor:pointer}
+.docCatalog .readyFlag svg{display:block;width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;color:inherit}
+.docCatalog .readyFlag[aria-pressed=false]{color:#d82030}
+.docCatalog .readyFlag[aria-pressed=false] svg{animation:docPulse 1.6s ease-in-out infinite}
+.docCatalog .readyFlag:hover,.docCatalog .readyFlag:focus-visible{background:#e3f7ed;outline:2px solid currentColor}
+.docCatalog .readyFlag[aria-pressed=false]:is(:hover,:focus-visible){background:#fff1f1}
+.docCatalog .readyFlag:is(:hover,:focus-visible) svg{animation:none}
+@keyframes docPulse{0%,100%{opacity:1}50%{opacity:.32}}
+@media(prefers-reduced-motion:reduce){.docCatalog .readyFlag[aria-pressed=false] svg{animation:none}}
 .docCatalog #readySummary{margin:0;color:#425473}
