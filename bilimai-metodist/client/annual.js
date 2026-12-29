@@ -52,7 +52,7 @@ function aiMenu(){
   [-1,'ai-diagnostics','Дашборд',0],[-2,'ai-history','История диагностик',11],
   ...(mode?[[0,'ai-college-events','Мероприятия',2]]:[[1,'ai-facilities','Оснащение школ','school'],[2,'ai-staff','Состав работников школ','people'],[3,'ai-knowledge','Карта педагогических знаний','book']])]
  const archive=[[6,'ai-archive','Архив мероприятий',5],[7,'ai-registry','Реестр',1]]
- const planning=[[0,'ai-plan','Годовой план',2],[1,'ai-documents','Конструктор документов',13],[4,'ai-procedures','Процедуры',3]]
+ const planning=[[8,'ai-strategy','Стратегические документы','book'],[0,'ai-plan','Годовой план',2],[1,'ai-documents','Конструктор документов',13],[4,'ai-procedures','Процедуры',3]]
  const shapes={
  school:'M2 9 12 3l10 6M4 8v13h16V8M10 21v-6h4v6M7 11h1m8 0h1M12 8v2',
  people:'M15 21v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2M12 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0M16 4a3.5 3.5 0 0 1 0 7m1 3a5 5 0 0 1 5 5v2',
@@ -69,9 +69,9 @@ function aiMenu(){
  side.innerHTML=`<div class="between aiBrand"><div class=brand>${brandMark}</div><button class=plain id=aiHide aria-label="Закрыть меню">${glyph(10)}</button></div>
  <nav class="diagMenu aiNav" aria-label="Разделы кабинета">
  ${group('diagnostic','Диагностика · '+(mode?'ТиПО':'ОШ'),links(diagnostics.slice(1),diagnosis)+pending,diagnosis&&current!==-1,links(diagnostics.slice(0,1),diagnosis))}
- ${group('planning','Планирование и документация',links(planning,!diagnosis),!diagnosis&&aiPage<6)}
+ ${group('planning','Планирование и документация',links(planning,!diagnosis),!diagnosis&&(aiPage<6||aiPage===8))}
  ${method?group('organizations','Работа с организациями','<a href="#methodist-apps">'+glyph(3)+'<span>Заявки</span></a>'):''}
- <div class=archiveNav>${links(archive,aiPage>=6)}
+ <div class=archiveNav>${links(archive,aiPage===6||aiPage===7)}
  ${mode?[['Аналитика',4],['Аттестация',12],['Курсы','book']].map(([title,img])=>`<button type="button" disabled>${glyph(img)}<span>${title}<small>В разработке</small></span></button>`).join(''):''}
  </div>
  </nav><div class=foot>Деморежим<small>Данные сохраняются в этом браузере</small></div>`
@@ -188,10 +188,43 @@ function archiveEvent(id){
  history.pushState({archive:location.hash},'','#'+cabinetPath('ai-event-'+id))
  routeHome()
 }
+function strategyDocuments(){
+ const sector=mode?'ТиПО':'ОШ',key='bilim-strategy-'+mode
+ const read=()=>JSON.parse(localStorage.getItem(key)||'[]')
+ app.innerHTML=`<div class="flow national"><div class="between wrap"><div><h1>Стратегические документы</h1><small>${sector} · Файлы сохраняются только в этом браузере</small></div><button class=primary id=strategyAdd>${icon(6)}Добавить документы</button></div>
+ <div class=box><input type=file multiple hidden accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx" id=strategyFiles>
+ <label>Поиск по названию<input type=search id=strategySearch placeholder="Введите название документа"></label>
+ <p role=status id=strategyNote></p><div id=strategyList></div></div></div>`
+ const add=app.querySelector('#strategyAdd'),input=app.querySelector('#strategyFiles'),search=app.querySelector('#strategySearch'),list=app.querySelector('#strategyList'),note=app.querySelector('#strategyNote')
+ function paint(){
+  const docs=read(),filtered=docs.filter(x=>x.name.toLowerCase().includes(search.value.toLowerCase().trim()))
+  list.innerHTML=filtered.map((x,i)=>`<div class="between wrap item"><div style="min-width:0;overflow-wrap:anywhere"><strong>${esc(x.name)}</strong><small>Добавлено ${esc(x.date)}</small></div><button data-index="${i}" class="plain link">Скачать</button></div>`).join('')||'<p class=muted>'+(docs.length?'По этому запросу документов нет.':'Здесь можно хранить стратегии, планы развития и дорожные карты. Добавьте первый документ в формате PDF, Word, Excel или PowerPoint.')+'</p>'
+  list.querySelectorAll('[data-index]').forEach(b=>b.onclick=()=>fetchFile(filtered[+b.dataset.index].key))
+ }
+ add.onclick=()=>input.click()
+ search.oninput=paint
+ input.onchange=async()=>{
+  const files=Array.from(input.files)
+  if(!files.length)return
+  input.value=''
+  if(files.some(f=>!f.size||!/[.](pdf|docx?|xlsx?|pptx?)$/i.test(f.name))){note.textContent='Выберите непустые файлы PDF, Word, Excel или PowerPoint.';return}
+  add.disabled=true;note.textContent='Сохраняем документы…'
+  try{
+   const form=new FormData()
+   for(const f of files)form.append('Документ',f)
+   const date=new Date().toLocaleDateString('ru-RU'),newDocs=(await keepFiles(form)).map(d=>({...d,date}))
+   localStorage.setItem(key,JSON.stringify([...newDocs,...read()]))
+   search.value='';paint();note.textContent='Добавлено документов — '+newDocs.length
+  }catch{note.textContent='Не удалось сохранить документы. Проверьте доступ к хранилищу браузера.'}
+  finally{add.disabled=false}
+ }
+ paint()
+}
 function expert(){
 document.body.classList.toggle('aiDiagnostic',aiPage===5)
 frame(isMethodCabinet()?1:0)
 aiMenu()
+if(aiPage===8)return strategyDocuments()
 if(aiPage===6)return eventArchive()
 if(aiPage===7)return eventRegistry()
 const match=location.hash.match(/^#(?:ai|methodist)-(event|documents)-(new|[0-9]+)$/)
