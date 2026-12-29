@@ -10,6 +10,7 @@ function routeHome(){if(dlg.open)dlg.close();hint='';aiPage=0;let h=location.has
 if(h==='methodist-work'){go(0);return}
 if(h==='methodist-apps'){openFlow(0,2);return}
 h=h.replace(/^methodist(?=-|$)/,'ai')
+if(h==='ai-registry'){aiPage=7;go(8);return}
 if(/^ai-archive(?:-\d{4}(?:-(?:0[1-9]|1[0-2]))?)?$/.test(h)){aiPage=6;go(8);return}
 if(/^ai-(event|documents)-(new|[0-9]+)$/.test(h)){aiPage=h.startsWith('ai-event-')?0:1;go(8);return}
 if(Object.hasOwn(diagnosticRoutes,h)){aiPage=5;go(8);return}

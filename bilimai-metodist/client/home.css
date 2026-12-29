@@ -237,3 +237,20 @@ header .audienceSelect span{color:#52647f}
 .periodBar button:disabled{opacity:.35}
 .aiGrid .cal .day.inPeriod{background:#eaf0ff;color:#2047b0}
 @media(max-width:640px){.aiGrid .planControls select{width:100%}.periodBar>div{justify-content:space-between;width:100%;gap:3px}.periodBar strong{font-size:13px}}
+
+.registry,.registry>.box{min-width:0}
+.registry h1{margin:0 0 6px}
+#registryForm{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr auto;align-items:end;gap:14px}
+#registryForm label{min-width:0}
+#registryForm :is(input,select){width:100%;min-width:0;min-height:44px}
+#registryForm button{min-height:44px}
+#registryCount{color:#51627a;font-size:14px;margin:24px 0 12px}
+.registryScroll{overflow:auto}
+.registryScroll table{width:100%;border-collapse:collapse;text-align:left}
+.registryScroll th,.registryScroll td{text-align:left;padding:14px 10px;border-bottom:1px solid var(--line);font-size:14px}
+.registryScroll th{background:#f5f7fc;color:#52627c;white-space:nowrap}
+.registryScroll td:nth-child(2){min-width:205px}
+.registryScroll td button{padding:0;text-align:left;white-space:normal;font-weight:600;line-height:1.45}
+.registryScroll tr:hover{background:#f7f9ff}
+@media(max-width:1150px){#registryForm{grid-template-columns:repeat(2,minmax(0,1fr))}#registryForm button{justify-self:start}}
+@media(max-width:600px){#registryForm{grid-template-columns:1fr}}

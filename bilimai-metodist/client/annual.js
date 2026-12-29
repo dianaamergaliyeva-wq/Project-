@@ -51,7 +51,7 @@ function aiMenu(){
  const diagnostics=[
   [-1,'ai-diagnostics','Дашборд',0],[-2,'ai-history','История диагностик',11],
   ...(mode?[[0,'ai-college-events','Мероприятия',2]]:[[1,'ai-facilities','Оснащение школ','school'],[2,'ai-staff','Состав работников школ','people'],[3,'ai-knowledge','Карта педагогических знаний','book']])]
- const archive=[[6,'ai-archive','Архив мероприятий',5]]
+ const archive=[[6,'ai-archive','Архив мероприятий',5],[7,'ai-registry','Реестр',1]]
  const planning=[[0,'ai-plan','Годовой план',2],[1,'ai-documents','Конструктор документов',13],[4,'ai-procedures','Процедуры',3]]
  const shapes={
  school:'M2 9 12 3l10 6M4 8v13h16V8M10 21v-6h4v6M7 11h1m8 0h1M12 8v2',
@@ -69,9 +69,9 @@ function aiMenu(){
  side.innerHTML=`<div class="between aiBrand"><div class=brand>${brandMark}</div><button class=plain id=aiHide aria-label="Закрыть меню">${glyph(10)}</button></div>
  <nav class="diagMenu aiNav" aria-label="Разделы кабинета">
  ${group('diagnostic','Диагностика · '+(mode?'ТиПО':'ОШ'),links(diagnostics.slice(1),diagnosis)+pending,diagnosis&&current!==-1,links(diagnostics.slice(0,1),diagnosis))}
- ${group('planning','Планирование и документация',links(planning,!diagnosis),!diagnosis&&aiPage!==6)}
+ ${group('planning','Планирование и документация',links(planning,!diagnosis),!diagnosis&&aiPage<6)}
  ${method?group('organizations','Работа с организациями','<a href="#methodist-apps">'+glyph(3)+'<span>Заявки</span></a>'):''}
- <div class=archiveNav>${links(archive,aiPage===6)}</div>
+ <div class=archiveNav>${links(archive,aiPage>=6)}</div>
  </nav><div class=foot>Деморежим<small>Данные сохраняются в этом браузере</small></div>`
  side.querySelectorAll('.groupToggle').forEach(control=>{
   const list=side.querySelector('#'+control.getAttribute('aria-controls'))
@@ -101,6 +101,48 @@ function aiMenu(){
   if(a.hash===location.hash){e.preventDefault();routeHome()}
  })
  document.title=(diagnosis?diagnostics:planning.concat(archive)).find(x=>x[0]===current)[2]+' · '+role+' · BilimAI'
+}
+const registryFilters=new Map()
+function eventRegistry(){
+ const list=aiList(),key=scopeKey(cabinetPath('ai-registry'))
+ const state=registryFilters.get(key)||{search:'',type:'',status:'',month:''}
+ registryFilters.set(key,state)
+ const status=e=>planTools.bucket(e)===4?'Уточнить статус':planTools.status(e)
+ const headers=['№','Мероприятие','Дата и время','Тип','Формат','Ответственный','Статус']
+ const values=(e,i)=>[String(i+1),e.title,e.date.split('-').reverse().join('.')+' · '+e.time,e.type,planTools.format(e),e.owner,status(e)]
+ const select=(id,title,all,get,label=String)=>{
+  const choices=[...new Set(list.map(get))].sort((a,b)=>a.localeCompare(b,'ru'))
+  if(!choices.includes(state[id]))state[id]=''
+  return `<label>${title}<select name="${id}"><option value="">${all}</option>${choices.map(v=>`<option value="${esc(v)}" ${v===state[id]?'selected':''}>${esc(label(v))}</option>`).join('')}</select></label>`
+ }
+ app.innerHTML=`<div class="flow registry"><div class="between wrap"><div><h1>Реестр мероприятий</h1><small>${scopeLabel()} · Годовой план</small></div><button class=primary id=registryExport>Скачать CSV</button></div>
+ <div class=box><form id=registryForm><label>Поиск<input name=search type=search value="${esc(state.search)}" placeholder="Название или ответственный"></label>
+ ${select('month','Месяц','Все месяцы',e=>e.date.slice(0,7),x=>fmt(x+'-01',{month:'long',year:'numeric'}))}
+ ${select('type','Тип мероприятия','Все типы',e=>e.type)}
+ ${select('status','Статус','Все статусы',status)}
+ <button type=button class="plain link" id=registryClear>Сбросить</button></form>
+ <p id=registryCount role=status></p><div class=registryScroll><table><thead><tr>${headers.map(t=>'<th>'+t+'</th>').join('')}</tr></thead><tbody></tbody></table></div></div></div>`
+ const form=app.querySelector('#registryForm'),save=app.querySelector('#registryExport')
+ let filtered
+ function update(){
+  const search=state.search.trim().toLowerCase()
+  filtered=list.filter(e=>(!state.month||e.date.startsWith(state.month))&&(!state.type||e.type===state.type)&&(!state.status||status(e)===state.status)&&[e.title,e.owner].join(' ').toLowerCase().includes(search))
+  save.disabled=!filtered.length
+  app.querySelector('#registryCount').textContent='Показано мероприятий — '+filtered.length+' из '+list.length
+  app.querySelector('.registry tbody').innerHTML=filtered.map((e,i)=>'<tr>'+values(e,i).map((v,j)=>'<td>'+(j===1?button(esc(v),'registryEvent('+e.id+')','plain link'):esc(v))+'</td>').join('')+'</tr>').join('')||'<tr><td colspan=7>Мероприятий не найдено.</td></tr>'
+ }
+ form.onsubmit=ev=>ev.preventDefault()
+ form.oninput=ev=>{state[ev.target.name]=ev.target.value;update()}
+ app.querySelector('#registryClear').onclick=()=>{for(const k of Object.keys(state))form.elements.namedItem(k).value=state[k]='';update()}
+ save.onclick=()=>{
+  const cell=v=>'"'+String(v??'').replace(/^\s*[=+@-]/,"'$&").replaceAll('"','""')+'"'
+  fileOut('Реестр мероприятий — '+scopeLabel()+'.csv',[headers,...filtered.map(values)].map(row=>row.map(cell).join(';')).join('\r\n'))
+ }
+ update()
+}
+function registryEvent(id){
+ history.pushState({registry:location.hash},'','#'+cabinetPath('ai-event-'+id))
+ routeHome()
 }
 function eventArchive(){
  const base=cabinetPath('ai-archive')
@@ -149,6 +191,7 @@ document.body.classList.toggle('aiDiagnostic',aiPage===5)
 frame(isMethodCabinet()?1:0)
 aiMenu()
 if(aiPage===6)return eventArchive()
+if(aiPage===7)return eventRegistry()
 const match=location.hash.match(/^#(?:ai|methodist)-(event|documents)-(new|[0-9]+)$/)
 if(match&&aiPage===(match[1]==='event'?0:1)){
  const id=match[2]==='new'?0:+match[2],event=findAI(id)
@@ -215,8 +258,9 @@ function editAI(id){
  location.hash=cabinetPath('ai-event-'+(id||'new'))
 }
 function eventPage(title,html,action,submit){
+ const fromRegistry=history.state?.registry==='#'+cabinetPath('ai-registry')
  const fromArchive=/^#(?:methodist|ai)-archive-\d{4}-\d{2}$/.test(history.state?.archive||'')?history.state.archive:''
- app.innerHTML=`<div class="flow eventPage"><div class="between wrap"><h1>${title}</h1>${fromArchive?button('← К архиву мероприятий','history.back()','plain link'):button('← К годовому плану','moveAI(0)','plain link')}</div>
+ app.innerHTML=`<div class="flow eventPage"><div class="between wrap"><h1>${title}</h1>${fromRegistry?button('← К реестру','history.back()','plain link'):fromArchive?button('← К архиву мероприятий','history.back()','plain link'):button('← К годовому плану','moveAI(0)','plain link')}</div>
  <form class="national box" id=eventSheet>${html}
  <div class=actions><button class=primary>${action}</button><button type=submit id=eventBuilder>${icon(13)} Конструктор документов</button></div>
  <small>При переходе в конструктор изменения сохраняются в годовом плане.</small></form></div>`
@@ -225,7 +269,7 @@ function eventPage(title,html,action,submit){
   ev.preventDefault()
   const id=submit(new FormData(form),ev.submitter)
   saveAI()
-  const path=ev.submitter?.id==='eventBuilder'?'ai-documents-'+id:fromArchive?fromArchive.slice(1):'ai-plan'
+  const path=ev.submitter?.id==='eventBuilder'?'ai-documents-'+id:fromRegistry?'ai-registry':fromArchive?fromArchive.slice(1):'ai-plan'
   if(path.startsWith('ai-documents-')){
    history.replaceState(null,'','#'+cabinetPath('ai-event-'+id))
    location.hash=cabinetPath(path)
