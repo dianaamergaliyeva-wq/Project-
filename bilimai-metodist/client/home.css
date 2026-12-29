@@ -207,3 +207,20 @@ header .audienceSelect span{color:#52647f}
 .docCatalog .oneFile svg{width:16px;height:16px}
 #voiceMsg{display:block;margin:6px 0 0;font-size:13px}
 @media(max-width:950px){.docCatalog .kitRow{grid-template-columns:minmax(0,1fr);gap:0;padding-bottom:10px}}
+
+.archiveNav{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+.archiveView{min-width:0}
+.archiveView h1{margin:0 0 6px}
+.archiveFolders{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,238px),1fr));gap:16px}
+.archiveFolders .archiveFolder{display:flex;align-items:center;gap:16px;min-height:120px;padding:20px;text-decoration:none;color:inherit;margin:0}
+.archiveFolder:only-child{max-width:340px}
+.archiveFolder strong{font-size:17px}
+.archiveFolder small{margin-top:5px}
+.archiveFolder svg{width:40px;flex:none}
+.archiveFolder:hover,.archiveFolder:focus-visible{border-color:#8ca6ff;color:#244bc5;background:#f9fbff}
+.archiveTrail{display:flex;gap:10px;flex-wrap:wrap;align-items:center;color:#51627a}
+.archiveTrail a{color:#2854c6}
+.archiveView .archivePending{color:#906000}
+.archiveView .scopeTabs{display:flex;gap:4px;padding:4px;background:#e7ebf7;border-radius:12px}
+.archiveView .scopeTabs button{background:transparent;border:none;padding:9px 18px}
+.archiveView .scopeTabs button[aria-pressed=true]{background:white;color:#274fc4;font-weight:700;box-shadow:0 1px 4px #18275015}

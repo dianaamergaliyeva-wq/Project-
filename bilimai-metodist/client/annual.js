@@ -51,6 +51,7 @@ function aiMenu(){
  const diagnostics=[
   [-1,'ai-diagnostics','Дашборд',0],[-2,'ai-history','История диагностик',11],
   ...(mode?[[0,'ai-college-events','Мероприятия',2]]:[[1,'ai-facilities','Оснащение школ','school'],[2,'ai-staff','Состав работников школ','people'],[3,'ai-knowledge','Карта педагогических знаний','book']])]
+ const archive=[[6,'ai-archive','Архив мероприятий',5]]
  const planning=[[0,'ai-plan','Годовой план',2],[1,'ai-documents','Конструктор документов',13],[4,'ai-procedures','Процедуры',3]]
  const shapes={
  school:'M2 9 12 3l10 6M4 8v13h16V8M10 21v-6h4v6M7 11h1m8 0h1M12 8v2',
@@ -68,8 +69,9 @@ function aiMenu(){
  side.innerHTML=`<div class="between aiBrand"><div class=brand>${brandMark}</div><button class=plain id=aiHide aria-label="Закрыть меню">${glyph(10)}</button></div>
  <nav class="diagMenu aiNav" aria-label="Разделы кабинета">
  ${group('diagnostic','Диагностика · '+(mode?'ТиПО':'ОШ'),links(diagnostics.slice(1),diagnosis)+pending,diagnosis&&current!==-1,links(diagnostics.slice(0,1),diagnosis))}
- ${group('planning','Планирование и документация',links(planning,!diagnosis),!diagnosis)}
+ ${group('planning','Планирование и документация',links(planning,!diagnosis),!diagnosis&&aiPage!==6)}
  ${method?group('organizations','Работа с организациями','<a href="#methodist-apps">'+glyph(3)+'<span>Заявки</span></a>'):''}
+ <div class=archiveNav>${links(archive,aiPage===6)}</div>
  </nav><div class=foot>Деморежим<small>Данные сохраняются в этом браузере</small></div>`
  side.querySelectorAll('.groupToggle').forEach(control=>{
   const list=side.querySelector('#'+control.getAttribute('aria-controls'))
@@ -98,12 +100,55 @@ function aiMenu(){
   if(side.classList.contains('open'))panel(false)
   if(a.hash===location.hash){e.preventDefault();routeHome()}
  })
- document.title=(diagnosis?diagnostics:planning).find(x=>x[0]===current)[2]+' · '+role+' · BilimAI'
+ document.title=(diagnosis?diagnostics:planning.concat(archive)).find(x=>x[0]===current)[2]+' · '+role+' · BilimAI'
+}
+function eventArchive(){
+ const base=cabinetPath('ai-archive')
+ const route=location.hash.match(/-archive-(\d{4})(?:-(0[1-9]|1[0-2]))?$/)
+ const yearOf=date=>Number(date.slice(0,4))-(!mode&&Number(date.slice(5,7))<9?1:0)
+ const yearLabel=y=>mode?String(y):y+'–'+(y+1)
+ const monthNames='Январь Февраль Март Апрель Май Июнь Июль Август Сентябрь Октябрь Ноябрь Декабрь'.split(' ')
+ const list=aiList().filter(e=>[3,4].includes(planTools.bucket(e)))
+ const years=[...new Set([2026,...list.map(e=>yearOf(e.date))])].sort((a,b)=>b-a)
+ const year=route&&years.includes(Number(route[1]))?Number(route[1]):0
+ const month=year&&route[2]?Number(route[2]):0
+ const months=Array.from({length:12},(_,i)=>{
+  const pos=i+(mode?0:8),m=pos%12+1,y=year+Math.floor(pos/12)
+  return {m,label:monthNames[m-1]+' '+y,stamp:y+'-'+String(m).padStart(2,'0')}
+ })
+ const selected=months.find(x=>x.m===month)
+ const href=(y,m)=>'#'+base+(y?'-'+y:'')+(m?'-'+String(m).padStart(2,'0'):'')
+ const folder=(title,rows,path)=>{
+  const count=rows.filter(e=>planTools.bucket(e)===3).length
+  return `<a class="box archiveFolder" href="${path}"><svg aria-hidden="true" viewBox="0 0 40 32"><path fill="#365edb" d="M1 7q0-4 4-4h10l5 5h15q4 0 4 4v14q0 4-4 4H5q-4 0-4-4z"/><path fill="#829ff9" d="M1 14q0-3 3-3h32q3 0 3 3v12q0 4-4 4H5q-4 0-4-4z"/></svg><span><strong>${title}</strong><small>Проведено · ${count}</small>${rows.length>count?'<small class=archivePending>Уточнить статус · '+(rows.length-count)+'</small>':''}</span></a>`
+ }
+ const trail=year?`<nav class=archiveTrail aria-label="Путь в архиве"><a href="${href()}">Архив мероприятий</a> / ${month?'<a href="'+href(year)+'">'+yearLabel(year)+'</a> / '+selected.label:yearLabel(year)}</nav>`:''
+ let content
+ if(!year)content='<div class=archiveFolders>'+years.map(y=>folder(yearLabel(y),list.filter(e=>yearOf(e.date)===y),href(y))).join('')+'</div>'
+ else if(!month)content='<div class=archiveFolders>'+months.map(x=>folder(x.label,list.filter(e=>e.date.startsWith(x.stamp+'-')),href(year,x.m))).join('')+'</div>'
+ else{
+  const rows=list.filter(e=>e.date.startsWith(selected.stamp+'-'))
+  content=[3,4].map(k=>{
+   const items=rows.filter(e=>planTools.bucket(e)===k)
+   return items.length?'<div class=box><h2>'+(k===3?'Проведено':'Уточнить статус')+' · '+items.length+'</h2>'+items.map(e=>aiRow(e).replace('editAI(','archiveEvent(')).join('')+'</div>':''
+  }).join('')||'<div class=box>За этот месяц в архиве нет мероприятий.</div>'
+ }
+ app.innerHTML=`<div class="flow archiveView"><div class="between wrap"><div><h1>Архив мероприятий</h1><small>${scopeLabel()} · ${mode?'Календарный год':'Учебный год'}</small></div><div class=scopeTabs>${['ОШ','ТиПО'].map((name,i)=>`<button aria-pressed="${mode===i}" onclick="switchArchive(${i})">${name}</button>`).join('')}</div></div>${trail}${content}</div>`
+}
+function switchArchive(next){
+ if(mode===next)return
+ history.replaceState(null,'','#'+cabinetPath('ai-archive'))
+ setScope(next,learner)
+}
+function archiveEvent(id){
+ history.pushState({archive:location.hash},'','#'+cabinetPath('ai-event-'+id))
+ routeHome()
 }
 function expert(){
 document.body.classList.toggle('aiDiagnostic',aiPage===5)
 frame(isMethodCabinet()?1:0)
 aiMenu()
+if(aiPage===6)return eventArchive()
 const match=location.hash.match(/^#(?:ai|methodist)-(event|documents)-(new|[0-9]+)$/)
 if(match&&aiPage===(match[1]==='event'?0:1)){
  const id=match[2]==='new'?0:+match[2],event=findAI(id)
@@ -162,7 +207,7 @@ function eventTools(e){
  add(e.report?'Открыть отчёт':'Отчёт',reportAI)
  actions.before(tools)
 }
-function slideAI(n){let d=date(focusDay);d.setDate(1);d.setMonth(d.getMonth()+n);let v=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-01';if(v>='2026-09-01'&&v<='2027-08-01'){focusDay=v;render()}}
+function slideAI(n){let d=date(focusDay);d.setDate(1);d.setMonth(d.getMonth()+n);let v=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-01';if(v>=(mode?'2026-01-01':'2026-09-01')&&v<='2027-08-01'){focusDay=v;render()}}
 function dialogAI(title,html,action,submit){
 dlg.innerHTML=`<div class=between><h2>${title}</h2>${button('Закрыть','dlg.close()')}</div><form class=national>${html}<div class=actions><button class=primary>${action}</button></div></form>`
 dlg.querySelector('form').onsubmit=ev=>{ev.preventDefault();if(submit(new FormData(ev.target),ev.submitter)===false)return;saveAI();dlg.close();render()};dlg.showModal();dlg.scrollTop=0}
@@ -170,7 +215,8 @@ function editAI(id){
  location.hash=cabinetPath('ai-event-'+(id||'new'))
 }
 function eventPage(title,html,action,submit){
- app.innerHTML=`<div class="flow eventPage"><div class="between wrap"><h1>${title}</h1>${button('← К годовому плану','moveAI(0)','plain link')}</div>
+ const fromArchive=/^#(?:methodist|ai)-archive-\d{4}-\d{2}$/.test(history.state?.archive||'')?history.state.archive:''
+ app.innerHTML=`<div class="flow eventPage"><div class="between wrap"><h1>${title}</h1>${fromArchive?button('← К архиву мероприятий','history.back()','plain link'):button('← К годовому плану','moveAI(0)','plain link')}</div>
  <form class="national box" id=eventSheet>${html}
  <div class=actions><button class=primary>${action}</button><button type=submit id=eventBuilder>${icon(13)} Конструктор документов</button></div>
  <small>При переходе в конструктор изменения сохраняются в годовом плане.</small></form></div>`
@@ -179,7 +225,7 @@ function eventPage(title,html,action,submit){
   ev.preventDefault()
   const id=submit(new FormData(form),ev.submitter)
   saveAI()
-  const path=ev.submitter?.id==='eventBuilder'?'ai-documents-'+id:'ai-plan'
+  const path=ev.submitter?.id==='eventBuilder'?'ai-documents-'+id:fromArchive?fromArchive.slice(1):'ai-plan'
   if(path.startsWith('ai-documents-')){
    history.replaceState(null,'','#'+cabinetPath('ai-event-'+id))
    location.hash=cabinetPath(path)
@@ -193,7 +239,7 @@ function eventPage(title,html,action,submit){
 function renderEvent(id){
 
 let e=findAI(id)||{id:Date.now(),date:focusDay,time:'10:00',owner:roles[isMethodCabinet()?1:0],level:'Республиканский',messages:[],type:learner?allowedTypes()[0]:'Семинар'}
-eventPage(id?'Карточка мероприятия':'Создать мероприятие',`<div class=fields>${audienceField(id?e.type:null)}<label class=wide>Название<input name=title required pattern=".*\\S.*" maxlength=180 value="${esc(e.title)}"></label><label>Тип<select name=type>${opts(allowedTypes(id?e.type:null),e.type)}</select></label><label>Уровень<select name=level>${opts(['Республиканский','Областной','Региональный','Городской','Районный','Международный'],e.level)}</select></label><label>Дата<input name=date type=date min=2026-09-01 max=2027-08-31 required value="${e.date}"></label>${fieldBox('Время','time',e.time,'time')}${planTools.fields(e)}${fieldBox('Место или ссылка','place',e.place)}${fieldBox('Ответственный','owner',e.owner)}<label class=wide>Программа или описание<textarea name=description>${esc(e.description)}</textarea></label></div>${e.messages.length?'<p>Об изменениях можно сообщить повторной рассылкой.</p>':''}`,id?'Сохранить в плане':'Создать мероприятие',(fd,submitter)=>{Object.assign(e,Object.fromEntries(fd));if(e.id===4)e.seminarUpdated=true;if(!id)annual.push(e);focusDay=e.date;aiPage=0;planFilter=0
+eventPage(id?'Карточка мероприятия':'Создать мероприятие',`<div class=fields>${audienceField(id?e.type:null)}<label class=wide>Название<input name=title required pattern=".*\\S.*" maxlength=180 value="${esc(e.title)}"></label><label>Тип<select name=type>${opts(allowedTypes(id?e.type:null),e.type)}</select></label><label>Уровень<select name=level>${opts(['Республиканский','Областной','Региональный','Городской','Районный','Международный'],e.level)}</select></label><label>Дата<input name=date type=date min="${mode?'2026-01-01':'2026-09-01'}" max=2027-08-31 required value="${e.date}"></label>${fieldBox('Время','time',e.time,'time')}${planTools.fields(e)}${fieldBox('Место или ссылка','place',e.place)}${fieldBox('Ответственный','owner',e.owner)}<label class=wide>Программа или описание<textarea name=description>${esc(e.description)}</textarea></label></div>${e.messages.length?'<p>Об изменениях можно сообщить повторной рассылкой.</p>':''}`,id?'Сохранить в плане':'Создать мероприятие',(fd,submitter)=>{Object.assign(e,Object.fromEntries(fd));if(e.id===4)e.seminarUpdated=true;if(!id)annual.push(e);focusDay=e.date;aiPage=0;planFilter=0
 if(submitter?.id==='makeQR')queueMicrotask(()=>checkin.show(e.id))
 else if(e.qrKey)checkin.sync(e).catch(()=>alert('Изменения сохранены в плане. Откройте «QR-регистрация» для синхронизации.'))
 return e.id})
