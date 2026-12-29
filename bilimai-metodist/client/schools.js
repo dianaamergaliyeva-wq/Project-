@@ -73,7 +73,10 @@ return `<div class="box schoolChart"><h2>${title}</h2><div class=schoolPlot role
 function open(i){if(i===4)return;side.classList.remove('open');tab=i;insights.repaint()}
 const subTabs=(items,chosen)=>`<div class=roomNav>${items.map((v,i)=>`<button aria-pressed="${i===chosen}" onclick="schoolStats.section(${i})">${v}</button>`).join('')}</div>`
 function section(i){if(tab===1)room=i;else staffView=i;insights.repaint()}
+let showDirections=false
+function directions(){showDirections=!showDirections;insights.repaint()}
 function view(rows){source=rows
+if(tab===3&&methodDash.onMap()&&!showDirections)return methodDash.areaMap()
 const ds=data(),ids=ds.map((_,i)=>i).filter(i=>schoolId<0||schoolId===i)
 const sum=f=>total(ids.map(i=>f(ds[i],i))),col=g=>groups[g].map((_,j)=>sum(d=>d[g][j]))
 const a=col(0),b=col(1),c=col(2),staff=total(b),mob=sum(d=>+d[3])
@@ -134,7 +137,7 @@ grid('Членство по школам',['Мастерские','Ассоци�
 const details=rows.filter(r=>r.i===1).flatMap(r=>r.rows.filter(v=>ids.some(i=>names()[i].toLowerCase()===v.org.trim().toLowerCase())).map(v=>[v.org,r.e.title,fmt(r.e.date),v.count]))
 body+='<div class="box schoolTable"><h2>Участия по данным кабинета</h2><small>Отдельно от годовой сводки. Здесь учитываются записи мероприятий для учителей с указанием школы.</small>'+(details.length?tableOf(['Школа','Мероприятие','Дата','Участия'],details):'<p>Для выбранных школ нет записей. Добавьте результаты по школам в сводке мероприятий.</p>')+'</div>'
 }
-app.innerHTML=`<div class="flow resultView"><div class=between><div><h1>${tabs[tab]}</h1><small>ОШ · 2026/2027 учебный год</small></div>${button('Скачать CSV','schoolStats.csv()','primary')}</div>${nav()}<div class="box schoolPick"><label>Школа<select onchange="schoolStats.choose(+this.value)"><option value="-1">Все школы</option>${names().map((x,i)=>`<option value="${i}" ${schoolId===i?'selected':''}>${x}</option>`).join('')}</select></label><small>Демонстрационные данные · Изменения сохраняются в этом браузере</small>${button('Изменить данные','schoolStats.edit()','attendBtn')}</div>${body}</div>`
+app.innerHTML=`<div class="flow resultView"><div class=between><div><h1>${tabs[tab]}</h1>${tab===3&&methodDash.onMap()?button('Вернуться к сводке по школам','schoolStats.directions()'):''}<small>ОШ · 2026/2027 учебный год</small></div>${button('Скачать CSV','schoolStats.csv()','primary')}</div>${nav()}<div class="box schoolPick"><label>Школа<select onchange="schoolStats.choose(+this.value)"><option value="-1">Все школы</option>${names().map((x,i)=>`<option value="${i}" ${schoolId===i?'selected':''}>${x}</option>`).join('')}</select></label><small>Демонстрационные данные · Изменения сохраняются в этом браузере</small>${button('Изменить данные','schoolStats.edit()','attendBtn')}</div>${body}</div>`
 }
 function edit(i=schoolId<0?0:schoolId){
 const d=data()[i]
@@ -173,6 +176,6 @@ app.querySelectorAll('.schoolMetrics .box').forEach(b=>{rows.push([...b.children
 app.querySelectorAll('.schoolTable').forEach(b=>{rows.push([],[b.querySelector('h2').textContent]);b.querySelectorAll('tr').forEach(r=>rows.push([...r.cells].map(c=>c.textContent)))})
 fileOut(tabs[tab]+'.csv',rows.map(r=>r.map(v=>'"'+String(v).replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"').join(';')).join('\r\n'))
 }
-return {nav,view,open,section,edit,csv,active:()=>!mode&&tab!==0,choose:i=>{schoolId=i;insights.repaint()},reset:diagnostic=>{tab=diagnostic&&!mode?Math.max(0,diagnosticPage()):0;room=staffView=0;schoolId=-1}}
+return {directions,nav,view,open,section,edit,csv,active:()=>!mode&&tab!==0,choose:i=>{schoolId=i;insights.repaint()},reset:diagnostic=>{showDirections=false;tab=diagnostic&&!mode?Math.max(0,diagnosticPage()):0;room=staffView=0;schoolId=-1}}
 })()
 

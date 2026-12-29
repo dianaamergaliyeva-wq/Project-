@@ -39,16 +39,16 @@ const select=(label,list,value,action)=>`<label>${label}<select onchange="method
 const items=a=>a.map((x,i)=>[i,x])
 const labels=['Высокий','Средний','Низкий'],colors=['#009b72','#ef9e0b','#ed394c']
 const legend=a=>'<div class=mdLegend>'+labels.map((t,i)=>`<span><i style="background:${colors[i]}"></i>${t} <b>${a?a[i]:''}</b></span>`).join('')+'</div>'
-function bar([h,l],full=false){
-let a=[h,active.n-h-l,l],desc=labels.map((t,i)=>t+' '+a[i]).join(', ')
-return `<div class=mdBar role=img aria-label="${desc}" title="${desc}">${a.map((n,i)=>`<i style="width:${100*n/active.n}%;background:${colors[i]}"></i>`).join('')}</div>`+(full?legend(a):'')
+function bar([h,l],full=false,count=active.n){
+let a=[h,count-h-l,l],desc=labels.map((t,i)=>t+' '+a[i]).join(', ')
+return `<div class=mdBar role=img aria-label="${desc}" title="${desc}">${a.map((n,i)=>`<i style="width:${100*n/count}%;background:${colors[i]}"></i>`).join('')}</div>`+(full?legend(a):'')
 }
 const badge=n=>`<span class="mdTag md${n>=80?2:n>=60?1:0}">${level(n)}</span>`
 const link=i=>`<button class=mdLink onclick="methodDash.detail(${i})"><small>${code(i)}</small>${topics[i][0]}</button>`
 const box=(title,body,side='')=>`<section class="box"><div class="between wrap"><h2>${title}</h2>${side}</div>${body}</section>`
 function highlights(strong){
 let list=strong?good:weak
-return box(strong?'Сильные стороны '+heading():'Требуют внимания',list.slice(0,expanded||strong?list.length:3).map(i=>`<button class="mdCard ${strong?'positive':''}" onclick="methodDash.detail(${i})"><b>${topics[i][0]}<span>${set.parts[i][strong?1:2]} из ${active.n} на ${strong?'высоком':'низком'} уровне</span></b><span>${topics[i][4]}</span><strong>›</strong></button>`).join('')+(!list.length?'<p>Нет компонентов по этому критерию.</p>':'')+(!strong&&list.length>3?button(expanded?'Свернуть':'Показать все','methodDash.toggle()'):''),'<small>Компонентов · '+list.length+'</small>')
+return box(strong?'Сильные стороны '+(onMap()&&chosen<0?'территории':heading()):'Требуют внимания',list.slice(0,expanded||strong?list.length:3).map(i=>`<button class="mdCard ${strong?'positive':''}" onclick="methodDash.detail(${i})"><b>${topics[i][0]}<span>${set.parts[i][strong?1:2]} из ${active.n} на ${strong?'высоком':'низком'} уровне</span></b><span>${topics[i][4]}</span><strong>›</strong></button>`).join('')+(!list.length?'<p>Нет компонентов по этому критерию.</p>':'')+(!strong&&list.length>3?button(expanded?'Свернуть':'Показать все','methodDash.toggle()'):''),'<small>Компонентов · '+list.length+'</small>')
 }
 function radar(){
 const point=(j,v)=>{let a=j*2*Math.PI/subset.length;return [150+v*Math.sin(a),150-v*Math.cos(a)]}
@@ -142,18 +142,19 @@ function schoolOptions(){
  return matches(t)&&(geo[2]<0||t===towns[geo[2]])
  }).map(([i,t])=>[i,geo[2]<0?schoolCities[i]+' · '+t:t])
 }
-function geoControls(){
+function geoControls(area=false){
  const regionOptions=directory.map(([name],i)=>[i,name])
  const districtOptions=sorted(districts.flatMap((d,i)=>geo[0]>=0&&d.r!==geo[0]?[]:[[i,d.name+(d.city?' · '+d.city:geo[0]<0?' · '+directory[d.r][0]:'')]]))
  const cityOptions=sorted(towns.flatMap((t,i)=>matches(t)?[[i,t.name]]:[]))
  const choices=schoolOptions()
  const pick=(j,list,empty)=>select(geoNames[j],[[-1,empty],...list],geo[j],'geo'+j)
- const school=choices.length?select('Школа',choices,org,'org'):'<label>Школа<select disabled><option>Нет школ в демо</option></select></label>'
+ const school=choices.length?select('Школа',area?[[-1,'Все школы'],...choices]:choices,area?chosen:org,'org'):'<label>Школа<select disabled><option>Нет школ в демо</option></select></label>'
  return '<div class="mdFilters mdGeo">'+pick(0,regionOptions,'Все области и города')+pick(1,districtOptions,'Все районы')+pick(2,cityOptions,cityOptions.length?'Все города':'Нет городов в районе')+school+'</div>'+
  '<div class="between wrap mdGeoNote"><small>'+(geo[2]===kok?'Кокшетау · '+kokSchools.length+' школа · Справочный список': 'Справочник РК · 17 областей и 3 города республиканского значения · 195 районов · 90 городов')+'</small>'+button('Сбросить','methodDash.change(\'geo0\',-1)','plain')+'</div>'
 }
 const kok=towns.findIndex(t=>t.name==='Кокшетау')
-function filterGeo(j,v){
+function filterGeo(j,v,area=false){
+ const before=geo;if(area)geo=territory
  geo[j]=v;geo.fill(-1,j+1)
  if(j===1&&v>=0){
   const d=districts[v];geo[0]=d.r
@@ -163,6 +164,7 @@ function filterGeo(j,v){
   const t=towns[v];geo[0]=t.r
   if(!districts[geo[1]]||!belongs(t,districts[geo[1]]))geo[1]=districts.findIndex(d=>d.r===t.r&&d.name===t.parent)
  }
+ if(area){geo=before;chosen=-1;expanded=false;return areaMap()}
  const options=schoolOptions()
  if(!options.some(([i])=>i===org)){org=options[0]?.[0]??-1;run=focus=0;compare=-1;expanded=false}
  show()
@@ -173,6 +175,111 @@ if(!mode){geo[2]=towns.findIndex(t=>t.name===schoolCities[i]);geo[0]=towns[geo[2
 lastMode=mode;org=i;run=j;domain=focus=0;compare=-1;expanded=false
 if(page===8)location.hash=cabinetPath('ai-diagnostics')
 else go(12)
+}
+
+const onMap=()=>!mode&&page===8&&aiPage===5&&isMethodCabinet()&&diagnosticPage()===3
+let territory=[-1,-1,-1],chosen=-1,onlyEntered=0,areaRows=[],mapDomain=0
+const examplesBySchool=new Map()
+function exampleFor(i){
+ if(i===0)return sample
+ if(i%6===0)return null
+ if(!examplesBySchool.has(i)){
+  const total=28+i*13%49,n=total-i%7
+  const rows=Array.from({length:n},(_,j)=>ids.map(k=>Math.min(100,Math.max(0,topics[k][1]+(i*11%25)-12+(j*13%39)-19+((k*7+j*9+i)%23)-11))))
+  const full=summarize(rows)
+  const sets=[full,...[ids.slice(0,8),ids.slice(8)].map(ix=>{
+   const scores=rows.map(row=>mean(ix.map(k=>row[k])))
+   return {parts:full.parts,score:mean(scores),levels:tally(scores)}
+  })]
+  examplesBySchool.set(i,{demo:true,date:'2026-12-10',n,total,sets})
+ }
+ return examplesBySchool.get(i)
+}
+function combine(list){
+ const results=list.map(o=>o.r).filter(Boolean)
+ const sum=fn=>results.reduce((v,r)=>v+fn(r,r.sets[domain]),0)
+ const n=sum(r=>r.n),total=sum(r=>r.total)
+ if(!n)return null
+ const score=fn=>Math.round(sum((r,s)=>r.n*fn(s))/n)
+ const levels=[0,1].map(j=>sum((r,s)=>s.levels[j]))
+ const parts=ids.map(i=>[score(s=>s.parts[i][0]),sum((r,s)=>s.parts[i][1]),sum((r,s)=>s.parts[i][2]),Array.from({length:10},(_,j)=>sum((r,s)=>s.parts[i][3][j]))])
+ return {n,total,score:score(s=>s.score),levels,parts,schools:results.length}
+}
+function areaTable(rows){
+ const split=territory[0]<0?'Область':'Район или город'
+ const grouped=new Map()
+ for(const row of rows){
+  const [region,district,city]=locations[row.i]
+  const name=territory[0]<0?region:district=== 'Город областного значения'?city:district
+  if(!grouped.has(name))grouped.set(name,[])
+  grouped.get(name).push(row)
+ }
+ const rollup=grouped.size<2?'':box('Сравнение территорий',tableOf([split,'Школ с результатами','Участие','Средний результат'],Array.from(grouped,([name,list])=>{
+  const s=combine(list)
+  return [name,(s?.schools||0)+' из '+list.length,s?s.n+' из '+s.total:'—',s?s.score+'%':'—']
+ })))
+ const lines=rows.map(({i,r,planned})=>{
+  const s=r?.sets[domain]
+  return `<tr><td>${button(esc(schoolDirectory()[i]),"methodDash.change('org',"+i+")",'plain mapSchool')}<small>${esc(locations[i].join(' · '))}</small></td>
+  <td>${r?fmt(r.date)+(r.demo?' · Демо':''):planned?'Запланировано':'Нет данных'}</td>
+  <td>${r?r.n+' из '+r.total:'—'}</td><td>${s?'<b>'+s.score+'%</b> '+badge(s.score):'—'}</td>
+  <td>${s?bar(s.levels,false,r.n)+legend([s.levels[0],r.n-s.levels[0]-s.levels[1],s.levels[1]]):'—'}</td></tr>`
+ }).join('')
+ return rollup+box('Школы · '+rows.length,'<small>Нажмите на название школы, чтобы открыть её профиль.</small><div class="runScroll"><table><thead><tr><th>Школа</th><th>Диагностика</th><th>Участие</th><th>Результат</th><th>Педагоги по уровням</th></tr></thead><tbody>'+lines+'</tbody></table></div>')
+}
+function areaMap(){
+ const prev=geo;geo=territory
+ const options=schoolOptions(),controls=geoControls(true)
+ geo=prev
+ domain=mapDomain
+ subset=domain===1?ids.slice(0,8):domain===2?ids.slice(8):ids
+ if(!subset.includes(focus))focus=subset[0]
+ areaRows=options.filter(([i])=>chosen<0||chosen===i).map(([i])=>{
+  const runs=readRuns(i).filter(r=>!r.demo)
+  const r=runs.find(r=>r.n)||(!onlyEntered&&!runs.length?exampleFor(i):null)
+  return {i,r,planned:!r&&runs.length>0}
+ })
+ active=combine(areaRows)
+ const demoCount=areaRows.filter(o=>o.r?.demo).length
+ const title=chosen>=0?schoolDirectory()[chosen]:towns[territory[2]]?.name||districts[territory[1]]?.name||directory[territory[0]]?.[0]||'Все области'
+ const top=`<div class="between wrap"><div><h1>Карта педагогических знаний</h1><small>Дашборд методиста · ${esc(title)}</small></div>
+ <div class="flex wrap">${button('Показатели по направлениям','schoolStats.directions()')}${active?button('Печать / PDF','methodDash.printArea()'):''}${areaRows.length?button('Скачать CSV','methodDash.areaCSV()','primary'):''}</div></div>
+ ${controls}
+ <div class="mdFilters mdPeriod">${select('Домен',items(domains),domain,'domain')}${select('Данные',[[0,'С демопримерами'],[1,'Только внесённые результаты']],onlyEntered,'source')}${chosen>=0?button('Все школы территории',"methodDash.change('org',-1)") :''}</div>
+ <small>Школы из справочника демо · С результатами ${active?.schools||0} из ${areaRows.length} · Без результатов ${areaRows.length-(active?.schools||0)} · Демо ${demoCount}. Учтена последняя завершённая диагностика каждой школы. Среднее взвешено по числу участников. Школы без результатов в расчёт не входят.</small>`
+ const paint=s=>app.innerHTML='<div class="mdash areaMap">'+top+s+'</div>'
+ if(!areaRows.length)return paint(box('В справочнике нет школ этой территории','Выберите другую территорию или сбросьте фильтры.'))
+ const table=chosen<0?areaTable(areaRows):''
+ if(!active)return paint(box(areaRows[0].planned&&chosen>=0?'Диагностика запланирована':'Нет завершённых диагностик','В выбранной группе пока нет результатов.')+table)
+ set=active
+ renderProfile(paint,table,true)
+}
+function areaCSV(){
+ const rows=[['Карта педагогических знаний',domains[domain]],['Область','Район','Город','Школа','Источник','Дата','Участники','Приглашены','Результат',...labels,...subset.map(i=>code(i)+' '+topics[i][0])]]
+ const values=(r,s)=>[r.n,r.total,s.score+'%',s.levels[0],r.n-s.levels[0]-s.levels[1],s.levels[1],...subset.map(i=>s.parts[i][0]+'%')]
+ for(const {i,r,planned} of areaRows)rows.push([...locations[i],schoolDirectory()[i],...(r?[r.demo?'Демо':'Внесено',r.date,...values(r,r.sets[domain])]:[planned?'Запланировано':'Нет данных'])])
+ if(active)rows.push(['','','','Итого','','',...values(active,active)])
+ fileOut('Карта педагогических знаний.csv',rows.map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(';')).join('\r\n'))
+}
+function printArea(){
+ if(!active)return
+ const print=document.createElement('div')
+ print.id='printed'
+ print.className='areaPaper'
+ const title=chosen<0?'Профиль территории':'Профиль школы'
+ const place=chosen<0?(towns[territory[2]]?.name||districts[territory[1]]?.name||directory[territory[0]]?.[0]||'Все области'):namesWithCity()[chosen]
+ const header='<div class=paperHead><b>BilimAI</b>Карта педагогических знаний</div>'
+ const notes=(title,list)=>'<h3>'+title+'</h3>'+list.slice(0,3).map(i=>'<p><b>'+code(i)+' · '+topics[i][0]+' · '+set.parts[i][0]+'%</b><br>'+topics[i][4]+'</p>').join('')+(list.length?'':'Нет компонентов по этому критерию.')
+ print.innerHTML=header+`<h1>${title}</h1><h2>${esc(place)}</h2><p>${domains[domain]} · Школ с результатами — ${active.schools} из ${areaRows.length} · Демо — ${areaRows.filter(o=>o.r?.demo).length}</p>
+ <div class=paperScores><b>${set.score}%</b> Средний результат <b>${active.n} / ${active.total}</b> Участие</div>
+ <h3>Педагоги по уровням</h3>${bar(set.levels,true)}
+ ${notes('Сильные стороны · '+good.length,good)}${notes('Требуют внимания · '+weak.length,weak)}
+ <div style="break-before:page">${header}</div><h2>Профиль компонентов</h2><p>${esc(place)} · ${domains[domain]}</p>
+ ${subset.map(i=>'<div class=paperPart><span>'+code(i)+' · '+topics[i][0]+'</span><span>'+set.parts[i][1]+' / '+(active.n-set.parts[i][1]-set.parts[i][2])+' / '+set.parts[i][2]+'</span>'+bar(set.parts[i].slice(1))+'<b>'+set.parts[i][0]+'%</b></div>').join('')}
+ <p>Число педагогов по уровням — высокий / средний / низкий.</p>
+ <h3>Разделы и темы</h3>${sections().map(([name,v])=>'<div class=paperPart><span>'+name+'</span><b>'+v+'%</b></div>').join('')}`
+ document.body.append(print)
+ try{window.print()}finally{print.remove()}
 }
 
 function show(){
@@ -193,14 +300,17 @@ const paint=s=>app.innerHTML='<div class=mdash>'+top+s+'</div>'
 if(!active)return paint(box('Нет проведений','Создайте первое проведение для выбранной организации.'))
 if(!active.n)return paint(box(esc(active.title),'<p>Планируемое число участников · '+active.total+'</p>'+button('Внести результаты','methodDash.enter()','primary')))
 set=active.sets[domain]
+renderProfile(paint,'',false)
+}
+function renderProfile(paint,table,area){
 good=subset.filter(i=>set.parts[i][0]>=80).sort((a,b)=>set.parts[b][1]-set.parts[a][1])
 weak=subset.filter(i=>set.parts[i][2]/active.n>=.25).sort((a,b)=>set.parts[b][2]-set.parts[a][2])
 paint(`<small>${active.demo?'Демонстрационные данные · ':''}Высокий уровень от 80%, средний от 60%. Сильная сторона — результат от 80%, требуют внимания — низкий уровень у четверти участников или более.</small>
 <section class="box mdStats"><div>Средний результат<strong>${set.score}%</strong>${badge(set.score)}</div><div>Участие<strong>${active.n} <small>из ${active.total}</small></strong>${Math.round(active.n/active.total*100)}% педагогов участвовали</div><div>Педагоги по уровням${bar(set.levels,true)}</div><div><div class=between>Сильные стороны <b>${good.length}</b></div><div class=between>Требуют внимания <b>${weak.length}</b></div></div></section>`+
-highlights(true)+highlights(false)+
+(area?'<div class="mdGrid regionStrengths">'+highlights(true)+highlights(false)+'</div>'+table:highlights(true)+highlights(false))+
 box('Результаты по компонентам','<small>Выберите компонент, чтобы увидеть распределение результатов и рекомендации.</small>'+subset.map(i=>`<div class=mdComponent>${link(i)}${bar(set.parts[i].slice(1))}<b>${set.parts[i][0]}%</b></div>`).join(''),legend())+
 box('Результаты по разделам и темам',sections().map(([t,v,b])=>`<div class=mdRow>${b?'<b>'+t+'</b>':'<span>　'+t+'</span>'}<span>${v}%　${badge(v)}</span></div>`).join(''))+
-`<div class=mdGrid><div>${box('Распределение результатов педагогов',select('Компонент',subset.map(i=>[i,code(i)+' · '+topics[i][0]]),focus,'focus')+distribution(focus))}${box('Сравнение с другим проведением',comparison())}</div><div>${box('Профиль компонентов',radar())}${box('План развития',weak.map((i,j)=>`<details ${j?'':'open'}><summary>${j+1}. ${topics[i][0]}</summary><p>${topics[i][5]}</p></details>`).join('')||'Нет приоритетных компонентов.')}</div></div>`)
+`<div class=mdGrid><div>${box('Распределение результатов педагогов',select('Компонент',subset.map(i=>[i,code(i)+' · '+topics[i][0]]),focus,'focus')+distribution(focus))}${area?'':box('Сравнение с другим проведением',comparison())}</div><div>${box('Профиль компонентов',radar())}${box('План развития',weak.map((i,j)=>`<details ${j?'':'open'}><summary>${j+1}. ${topics[i][0]}</summary><p>${topics[i][5]}</p></details>`).join('')||'Нет приоритетных компонентов.')}</div></div>`)
 }
 function dialog(title,body){
 dlg.innerHTML='<div class="between wrap"><h2>'+title+'</h2>'+button('Закрыть','dlg.close()')+'</div><div class="mdash">'+body+'</div>'
@@ -238,6 +348,17 @@ a.push([],['Раздел','Результат','Уровень'],...sections().m
 fileOut('Дашборд-'+active.date+'.csv',a.map(r=>r.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(';')).join('\r\n'))
 }
 function change(k,v){
+if(onMap()){
+ if(k.startsWith('geo'))return filterGeo(+k[3],v,true)
+ if(k==='org')chosen=v
+ if(k==='domain')mapDomain=v
+ if(k==='source')onlyEntered=v
+ if(k==='focus')focus=v
+ if(k!=='focus')expanded=false
+ areaMap()
+ if(k==='org')window.scrollTo(0,0)
+ return
+}
 if(k.startsWith('geo'))return filterGeo(+k[3],v)
 if(k==='schoolFilter'||k==='statusFilter'){if(k==='schoolFilter')schoolFilter=v;else statusFilter=v;historyPage=0;historyView();return}
 if(k==='focus')focus=v
@@ -245,7 +366,7 @@ else if(k==='compare')compare=v
 else{if(k==='org'){org=v;run=0}else if(k==='domain')domain=v;else run=v;compare=-1;expanded=false}
 show()
 }
-return {show,historyView,turn,openRun,change,detail,create,enter,download,toggle(){expanded=!expanded;show()}}
+return {printArea,areaMap,areaCSV,onMap,show,historyView,turn,openRun,change,detail,create,enter,download,toggle(){expanded=!expanded;onMap()?areaMap():show()}}
 })()
 document.head.insertAdjacentHTML('beforeend',`<style>
 .mdash,.mdGrid>div{display:grid;gap:18px;min-width:0;grid-template-columns:minmax(0,1fr);align-content:start;font-size:14px;line-height:1.55}
@@ -266,6 +387,28 @@ dialog .mdash{margin-top:18px}.mdash h1,.mdash h2,.mdash p,.mdash small{margin:0
 @media(max-width:650px){.mdFilters,.mdCard,.mdStats{grid-template-columns:100%;gap:9px}.mdCard strong{display:none}.mdStats>div+div{border:0;padding:0}.mdComponent{grid-template-columns:1fr auto;gap:2px}.mdLink{grid-column:1/-1}.mdash .box{padding:13px}.mdRow{flex-wrap:wrap}.mdHist span{transform:rotate(-60deg);top:110%}.mdHist{margin-bottom:66px}}
 .runFilters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:16px;max-width:720px}
 .runScroll{overflow:auto;margin:16px 0}.runHistory table{border-collapse:collapse;width:100%;min-width:760px}.runHistory th,.runHistory td{text-align:left;padding:16px 10px;border-bottom:1px solid #e3e9f2;white-space:normal;font-size:14px}.runHistory th{color:#50627e;font-size:13px}.runHistory td:first-child{width:28%;overflow-wrap:anywhere}.runHistory td small{display:block;margin-top:4px}.runHistory td button{color:#244eca;font-weight:600}.runHistory button:disabled{opacity:.45;cursor:default}.runHistory tbody tr:hover{background:#f8faff}
+@media print{
+ #printed.areaPaper{white-space:normal;font:10pt/1.35 Arial;color:#152540;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ .areaPaper .paperHead,.areaPaper .paperScores,.areaPaper .paperPart{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #dadfeb;break-inside:avoid}
+ .areaPaper .paperHead{color:#345aec}
+ .areaPaper .paperScores b{font-size:23pt}
+ .areaPaper .paperPart .mdBar{width:20%;margin:0}
+ .areaPaper .paperPart span:first-child{flex:1}
+ .areaPaper p{margin:8px 0;break-inside:avoid}
+ .areaPaper h3{margin:15px 0 6px}
+}
+.areaMap .regionStrengths{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+.areaMap .regionStrengths .mdCard{grid-template-columns:minmax(0,1fr) auto;gap:6px}
+.areaMap .regionStrengths .mdCard>span{grid-column:1/-1}
+.areaMap .regionStrengths .mdCard>strong{grid-area:1/2}
+.areaMap table{width:100%;min-width:840px;border-collapse:collapse}
+.areaMap :is(th,td){text-align:left;padding:12px 10px;border-bottom:1px solid #e3e9f2;white-space:normal}
+.areaMap td:first-child{width:32%}.areaMap td:last-child{min-width:242px}
+.areaMap .mapSchool{display:block;text-align:left;padding:3px 0;color:#244eca;font-weight:600;white-space:normal}
+.areaMap .runScroll{max-height:440px}
+.areaMap th{position:sticky;top:0;background:#f6f8fc}
+.areaMap tbody tr:hover{background:#f7f9ff}
+@media(max-width:1000px){.areaMap .regionStrengths{grid-template-columns:100%}}
 </style>`)
 
 const tracks=[
